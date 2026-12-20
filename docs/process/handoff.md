@@ -19,27 +19,27 @@ For any AI harness continuing this work. Read this file, then [AGENTS.md](../../
 - Markers: `[CONFIRMED]` = PM said it. `[PROPOSED]` = AI idea. `[OPEN]` = unknown → [open-questions.md](../open-questions.md).
 - Discuss real technical depth (data, API request/response JSON, DB tables, logic). No high-level fluff.
 - Specs are read by AI → **terse**: bullets, tables, JSON. No prose.
-- Commit only when the PM asks (nothing is committed yet).
+- Commit only when the PM asks. Push via a feature branch, then merge to main.
+- **Name the feature** on every item and question.
 
-## Workflow (fast process, `[CONFIRMED]` 2026-12-21)
-- Spec per **feature**, not per page. AI drafts the full spec at once using its own recommendations, marked `[PROPOSED]`.
-- PM sees **one question table per feature**: every point the AI was unsure about, as a question with options and a recommendation (important ones first, then technical). No silent guesses: the PM must understand every detail because the team will ask. "ok" = accept all; "B: X" = change one row. Accepted rows become `[CONFIRMED]` in docs + spec.
-- Task owners are assigned later (`TBD` in tasks.md).
-- Features are drafted in parallel by background agents.
-
-## Old workflow (page by page, used for Signup/Login)
-1. Pick one page (e.g. `/login`).
-2. AI presents: UI sketch, data needed, API endpoints + JSON, DB tables/columns, business logic, errors, then a **decisions table** (# · question · recommendation).
-3. PM answers ("all as recommended" or changes).
-4. Record confirmed facts in docs: `docs/decisions/NNNN-*.md` (+ log in decisions/README.md) and `docs/product/features/<feature>.md`. Remove answered items from open-questions.md.
-5. Write/extend the OpenSpec change for that feature (`openspec new change <name>`; rules in [openspec/config.yaml](../../openspec/config.yaml)): proposal, specs (WHEN/THEN), design (fixed sections), tasks (owner, ≤4h, depends-on, tests first). Invented details are marked `[PROPOSED]` in a "Values to confirm" table.
-6. `openspec validate <name> --strict`, then update the status in [spec-plan.md](../plan/spec-plan.md) and run a docs link check.
-7. PM reviews the PROPOSED values → mark confirmed. Next page.
+## Workflow (`[CONFIRMED]` 2026-12-21)
+1. Pick one feature. List its parts (one line each): ✅ already confirmed + new items with a recommendation. Say what's out of scope.
+2. PM answers ("ok" or per item). Ask about anything unclear; no silent guesses. The PM must understand every detail because the team will ask.
+3. Record confirmed facts in docs: `docs/product/features/<feature>.md`, `docs/decisions/NNNN-*.md` (+ decisions/README.md). Remove answered items from open-questions.md.
+4. Only then finalize the OpenSpec change from the confirmed list (rules in [openspec/config.yaml](../../openspec/config.yaml)): terse; small invented details marked `[PROPOSED]` in "Values to confirm". Task owners `TBD`.
+5. `openspec validate <name> --strict`, update [spec-plan.md](../plan/spec-plan.md), run a docs link check. Next feature.
 - Later: tasks are exported to Excel, devs pick them, TDD (red/green locally, the same tests in CI).
 
 ## State (2026-12-21)
-- Done: high-level decisions ([decisions/](../decisions/README.md) 0001–0009). Signup confirmed ([signup.md](../product/features/signup.md)); Login decisions confirmed ([login.md](../product/features/login.md)). Signup spec drafted at `openspec/changes/identity-and-access/`.
-- Waiting on the PM:
-  - Signup spec: 17 PROPOSED values (table at the end of identity-and-access/design.md). Recommended Supabase region: Mumbai.
-  - setup-foundation D10–D14 + values; spec-plan placements + spec 14 `platform-admin` (see open-questions.md).
-- In progress: Login being added to identity-and-access; specs 3–14 being drafted in parallel (fast process). Next: PM reviews one table per feature.
+- Confirmed: decisions 0001–0011 (Supabase auth/DB, Render or AWS, Brevo email, LLM structured outputs). Features: [signup](../product/features/signup.md), [login](../product/features/login.md), [team](../product/features/team.md) (partial).
+- **Raw drafts** exist for ALL specs in `openspec/changes/` (written by parallel agents, before the PM confirmed feature lists). Use them as raw material only; rewrite each from its confirmed feature list.
+- Waiting on the PM (Login & signup / Business settings / Team page):
+  - a. Supabase auth emails (verify, reset) through Brevo SMTP? Rec: yes (Supabase's built-in mailer is rate-limited).
+  - b. Business settings: also edit the business name? Rec: yes (keep minimal).
+  - c. One salesperson in 2 businesses → one Google login + switcher. Rec: yes.
+  - d. Invite email ≠ Google account email → block. Rec: yes.
+  - e. Removed member's chats → unassigned. Rec: yes.
+  - f. Restored member → old permissions back, not old chats. Rec: yes.
+  - g. No decline button; invites expire in 7 days or the admin cancels. Rec: yes.
+- Next: finalize the identity-and-access spec, then the next feature list (Meta channel connection).
+- Also pending: setup-foundation D10–D14; spec-plan placements (open-questions.md); P4 Standard plan limits and P11 upgrade contact (plans-and-usage).
