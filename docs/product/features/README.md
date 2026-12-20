@@ -1,0 +1,24 @@
+# Features
+
+> Up: [Product](../README.md) · Related: [Scope](../scope.md), [Architecture modules](../../architecture/modules.md)
+
+| Feature | One line | Decision | Dev |
+|---|---|---|---|
+| [Unified inbox](unified-inbox.md) | WhatsApp, Instagram and Messenger chats in one place | confirmed | not-started |
+| [Tagging](tagging.md) | Auto-tag contacts using tags the business describes | confirmed | not-started |
+| [AI sales agents](ai-agents.md) | Agents that reply like a salesperson, driven by instructions | confirmed | not-started |
+| [Sales playbook](playbook.md) | The business's own sales process, which the AI follows | confirmed | not-started |
+| [Playground](playground.md) | Build and test agents by chatting with a builder agent | confirmed | not-started |
+| [Connectors](connectors.md) | What agents can use: products, files, instructions (FAQ); Shopify, Gmail and MCP later | confirmed | not-started |
+| [AI on/off controls](ai-controls.md) | AI off for the account, a platform or one chat; AI active hours | confirmed | not-started |
+| [Handover](handover.md) | The AI hands a chat to a human, with a visible marker | confirmed | not-started |
+| [Campaigns](campaigns.md) | WhatsApp broadcasts, rule-based offers, test send, scheduling | confirmed | not-started |
+| [Multi-business view](multi-business.md) | One user sees all the businesses under them | confirmed | not-started |
+| [Business signup](signup.md) | Anyone can sign up and create a business | confirmed | not-started |
+| [Login](login.md) | Sign in and return to a user's last-used business | confirmed | not-started |
+| [Team page](team.md) | Admin invites and manages team members | mixed | not-started |
+| [Platform admin](platform-admin.md) | Our panel: all businesses, plans, block | confirmed | not-started |
+| [Contacts](contacts.md) | Contacts, custom fields, CSV import with opt-in | confirmed | not-started |
+| [Quick replies](quick-replies.md) | Saved answers for salespeople | confirmed | not-started |
+| [Reports](reports.md) | Basic counts | confirmed | not-started |
+| [Notifications](notifications.md) | PWA push to salespeople | confirmed | not-started |
