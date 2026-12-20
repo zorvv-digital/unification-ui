@@ -1,0 +1,8 @@
+- [User language & role](user-language-and-role.md) — reply in English; user is PM/architect writing specs
+- [Unified Platform overview](unified-platform-overview.md) — product scope; old repo is reference only
+- [Unified Platform decisions](unified-platform-decisions.md) — stack, Agno, OpenSpec/TDD, Meta is the main unknown
+- [No unconfirmed additions](feedback-no-unconfirmed-additions.md) — mark my ideas [PROPOSED], ask before adding to docs
+- [Short replies](feedback-short-replies.md) — one line per item, details only on request
+- [Ask before speccing](feedback-ask-before-speccing.md) — list decisions first; write specs only after the user decides
+- [Terse specs](feedback-terse-specs.md) — specs read by AI; fragments/tables, no prose
+- [Name the feature](feedback-name-the-feature.md) — always label which feature each item/question belongs to

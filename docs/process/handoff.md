@@ -8,7 +8,7 @@ updated: 2026-12-21
 
 > Up: [Process](README.md) · Related: [Open questions](../open-questions.md), [Spec plan](../plan/spec-plan.md)
 
-For any AI harness continuing this work. Read this file, then [AGENTS.md](../../AGENTS.md). **Update the "State" section at the end of every session.**
+For any AI harness continuing this work. Read this file, then [AGENTS.md](../../AGENTS.md) and the AI memory in [ai-memory/](../../ai-memory/README.md). **Update the "State" section at the end of every session.**
 
 ## Who / how to talk
 - PM/architect: Ashwin (they/them). Dictates in Malayalam by voice → **reply in English, short** (one line per item, details on request).
