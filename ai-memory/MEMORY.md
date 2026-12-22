@@ -6,3 +6,4 @@
 - [Ask before speccing](feedback-ask-before-speccing.md) — list decisions first; write specs only after the user decides
 - [Terse specs](feedback-terse-specs.md) — specs read by AI; fragments/tables, no prose
 - [Name the feature](feedback-name-the-feature.md) — always label which feature each item/question belongs to
+- [Stay on track](feedback-stay-on-track.md) — feature by feature: screens + APIs + page map; no detours or invented features

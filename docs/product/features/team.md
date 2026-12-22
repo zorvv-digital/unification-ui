@@ -2,7 +2,7 @@
 title: Team page
 decision: mixed
 dev: not-started
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Team page
@@ -16,4 +16,8 @@ updated: 2026-12-21
 - `[CONFIRMED]` Admin can **update member permissions** (R1–R9) and **remove members**.
 - `[CONFIRMED]` Remove = **soft delete**: access revoked, record kept, removal can be reversed. No permanent delete for now.
 - `[CONFIRMED]` Seat limit: **20 members**, temporary and **configurable**; final limit set later with pricing.
-- `[OPEN]` Questions pending with the PM: invited Google email ≠ invited email; salesperson in several businesses; removed member's chats.
+- `[CONFIRMED]` Signing in with a Google account whose email ≠ the invited email is **blocked**, with a clear message naming both emails.
+- `[CONFIRMED]` Removing a member: their chats become **unassigned**; the confirm dialog says so ("their N chats will become unassigned").
+- `[CONFIRMED]` Restoring a member brings back their **permissions, not their chats**; the message says so.
+- `[CONFIRMED]` **No decline button**: the invite expires after 7 days or the admin cancels it.
+- `[CONFIRMED]` Every action shows a clear message ([UX rule](../ux-messages.md)).

@@ -2,24 +2,24 @@
 
 > Docs: [Meta](../../../docs/integrations/meta/README.md) · [Compliance](../../../docs/integrations/meta/compliance.md) · [Research](../../../docs/research/meta-platform.md) · [Roles](../../../docs/product/roles.md) · [setup-foundation](../setup-foundation/design.md) · [identity-and-access](../identity-and-access/design.md)
 
-`[CONFIRMED]` = docs/PM. `[PROPOSED]` = awaiting PM (see Values to confirm). Meta facts: recheck against Meta docs at build time.
+`[CONFIRMED]` = PM (2026-12-21). Where Meta defines how something works we follow Meta's standard/recommended way → `[CONFIRMED]`. `[PROPOSED]` = our own internal detail Meta doesn't define (see Values to confirm). Meta facts: recheck against Meta docs at build time.
 
 ## Decisions
 
 - `[CONFIRMED]` Channels: WhatsApp, Instagram, Messenger. Verde app (Tech Provider) approved; assume main permissions granted.
-- `[CONFIRMED]` WhatsApp via Embedded Signup **v4** (v2/v3 deprecated 2026-10-15). Coexistence in v1: keeps WA Business app; 6-month history import once.
-- `[CONFIRMED]` Instagram: Business Login for Instagram (no Page needed). Messenger: Facebook Login for Business → pick Page.
-- `[CONFIRMED]` Meta = REST to send, webhooks to receive. Not WebSocket.
+- `[CONFIRMED]` WhatsApp via Meta Embedded Signup popup (**v4**; v2/v3 deprecated 2026-10-15). Coexistence required in v1: business keeps using its WA Business phone app with ours; 6 months of chats + contacts imported once after connect.
+- `[CONFIRMED]` Instagram: Business Login for Instagram (no Page needed). Messenger: Facebook Login for Business → pick Page. Both as Meta recommends.
+- `[CONFIRMED]` Receive by Meta webhooks; send by Meta send APIs (WhatsApp Cloud API, Instagram/Messenger Send API). Not WebSocket.
 - `[CONFIRMED]` Phone never a key (BSUID). Tokens encrypted; secrets never in git.
 - `[CONFIRMED]` Connect/disconnect: admin, or salesperson with R9.
-- `[PROPOSED]` D1: one webhook URL `/webhooks/meta` for all objects (`whatsapp_business_account`, `instagram`, `page`).
-- `[PROPOSED]` D2: store raw → `200` → process in job (never process inline).
-- `[PROPOSED]` D3: tokens encrypted with Fernet, key `TOKEN_ENCRYPTION_KEY` (env).
-- `[PROPOSED]` D4: Graph version from env `META_GRAPH_VERSION`, default `v26.0` (latest found 2026-12).
-- `[PROPOSED]` D5: a business can connect **many** accounts of each type; plans may cap later (plans-and-usage).
-- `[PROPOSED]` D6: same Meta account in two businesses → `409 channel_in_use`.
-- `[PROPOSED]` D7: disconnect keeps history read-only; reconnect reuses the row.
-- `[PROPOSED]` D8: Coexistence contacts + history sync starts automatically right after connect.
+- `[CONFIRMED]` D1: one webhook URL `/webhooks/meta` for all objects (`whatsapp_business_account`, `instagram`, `page`).
+- `[CONFIRMED]` D2: signature check → store raw → `200` → process in background job (never inline). Meta's way.
+- `[CONFIRMED]` D3: tokens encrypted at rest (Fernet); key from env (name: Values to confirm).
+- `[CONFIRMED]` D4: Graph version from env `META_GRAPH_VERSION`, default `v26.0` (latest found 2026-12).
+- `[CONFIRMED]` D5: a business can connect any number of WA numbers / IG accounts / Pages. No cap.
+- `[CONFIRMED]` D6: an account connected to one business can never be connected to another → `409 channel_in_use`.
+- `[CONFIRMED]` D7: disconnect keeps old chats visible, read-only; reconnect reuses the same row.
+- `[CONFIRMED]` D8: Coexistence contacts + history sync starts automatically right after connect (once).
 
 ## Data model
 
@@ -53,9 +53,11 @@ webhook_events
   INDEX(processed_at) WHERE processed_at IS NULL
 ```
 - No `workspace_id` on `webhook_events` (one payload may hold several businesses). Resolved per entry in processing.
-- Retention `[PROPOSED]`: delete processed `webhook_events` after 30 days (daily job).
+- Retention `[PROPOSED]`: delete processed `webhook_events` after 30 days (daily job). Value to confirm.
 
 ## API endpoints
+
+Connect flows `[CONFIRMED]` (Meta's way); our paths/JSON shapes are internal.
 
 `/api/v1`, Bearer auth, workspace from header `X-Workspace-Id` (identity-and-access dependency).
 
@@ -78,7 +80,7 @@ Server steps:
 2. `GET /{v}/{phone_number_id}?fields=display_phone_number,verified_name,quality_rating`.
 3. Check D6 (`409`).
 4. `POST /{v}/{waba_id}/subscribed_apps`.
-5. Non-Coexistence: `POST /{v}/{phone_number_id}/register {"messaging_product":"whatsapp","pin":"<6 digits>"}`. `[PROPOSED]` PIN = random 6 digits, stored encrypted in `channel_accounts.pin_encrypted bytea NULL` (needed if the number is re-registered).
+5. Non-Coexistence: `POST /{v}/{phone_number_id}/register {"messaging_product":"whatsapp","pin":"<6 digits>"}`. PIN `[PROPOSED]`: random 6 digits, stored encrypted in `channel_accounts.pin_encrypted bytea NULL` (needed if the number is re-registered).
 6. Insert/reuse row (D7). Encrypt token.
 7. Coexistence: enqueue `meta.coexistence_sync(channel_id)` → `POST /{v}/{phone_number_id}/smb_app_data {"messaging_product":"whatsapp","sync_type":"smb_app_state_sync"}` then `{"sync_type":"history"}`. Must run within 24 h of onboarding (Meta rule, verify).
 8. Publish realtime `channel.updated`.
@@ -122,10 +124,10 @@ Server steps:
 2. Meta call fails → still disconnect locally; log warning.
 3. `token_encrypted=null`, `status=disconnected`, `disconnected_at=now`.
 
-### Webhooks (no Bearer)
+### Webhooks (no Bearer) `[CONFIRMED]` (Meta's way)
 - `GET /webhooks/meta?hub.mode=subscribe&hub.verify_token=…&hub.challenge=…` → challenge / `403`.
 - `POST /webhooks/meta` → signature check on raw bytes → insert `webhook_events` (ON CONFLICT body_sha256 DO NOTHING) → enqueue → `200`.
-- `POST /webhooks/meta/deauthorize` → parse `signed_request` (HMAC app secret) → user id → mark that user's IG/Page channels `needs_reauth`. `[PROPOSED]`
+- `POST /webhooks/meta/deauthorize` → parse `signed_request` (HMAC app secret) → user id → mark that user's IG/Page channels `needs_reauth` + reconnect banner. `[CONFIRMED]` (Meta's way)
 
 ### Errors
 | Status | `error` | When |
@@ -138,7 +140,7 @@ Server steps:
 | 410 | `session_expired` | connect session gone |
 | 502 | `meta_unavailable` | Meta 5xx/timeout after 2 retries |
 
-## Webhook processing
+## Webhook processing `[CONFIRMED]` (Meta's way)
 
 Job `meta.process_webhook_event(event_id)`: for each `entry[]` → each `changes[]`/`messaging[]` → normaliser → hand-off.
 
@@ -182,7 +184,7 @@ InboundMessage(workspace_id, channel_account_id, channel, contact_id, external_m
 - Media: pass Meta media id/URL only; `unified-inbox` downloads (WA media URLs expire ~5 min → download job runs immediately).
 - Idempotency: inbox dedupes on `(channel_account_id, external_message_id)`.
 
-## Channel port
+## Channel port `[CONFIRMED]`
 
 ```
 app/ports/channel.py
@@ -193,7 +195,7 @@ app/ports/channel.py
 app/adapters/meta/{client.py, whatsapp.py, instagram.py, messenger.py, normalise.py, signature.py}
 app/adapters/meta/fake.py     # records calls; for tests of other modules
 ```
-- WA recipient: BSUID if present (`recipient` field) else `wa_id` `[PROPOSED]`; verify Meta's send-by-BSUID support at build time.
+- WA recipient: as Meta's Cloud API defines (BSUID if present, else `wa_id`) `[CONFIRMED]`; recheck send-by-BSUID at build time.
 - Window logic (24 h) lives in `unified-inbox`; adapter only maps Meta's error.
 
 ## Background jobs
@@ -202,7 +204,7 @@ app/adapters/meta/fake.py     # records calls; for tests of other modules
 |---|---|---|
 | `meta.process_webhook_event` | every stored webhook | normalise + hand-off; 3 retries |
 | `meta.coexistence_sync` | after Coexistence connect | start contacts + history sync |
-| `meta.refresh_instagram_tokens` | daily 03:00 Asia/Dubai | refresh tokens expiring ≤7 days |
+| `meta.refresh_instagram_tokens` `[CONFIRMED]` (Meta's way) | daily 03:00 Asia/Dubai `[PROPOSED]` | refresh long-lived tokens expiring ≤7 days `[PROPOSED]` |
 | `meta.cleanup_webhook_events` | daily 04:00 | delete processed rows >30 days |
 | `meta.cleanup_connect_sessions` | hourly | delete expired sessions |
 
@@ -233,15 +235,15 @@ app/adapters/meta/fake.py     # records calls; for tests of other modules
 ## Security
 
 - `X-Hub-Signature-256` on every POST; constant-time compare; raw body before JSON parse.
-- Instagram webhooks signed with Instagram app secret if different (`INSTAGRAM_APP_SECRET`) `[PROPOSED]` verify.
+- Instagram webhooks: signed with the Instagram app secret (`INSTAGRAM_APP_SECRET`) as Meta defines `[CONFIRMED]`; recheck at build time.
 - Tokens: Fernet-encrypted at rest; never returned by API; never logged (log redaction filter).
 - OAuth `state`: random 32 bytes, single use, 10 min.
 - Isolation: every channel query filters `workspace_id`; webhook resolution only via `channel_accounts`; test proves A's event never reaches B.
 - R9 check on connect/disconnect endpoints.
 
-## Manual steps (person)
+## Manual steps (person) `[CONFIRMED]`
 
-Meta setup guide for the developer. Do with Verde (app owner) where access is needed.
+Meta setup guide for the developer, following Meta's docs. Do with Verde (app owner) where access is needed.
 1. Get from Verde: App ID, App Secret, developer role on the app, list of approved permissions. Check list contains: `whatsapp_business_management`, `whatsapp_business_messaging`, `business_management`, `pages_show_list`, `pages_messaging`, `pages_manage_metadata`, `instagram_business_basic`, `instagram_business_manage_messages`. Missing → tell PM (checkpoints).
 2. App Dashboard → add products: WhatsApp, Messenger, Instagram (API with Instagram Login), Facebook Login for Business, Webhooks.
 3. Facebook Login for Business → Configurations → create **WhatsApp Embedded Signup** configuration (v4, Coexistence enabled) → copy `config_id` → `META_WA_CONFIG_ID`.
@@ -275,22 +277,16 @@ Meta setup guide for the developer. Do with Verde (app owner) where access is ne
 
 ## Values to confirm
 
+Our internal details only (Meta doesn't define them). All else above is `[CONFIRMED]`.
+
 | # | Value | Proposed |
 |---|---|---|
-| 1 | Webhook URL | single `/webhooks/meta` |
-| 2 | Token encryption | Fernet, env key |
-| 3 | Graph version | env, default `v26.0` |
-| 4 | Accounts per type per business | many |
-| 5 | Same account in two businesses | `409` |
-| 6 | Disconnect | history kept; row reused on reconnect |
-| 7 | Coexistence sync | automatic after connect |
-| 8 | Register PIN | random 6 digits, stored encrypted on the row |
-| 9 | Connect session TTL | 10 min |
-| 10 | IG token refresh | daily, ≤7 days to expiry |
-| 11 | Webhook event retention | 30 days |
-| 12 | Unknown-account events | ignored, kept for 30 days |
-| 13 | WA recipient id | BSUID if present else wa_id |
-| 14 | Deauthorize → status | `needs_reauth` |
-| 15 | Local webhook testing | one tunnel at a time + fixtures |
-| 16 | Workspace selection header | `X-Workspace-Id` |
-| 17 | Meta call retries | 2 retries on 5xx/timeout |
+| 1 | Token encryption key env name | `TOKEN_ENCRYPTION_KEY` |
+| 2 | Register PIN | random 6 digits, stored encrypted on the row |
+| 3 | Connect session TTL | 10 min |
+| 4 | IG token refresh schedule | daily 03:00 Asia/Dubai, tokens ≤7 days to expiry |
+| 5 | Webhook event retention | 30 days |
+| 6 | Unknown-account events | ignored, kept 30 days |
+| 7 | Workspace selection header | `X-Workspace-Id` |
+| 8 | Meta call retries | 2 retries on 5xx/timeout |
+| 9 | Webhook job retries | 3 |
