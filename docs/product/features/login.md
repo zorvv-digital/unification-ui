@@ -2,7 +2,7 @@
 title: Login
 decision: confirmed
 dev: not-started
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Login
@@ -19,3 +19,6 @@ updated: 2026-12-21
 - `[CONFIRMED]` **One owner per business.** Multiple owners are out of scope (possible later).
 - `[CONFIRMED]` Sales accounts: the admin enters the salesperson's email and clicks **Invite**; the salesperson gets an invitation email to join. Managed on the [Team page](team.md).
 - `[CONFIRMED]` **Business settings** page, including the business **timezone**.
+- `[CONFIRMED]` Supabase auth emails (verify, reset password) are sent **through Brevo**.
+- `[CONFIRMED]` One person in several businesses = **one login + the business switcher**.
+- `[CONFIRMED]` Business settings: **timezone + business name** (editable). Nothing more (keep it minimal).

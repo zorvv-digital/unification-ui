@@ -12,3 +12,5 @@
 | [scope.md](scope.md) | What's in, out or parked | confirmed |
 | [roles.md](roles.md) | Owner, Sales, future roles | mixed |
 | [glossary.md](glossary.md) | Shared vocabulary | proposed |
+
+Cross-cutting rule: [User messages](ux-messages.md): clear success and error messages everywhere. `[CONFIRMED]`

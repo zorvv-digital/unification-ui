@@ -17,5 +17,6 @@ One file per decision.
 | [0009](0009-login-and-local-development.md) | Login behaviour and shared cloud Supabase development project | confirmed |
 | [0010](0010-email-provider.md) | App emails sent with Brevo (existing account) | confirmed |
 | [0011](0011-llm-structured-outputs.md) | JSON from LLMs only via API structured outputs + JSON schema | mixed |
+| [0012](0012-v1-speed-and-language.md) | v1 = all discussed features incl. Meta; English UI; AI replies in customer's language | confirmed |
 
 New decision: copy an existing file's format, use the next number and add it here.

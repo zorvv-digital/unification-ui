@@ -21,7 +21,7 @@ updated: 2026-12-21
 | 2 | `identity-and-access` | Signup/login, **self signup** (`[PROPOSED]` here), businesses, admin creates sales accounts, rules R1–R9, business switcher | 1 | Libin | Signup drafted; Login decided, spec in progress |
 | 3 | `meta-channel-connection` | Connect WhatsApp (incl. **Coexistence**), Instagram and Messenger, tokens, webhooks, disconnect, step-by-step Meta guide | 1, 2 | Ahmed | not-started |
 | 4 | `unified-inbox` | Chats and messages, media, 24-hour window, assign/claim, filters, live updates, per-platform chat UI, **quick replies** (`[PROPOSED]` here) | 3 | Ahmed | not-started |
-| 5 | `contacts` | Contacts, custom fields (for example birthday), opt-in, **CSV import** | 3 | Ahmed | not-started |
+| 5 | `contacts` | Contacts (from channels only), our own contact ID, custom fields (for example birthday), opt-in, create new contact | 3 | Ahmed | not-started |
 | 6 | `ai-agent-runtime` | One agent per business, config, LLM provider per business, reply pipeline, AI switches, **AI active hours** (`[PROPOSED]` here), handover | 4 | Akshaj | not-started |
 | 7 | `agent-connectors` | Products catalog, files library, instructions (FAQ) | 6 | Akshaj | not-started |
 | 8 | `playground` | Builder agent, test chat, playbook, publishing | 6, 7 | Akshaj | not-started |

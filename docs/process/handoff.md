@@ -30,16 +30,8 @@ For any AI harness continuing this work. Read this file, then [AGENTS.md](../../
 5. `openspec validate <name> --strict`, update [spec-plan.md](../plan/spec-plan.md), run a docs link check. Next feature.
 - Later: tasks are exported to Excel, devs pick them, TDD (red/green locally, the same tests in CI).
 
-## State (2026-12-21)
-- Confirmed: decisions 0001–0011 (Supabase auth/DB, Render or AWS, Brevo email, LLM structured outputs). Features: [signup](../product/features/signup.md), [login](../product/features/login.md), [team](../product/features/team.md) (partial).
-- **Raw drafts** exist for ALL specs in `openspec/changes/` (written by parallel agents, before the PM confirmed feature lists). Use them as raw material only; rewrite each from its confirmed feature list.
-- Waiting on the PM (Login & signup / Business settings / Team page):
-  - a. Supabase auth emails (verify, reset) through Brevo SMTP? Rec: yes (Supabase's built-in mailer is rate-limited).
-  - b. Business settings: also edit the business name? Rec: yes (keep minimal).
-  - c. One salesperson in 2 businesses → one Google login + switcher. Rec: yes.
-  - d. Invite email ≠ Google account email → block. Rec: yes.
-  - e. Removed member's chats → unassigned. Rec: yes.
-  - f. Restored member → old permissions back, not old chats. Rec: yes.
-  - g. No decline button; invites expire in 7 days or the admin cancels. Rec: yes.
-- Next: finalize the identity-and-access spec, then the next feature list (Meta channel connection).
-- Also pending: setup-foundation D10–D14; spec-plan placements (open-questions.md); P4 Standard plan limits and P11 upgrade contact (plans-and-usage).
+## State (2026-12-23)
+- v1 = ALL discussed features incl. Meta ([0012](../decisions/0012-v1-speed-and-language.md)). Keep everything SIMPLE.
+- Feature lists confirmed (docs/product/features): signup, login, business settings, team, playground, unified inbox, offers, AI agent & controls, contacts (partial). Research: [sales-agent-prompt](../research/sales-agent-prompt.md), [ai-switch-rules](../research/ai-switch-rules.md).
+- Next features to list with the PM (one short question list each): Connectors, Contacts (rest), Tagging, Campaigns, Overview & reports, Notifications, Plans (v1 = no AI limits; seats 20), Platform admin, Meta (last), setup-foundation D10–D14.
+- Then: background agents rewrite every openspec change from the confirmed docs ONLY (raw drafts exist), validate, then export tasks to Excel.

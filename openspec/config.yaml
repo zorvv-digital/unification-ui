@@ -9,6 +9,7 @@ context: |
   Stack: FastAPI (apps/api), Next.js PWA (apps/web), Postgres; separate apps, each runs in Docker or directly.
   Every business table has workspace_id. TDD: each scenario becomes a test.
   Style: AI agents are the readers. Be terse: fragments, bullets, tables, JSON. No prose or repetition. Keep every fact.
+  Every behaviour, rule, timer and limit states WHY (one short line), so developers never have to ask the PM.
 
 rules:
   proposal:

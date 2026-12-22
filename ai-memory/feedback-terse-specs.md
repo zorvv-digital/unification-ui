@@ -12,3 +12,5 @@ Write specs (OpenSpec changes, design and tasks) tersely: fragments, bullets, ta
 
 **Why:** The user said on 2026-12-21 that AI agents read the specs, so fewer words saves tokens.
 **How to apply:** Applies to every spec file. The rule lives in openspec/config.yaml under context "Style". Related: [[feedback-short-replies]].
+
+**Added 2026-12-23:** every behaviour, rule, timer and limit in a spec must state WHY (one short line). Developers asked the PM "why this timer?"; the spec must answer that itself. The rule is in openspec/config.yaml.
