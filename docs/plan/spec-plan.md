@@ -28,7 +28,7 @@ updated: 2026-12-21
 | 9 | `tagging` | Tags, defaults, classifier | 5, 6 | Akshaj | not-started |
 | 10 | `campaigns` | WhatsApp templates (created in our app), audiences, variables, test send, scheduling, birthday rule, results | 3, 5 | Ahmed | not-started |
 | 11 | `plans-and-usage` | Allowances, usage records (billing parked) | 2 | Libin | not-started |
-| 12 | `multi-business-overview` | Overview cards across businesses, **basic reports** (`[PROPOSED]` here) | 2, 4, 6 | Libin | not-started |
+| 12 | `multi-business-overview` | **Overview page (basic reports)** for one business. The cards-across-businesses page is dropped from v1; the draft must be rewritten | 2, 4, 6 | Libin | not-started |
 | 13 | `platform-ops` | Audit log, PWA push notifications, data deletion callback, monitoring | 2 | Libin | not-started |
 | 14 | `platform-admin` `[PROPOSED]` | Our admin panel: all businesses, plans, block or unblock | 2, 11 | Libin | not-started |
 

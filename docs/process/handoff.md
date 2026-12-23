@@ -30,8 +30,9 @@ For any AI harness continuing this work. Read this file, then [AGENTS.md](../../
 5. `openspec validate <name> --strict`, update [spec-plan.md](../plan/spec-plan.md), run a docs link check. Next feature.
 - Later: tasks are exported to Excel, devs pick them, TDD (red/green locally, the same tests in CI).
 
-## State (2026-12-23)
+## State (2026-12-24)
+- **⚠ IMPORTANT, remind the PM when they return:** Instagram/Messenger reply limit. AI + team within 24 h of the customer's last message; 24 h to 7 days only a person typing (needs Meta App Review); after that, wait for the customer. Still open: "Reply with AI" draft button in that period ([inbox](../product/features/unified-inbox.md), [open questions](../open-questions.md)).
 - v1 = ALL discussed features incl. Meta ([0012](../decisions/0012-v1-speed-and-language.md)). Keep everything SIMPLE.
 - Feature lists confirmed (docs/product/features): signup, login, business settings, team, playground, unified inbox, offers, AI agent & controls, contacts (partial). Research: [sales-agent-prompt](../research/sales-agent-prompt.md), [ai-switch-rules](../research/ai-switch-rules.md).
-- Next features to list with the PM (one short question list each): Connectors, Contacts (rest), Tagging, Campaigns, Overview & reports, Notifications, Plans (v1 = no AI limits; seats 20), Platform admin, Meta (last), setup-foundation D10–D14.
+- Connectors: done (2026-12-24). Next features to list with the PM, one question at a time (Contacts, Tagging, Campaigns, Overview & reports done; multi-business cards page dropped, switcher stays; Notifications, Plans, Platform admin done): Meta (last), setup-foundation D10–D14.
 - Then: background agents rewrite every openspec change from the confirmed docs ONLY (raw drafts exist), validate, then export tasks to Excel.

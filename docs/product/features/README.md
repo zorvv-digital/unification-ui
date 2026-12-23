@@ -14,7 +14,7 @@
 | [AI on/off controls](ai-controls.md) | AI off for the account, a platform or one chat; AI active hours | confirmed | not-started |
 | [Handover](handover.md) | The AI hands a chat to a human, with a visible marker | confirmed | not-started |
 | [Campaigns](campaigns.md) | WhatsApp broadcasts, rule-based offers, test send, scheduling | confirmed | not-started |
-| [Multi-business view](multi-business.md) | One user sees all the businesses under them | confirmed | not-started |
+| [Multi-business view](multi-business.md) | Switch between the businesses you belong to | confirmed | not-started |
 | [Business signup](signup.md) | Anyone can sign up and create a business | confirmed | not-started |
 | [Login](login.md) | Sign in and return to a user's last-used business | confirmed | not-started |
 | [Team page](team.md) | Admin invites and manages team members | mixed | not-started |
@@ -23,3 +23,4 @@
 | [Quick replies](quick-replies.md) | Saved answers for salespeople | confirmed | not-started |
 | [Reports](reports.md) | Basic counts | confirmed | not-started |
 | [Notifications](notifications.md) | PWA push to salespeople | confirmed | not-started |
+| [Plans](plans.md) | One standard plan with limits; no payments in v1 | confirmed | not-started |

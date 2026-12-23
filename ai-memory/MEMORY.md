@@ -7,3 +7,4 @@
 - [Terse specs](feedback-terse-specs.md) — specs read by AI; fragments/tables, no prose
 - [Name the feature](feedback-name-the-feature.md) — always label which feature each item/question belongs to
 - [Stay on track](feedback-stay-on-track.md) — feature by feature: screens + APIs + page map; no detours or invented features
+- [IMPORTANT: reply window complication](important-reply-window-complication.md) — Instagram/Messenger 24 h / 7-day limit; tell the user when they ask what complication was left (from 2026-12-24)

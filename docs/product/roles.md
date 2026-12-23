@@ -1,7 +1,7 @@
 ---
 title: Roles
 decision: confirmed
-updated: 2026-12-17
+updated: 2026-12-24
 ---
 
 # Roles
@@ -32,5 +32,6 @@ updated: 2026-12-17
 | R7 | Edit agents, playbook and instructions (playground) | off | `[CONFIRMED]` |
 | R8 | Upload files to the files library | off | `[CONFIRMED]` |
 | R9 | Connect or disconnect channels | off | `[CONFIRMED]` |
+| R10 | View dashboard (Overview page) | off | `[CONFIRMED]` |
 
 `[CONFIRMED]` No rules that hide new leads from some salespeople. Too complex.

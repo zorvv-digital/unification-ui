@@ -2,7 +2,7 @@
 title: Unified inbox
 decision: confirmed
 dev: not-started
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Unified inbox
@@ -22,3 +22,6 @@ updated: 2026-12-23
 - `[CONFIRMED]` "Mark as converted" button.
 - `[CONFIRMED]` After "mark done", a new customer message **restarts** the waiting badge.
 - `[CONFIRMED]` Unsent text stays as a **draft** per chat when switching chats.
+- `[CONFIRMED]` **Reply after 24 hours** (2026-12-24): on Instagram and Messenger, a **person** can type a reply until 7 days after the customer's last message, sent with Meta's Human Agent tag; the AI can't reply in that time. The chat says so and shows the days left. After 7 days: wait for the customer to message. WhatsApp after 24 hours: approved template only. Why: a late reply doesn't lose the customer, and Meta says these replies must be sent manually ([rules](../../research/meta-platform.md#broadcast-rules-by-channel)).
+- `[CONFIRMED]` Needs Meta App Review for Human Agent + business verification.
+- `[OPEN]` Is the "Reply with AI" draft button also off between 24 hours and 7 days? Meta's pages don't say whether an AI draft sent by a person counts as manual.
