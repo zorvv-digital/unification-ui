@@ -2,63 +2,61 @@
 
 ## Purpose
 
-One list of chats from all connected Meta channels, with filters and the handover marker.
+All chats in one list, with what needs attention first in sight.
 
 ## ADDED Requirements
 
-### Requirement: Conversation list
-`GET /api/v1/workspaces/{wid}/conversations` SHALL return the business's conversations, newest activity first, cursor-paginated.
+### Requirement: One inbox
+The inbox SHALL list WhatsApp, Instagram and Messenger chats together, newest first, one chat per contact.
 
-#### Scenario: Mixed channels
-- **WHEN** business has WhatsApp, Instagram and Messenger chats
-- **THEN** one list; each item has `channel`, contact name, last message preview, `last_message_at`, `unread_count`, `assigned_to`, `ai_enabled`, `handover`
+#### Scenario: Three channels
+- **WHEN** customers write on all three
+- **THEN** three chats are listed with their channel icon
 
-#### Scenario: Pagination
-- **WHEN** 60 chats, `limit=50`
-- **THEN** 50 items + `next_cursor`; second call returns 10, `next_cursor` null
+#### Scenario: Old chats hidden
+- **WHEN** a salesperson with "See old chats" (R1) off opens the inbox
+- **THEN** chats from before they joined aren't listed and open as `404`
 
 ### Requirement: Filters
-The list SHALL filter by `channel`, `assigned` (`me`|`unassigned`|user id), `handover=true`, `unread=true`, `q` (contact name / message text).
+The list SHALL filter by channel, assigned person, unread, waiting for our reply, handed over, AI on/off, tags, WhatsApp 24 hours closed and date, and SHALL search.
 
-#### Scenario: Handed over only
-- **WHEN** `handover=true`
-- **THEN** only chats with an active handover
+#### Scenario: Combined
+- **WHEN** Instagram and unread are chosen
+- **THEN** only unread Instagram chats show
 
-#### Scenario: Unassigned
-- **WHEN** `assigned=unassigned`
-- **THEN** only chats with no assignee
+#### Scenario: Search
+- **WHEN** the user searches a word from a message
+- **THEN** that chat is found
 
-### Requirement: Handover marker
-Each list item SHALL show handover state and reason without opening the chat.
+### Requirement: Waiting badge
+A chat SHALL show how long the customer has waited without our reply.
 
-#### Scenario: Marker shown
-- **WHEN** ai-agent-runtime set handover with reason "Wants bulk price"
-- **THEN** item has `handover: {"reason": "Wants bulk price", "at": "..."}`
+#### Scenario: Waiting
+- **WHEN** the customer wrote 12 minutes ago and nobody replied
+- **THEN** "Waiting 12 min"
 
-### Requirement: Read state
-Opening a chat SHALL mark it read for that user only.
+#### Scenario: Replied
+- **WHEN** a person or the AI replies
+- **THEN** the badge disappears
 
-#### Scenario: Per-user unread
-- **WHEN** user A opens a chat with 3 unread
-- **THEN** A's `unread_count` = 0; user B's stays 3
+#### Scenario: Marked done
+- **WHEN** a person marks it done and the customer writes again
+- **THEN** the badge starts again from the new message
 
-### Requirement: R1 old chats
-A salesperson with R1 off SHALL see only conversations created at or after their membership creation.
+#### Scenario: Note only
+- **WHEN** a person adds a team note
+- **THEN** the badge stays
 
-#### Scenario: R1 off
-- **WHEN** chat created before salesperson joined, R1 off
-- **THEN** not in list; detail returns `404`
+### Requirement: Converted
+A person SHALL be able to mark a chat as converted.
 
-### Requirement: R4 phone numbers
-A user with R4 off SHALL NOT receive contact phone numbers.
+#### Scenario: Converted
+- **WHEN** "Mark as converted" is pressed
+- **THEN** the chat shows it and the overview counts it once
 
-#### Scenario: R4 off
-- **WHEN** salesperson with R4 off lists chats
-- **THEN** `contact.phone` is null in every item
-
-### Requirement: Business isolation
-Users SHALL only see conversations of businesses they belong to.
+### Requirement: Isolation
+Chats SHALL be visible only in their own business, in lists and live updates.
 
 #### Scenario: Other business
-- **WHEN** member of A requests B's conversation list or a B conversation id
-- **THEN** `404`; no B data
+- **WHEN** a member of A opens a chat of B
+- **THEN** `404`; A receives no live events from B

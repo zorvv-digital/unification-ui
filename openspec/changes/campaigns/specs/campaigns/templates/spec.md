@@ -2,46 +2,39 @@
 
 ## Purpose
 
-Create WhatsApp message templates in our app and get them approved by Meta.
+Message templates, written in our app and approved by Meta.
 
 ## ADDED Requirements
 
-### Requirement: Create and submit template
-`POST /api/v1/workspaces/{wid}/templates` SHALL validate the template and queue submission to Meta for the chosen WhatsApp account.
+### Requirement: Create and submit
+Users with campaign permission SHALL write a template with text, automatic values, at most one image and one button, and submit it to Meta.
 
 #### Scenario: Submitted
-- **WHEN** admin posts name `eid_offer`, category `marketing`, language `en`, body `Hi {{1}}, 20% off this Eid`, example `["Ahmed"]`
-- **THEN** `201` status `pending`; Meta returns template id; status stays `pending` until webhook
+- **WHEN** a valid template is sent for approval
+- **THEN** it shows "Waiting" and is posted to Meta by a job
 
-#### Scenario: Invalid body
-- **WHEN** body has `{{2}}` without `{{1}}`, or no example values
-- **THEN** `422`; nothing sent to Meta
+#### Scenario: Automatic values
+- **WHEN** the text contains the customer's name
+- **THEN** each customer's own name is filled in; empty name uses the fallback
 
-#### Scenario: Name taken
-- **WHEN** same name + language exists for that WhatsApp account
-- **THEN** `409 template_exists`
+#### Scenario: No permission
+- **WHEN** a salesperson without R6 creates a template
+- **THEN** `403`
 
-### Requirement: Status sync
-Template status webhooks SHALL update status: `pending` → `approved` | `rejected` (+ reason) | `paused` | `disabled`.
-
-#### Scenario: Approved
-- **WHEN** Meta sends APPROVED
-- **THEN** status `approved`; usable in campaigns and inbox
+### Requirement: Approval status
+The page SHALL show Waiting, Approved or Rejected with Meta's reason, and SHALL allow fixing and resending.
 
 #### Scenario: Rejected
-- **WHEN** Meta sends REJECTED with reason
-- **THEN** status `rejected`, `rejection_reason` shown in UI
+- **WHEN** Meta rejects the template
+- **THEN** the reason is shown with "Fix and resend"
 
-### Requirement: Permission
-Only admins and users with R6 SHALL create templates.
+#### Scenario: Only approved can be used
+- **WHEN** a campaign uses a template that isn't approved
+- **THEN** `422 template_not_approved`
 
-#### Scenario: R6 off
-- **WHEN** salesperson with R6 off creates a template
-- **THEN** `403 permission_denied`
-
-### Requirement: Business isolation
-Templates SHALL be visible and usable only within their business.
+### Requirement: Isolation
+Templates SHALL be visible only in their business.
 
 #### Scenario: Other business
-- **WHEN** member of A requests B's template id
+- **WHEN** a member of A opens a template of B
 - **THEN** `404`

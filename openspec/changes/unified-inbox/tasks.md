@@ -1,56 +1,51 @@
 # Tasks: unified-inbox
 
-Owner **TBD** (assigned later). Format: `owner · hours · depends · tests first`.
+Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
-## 1. Database
+## 1. Incoming
 
-- [ ] 1.1 Migration: `conversations`, `messages`, `attachments`, `conversation_reads`, `quick_replies` + indexes, `pg_trgm`. — TBD · 2h · identity-and-access 2.1, meta-channel-connection (channel_accounts), contacts (contacts) · migration test (uniques, indexes)
+- [ ] 1.1 Migration: conversations, messages, attachments, conversation_reads, quick_replies — TBD · 2h · contacts 1.1, meta-channel-connection · uniques, indexes
+- [ ] 1.2 process_event for text on three channels with hooks to contacts, tagging, AI — TBD · 4h · 1.1, contacts 1.2 · First message, Duplicate, Each channel
+- [ ] 1.3 Other message types, quotes, phone-app messages, deletes — TBD · 4h · 1.2 · fixture per type
+- [ ] 1.4 Storage port, adapter, fake, download_media job — TBD · 3h · 1.2 · stored, failed
+- [ ] 1.5 Status updates, forward only — TBD · 2h · 1.2 · Out of order
 
-## 2. Inbound
+## 2. Read
 
-- [ ] 2.1 `process_inbound_event` for WA text: contact → conversation → message; window; dedupe. Scenarios: First message, Duplicate webhook. — TBD · 3h · 1.1 · 2 scenario tests with saved fixtures
-- [ ] 2.2 Parse IG + Messenger text, echoes (`phone_app`), edits/deletes, reactions, location, unsupported. — TBD · 3h · 2.1 · fixture test per type
-- [ ] 2.3 Status webhooks, forward-only. Scenario: Out-of-order status. — TBD · 2h · 2.1 · status order test
-- [ ] 2.4 `Storage` port + Supabase adapter + fake; `download_media` job. Scenario: Media. — TBD · 3h · 2.1 · job test with fake storage + mocked Meta
+- [ ] 2.1 Chat list with all filters, paging, R1 and R4 — TBD · 4h · 1.2 · Each filter, R1 off, R4 off, Other business
+- [ ] 2.2 Search by name and message text — TBD · 2h · 2.1 · match, no match
+- [ ] 2.3 Chat details, messages, read state — TBD · 3h · 1.4, 2.1 · Per person unread, Signed link
+- [ ] 2.4 Waiting badge, mark done, converted — TBD · 3h · 1.2 · Starts, Reply clears, Done, Restarts, Note doesn't clear
+- [ ] 2.5 Count services for overview — TBD · 2h · 2.4 · each count, Other business
 
-## 3. Read API
+## 3. Send
 
-- [ ] 3.1 `GET /conversations` + cursor + filters. Scenarios: Mixed channels, Pagination, Handed over only, Unassigned. — TBD · 3h · 2.1 · 4 scenario tests
-- [ ] 3.2 Search `q` (ILIKE + trigram). — TBD · 1h · 3.1 · search test
-- [ ] 3.3 R1 + R4 in query layer. Scenarios: R1 off, R4 off. — TBD · 2h · 3.1 · 2 tests
-- [ ] 3.4 Detail, messages list (signed URLs), `POST /read`. Scenario: Per-user unread. — TBD · 3h · 3.1, 2.4 · unread test
-- [ ] 3.5 Isolation scenarios for all inbox endpoints. — TBD · 1h · 3.4 · isolation tests
+- [ ] 3.1 reply_state function — TBD · 2h · 1.1 · table of all states with fake clock
+- [ ] 3.2 Send text and quote, send job, window check twice — TBD · 4h · 3.1, meta-channel-connection · Inside window, Day 3 person, Day 3 AI refused, Day 8, Closes in queue
+- [ ] 3.3 Uploads, image and PDF send — TBD · 3h · 3.2, 1.4 · size, type
+- [ ] 3.4 WhatsApp template from the chat — TBD · 2h · 3.2, campaigns · after 24 hours
+- [ ] 3.5 Failure reason and retry — TBD · 2h · 3.2 · Fails, Retry works
+- [ ] 3.6 Team-only notes and typing signal — TBD · 2h · 2.3 · Note never sent, typing recorded
 
-## 4. Send
+## 4. Ownership and quick replies
 
-- [ ] 4.1 `POST /messages` text: R2, window, auto-claim, queue. Scenarios: Text reply inside window, R2 off, WhatsApp window closed, Instagram window closed. — TBD · 3h · 3.4, meta-channel-connection (ChannelSender) · 4 tests
-- [ ] 4.2 `send_message` job + failure handling. Scenario: Send fails. — TBD · 2h · 4.1 · job tests with fake sender
-- [ ] 4.3 `POST /uploads` + image/document send. — TBD · 3h · 4.1, 2.4 · size/type tests
-- [ ] 4.4 WA template send from inbox (D8). — TBD · 2h · 4.1, campaigns (templates) · template-in-closed-window test
+- [ ] 4.1 Claim, assign, release, unassign_all, hide and unhide — TBD · 4h · 2.1 · Claim, Race, No permission, Release, Member removed, Other business
+- [ ] 4.2 Quick replies API — TBD · 2h · 1.1 · Create, Salesperson, Other business
+- [ ] 4.3 Live events with R1 — TBD · 2h · 1.2, setup-foundation · receives, R1 off, Other business
 
-## 5. Assignment + AI switch
+## 5. Web
 
-- [ ] 5.1 Claim / assign / unassign. Scenarios: Claim unassigned, Already assigned, Race, R3 off, Non-member assignee, Assignee releases, Cross-business claim. — TBD · 3h · 3.1 · 7 tests
-- [ ] 5.2 `PUT /ai`. Scenarios: Unassigned chat, Not assignee, Admin. — TBD · 2h · 5.1 · 3 tests
+- [ ] 5.1 Inbox layout, list rows, badges, live updates — TBD · 4h · 2.1, 4.3 · row states
+- [ ] 5.2 Filters and search — TBD · 3h · 2.1, 2.2 · each filter
+- [ ] 5.3 Chat bubbles per platform, media, quote, ticks, notes — TBD · 4h · 2.3 · variants
+- [ ] 5.4 Composer: send, files, quote, note, unsent text per chat — TBD · 4h · 3.2, 3.3, 3.6 · Draft kept, failed and retry
+- [ ] 5.5 Reply window messages and template picker — TBD · 3h · 3.4, 5.4 · each state
+- [ ] 5.6 Header: claim, assign, converted, mark done — TBD · 3h · 4.1, 2.4 · permission states
+- [ ] 5.7 AI in chat: switch, triangle, reason, Reply with AI, handover, Resolve — TBD · 4h · 5.6, ai-agent-runtime · each state
+- [ ] 5.8 Quick reply picker and settings page — TBD · 3h · 4.2 · insert, edit
+- [ ] 5.9 Phone layout, empty and disconnected states — TBD · 3h · 5.1, 5.4 · mobile view
+- [ ] 5.10 E2E: customer writes, person claims, replies, marks converted — TBD · 3h · 5.6 · Playwright
 
-## 6. Quick replies
+## 6. Manual
 
-- [ ] 6.1 CRUD API. Scenarios: Create, Duplicate shortcut, Salesperson edits, Other business. — TBD · 2h · 1.1 · 4 tests
-
-## 7. Live updates
-
-- [ ] 7.1 Publish inbox events; R1 filter in SSE fan-out. Scenarios: R1 off, Other business. — TBD · 2h · setup-foundation (realtime), 2.1 · 2 tests
-
-## 8. Web
-
-- [ ] 8.1 `/inbox` layout, list with tabs/chips/search, infinite scroll, handover chip. — TBD · 4h · 3.1 · Vitest list render + filter tests
-- [ ] 8.2 Chat view: platform-styled bubbles, ticks, AI/Phone labels, attachments, load older. — TBD · 4h · 3.4 · Vitest bubble variants
-- [ ] 8.3 Composer: send, optimistic `client_id`, failed retry, window-closed banner, template picker. — TBD · 3h · 4.1, 4.4 · Vitest composer states
-- [ ] 8.4 Header actions: claim, assign menu, AI switch (disabled states by rule). — TBD · 2h · 5.2 · Vitest permission states
-- [ ] 8.5 `/` quick-reply picker + `/settings/quick-replies`. — TBD · 3h · 6.1 · Vitest insert test
-- [ ] 8.6 SSE wiring: refetch on events; Status tick + New inbound message scenarios. — TBD · 2h · 7.1, 8.2 · Playwright: inbound appears ≤2s
-- [ ] 8.7 Mobile layout + empty/loading/disconnected states. — TBD · 2h · 8.1–8.4 · Playwright mobile viewport
-
-## 9. Manual
-
-- [ ] 9.1 Real-device test on WA, IG, Messenger test assets; save payload samples as fixtures. — TBD · 2h · 4.2 · manual checklist
+- [ ] 6.1 Real messages on three channels, save fixtures — TBD · 2h · 3.3 · checklist

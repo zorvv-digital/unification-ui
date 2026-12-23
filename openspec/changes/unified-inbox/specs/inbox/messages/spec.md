@@ -2,61 +2,61 @@
 
 ## Purpose
 
-Store inbound messages from Meta webhooks, send manual replies, track statuses, enforce the 24-hour window.
+Receive, send and track messages.
 
 ## ADDED Requirements
 
-### Requirement: Inbound message
-A stored webhook message event SHALL create or reuse the contact's conversation and insert one message.
+### Requirement: Incoming messages
+Each customer message SHALL be stored once in the right chat.
 
 #### Scenario: First message
-- **WHEN** new WhatsApp user messages a connected number
-- **THEN** contact (via `contacts`) + conversation + inbound message created; `window_expires_at` = message time + 24h; SSE `message.created`
+- **WHEN** a new customer writes
+- **THEN** contact, chat and message exist and the list updates live
 
-#### Scenario: Duplicate webhook
-- **WHEN** Meta delivers the same message id twice
-- **THEN** one message row
+#### Scenario: Same event twice
+- **WHEN** Meta delivers it twice
+- **THEN** one message
 
-#### Scenario: Media
-- **WHEN** inbound image
-- **THEN** message type `image`; media downloaded to storage by a job; attachment has `storage_key`, `mime`, `size`
+#### Scenario: Image
+- **WHEN** the customer sends an image
+- **THEN** it is copied to our storage and shown
 
-### Requirement: Manual reply
-`POST /api/v1/workspaces/{wid}/conversations/{cid}/messages` SHALL queue a send via the Meta REST API.
+### Requirement: Sending
+A person with permission SHALL send text, files and quoted replies, and SHALL see sent, delivered and read ticks.
 
-#### Scenario: Text reply inside window
-- **WHEN** window open, `{"type":"text","text":"Yes, in stock"}`
-- **THEN** `202`; message `status=queued`, `sender_type=user`; job sends; status → `sent` with `external_id`
+#### Scenario: Quote
+- **WHEN** a person replies to a specific message
+- **THEN** the customer sees the quote where the platform supports it
 
-#### Scenario: Send fails
-- **WHEN** Meta returns an error
-- **THEN** status `failed` + `error_code`, `error_message`; SSE `message.updated`
+#### Scenario: Ticks out of order
+- **WHEN** "read" arrives before "delivered"
+- **THEN** it stays "read"
 
-#### Scenario: R2 off
-- **WHEN** salesperson with R2 off replies
-- **THEN** `403 permission_denied`
+#### Scenario: Failed
+- **WHEN** Meta refuses the message
+- **THEN** the cause and a Retry button show
 
-### Requirement: 24-hour window
-Free-form sends SHALL be blocked outside the window.
+#### Scenario: Not allowed
+- **WHEN** a person without "Reply to customers" sends
+- **THEN** `403`
 
-#### Scenario: WhatsApp window closed
-- **WHEN** last customer message > 24h ago, text reply
-- **THEN** `409 window_closed`; UI offers a template send (templates from `campaigns`)
+### Requirement: Team notes
+Notes SHALL be visible to the team and never sent to the customer.
 
-#### Scenario: Instagram window closed
-- **WHEN** last customer message > 24h ago
-- **THEN** `409 window_closed`; composer disabled in UI
+#### Scenario: Note
+- **WHEN** a person saves a note
+- **THEN** it shows in the chat; nothing goes to Meta
 
-### Requirement: Delivery statuses
-Status webhooks SHALL update outbound messages forward-only: `queued` → `sent` → `delivered` → `read`; `failed` from any.
+### Requirement: Unsent text
+Unsent text SHALL stay in its chat when switching chats.
 
-#### Scenario: Out-of-order status
-- **WHEN** `read` arrives before `delivered`
-- **THEN** status `read`; later `delivered` ignored
+#### Scenario: Switch and return
+- **WHEN** a person types in chat A, opens B and returns to A
+- **THEN** the text is still in A and not in B
 
-### Requirement: Business isolation
-Messages SHALL be readable and sendable only within the member's business.
+### Requirement: Isolation
+Sending SHALL work only in chats of the caller's business.
 
-#### Scenario: Send to other business chat
-- **WHEN** member of A posts to a B conversation id
-- **THEN** `404`; nothing queued
+#### Scenario: Other business
+- **WHEN** a member of A sends to a chat of B
+- **THEN** `404`; nothing is sent

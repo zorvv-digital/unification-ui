@@ -2,42 +2,33 @@
 
 ## Purpose
 
-Record WhatsApp marketing opt-in/opt-out. Campaigns send only to `opted_in`.
+Only people who agreed get offers; others would report the number and Meta would limit it.
 
 ## ADDED Requirements
 
-### Requirement: Opt-in status
-Each contact SHALL have `opt_in_status` (`unknown`|`opted_in`|`opted_out`); every change SHALL be logged with source and user.
+### Requirement: Agreed to offers
+Each WhatsApp contact SHALL have "Agreed to offers", No by default.
 
-#### Scenario: Manual opt-in
-- **WHEN** member sets opted_in with source `manual`
-- **THEN** status saved; consent event logged (who, when, source)
+#### Scenario: First message
+- **WHEN** a new customer messages
+- **THEN** it is No
 
-#### Scenario: Import opt-in
-- **WHEN** CSV imported with opt-in confirmed
-- **THEN** each new contact `opted_in`, source `csv_import`, import id logged
+#### Scenario: Salesperson switches on
+- **WHEN** the customer agrees in chat and a salesperson switches it on
+- **THEN** it is Yes; who and when are saved
 
-### Requirement: Opt-out by keyword
-An inbound WhatsApp text equal to an opt-out keyword SHALL set `opted_out`.
+#### Scenario: New contact ticked
+- **WHEN** a contact is added with the box ticked
+- **THEN** it is Yes
 
 #### Scenario: STOP
-- **WHEN** customer sends "STOP" (case-insensitive, trimmed)
-- **THEN** `opted_out`; event source `keyword`
+- **WHEN** the customer sends "stop"
+- **THEN** it becomes No
 
-#### Scenario: Not exact
-- **WHEN** "please don't stop sending offers"
-- **THEN** no change
+#### Scenario: STOP inside a sentence
+- **WHEN** the customer writes "I'll stop by the shop"
+- **THEN** unchanged
 
-### Requirement: Opted-out stays out
-Import SHALL NOT change an `opted_out` contact back to `opted_in`.
-
-#### Scenario: Re-import
-- **WHEN** CSV contains an opted-out phone
-- **THEN** status stays `opted_out`; row reported as `skipped_opted_out`
-
-### Requirement: Business isolation
-Consent SHALL be per business.
-
-#### Scenario: Opt-out in A
-- **WHEN** customer opts out at A
-- **THEN** their contact at B unchanged
+#### Scenario: Other business
+- **WHEN** the customer sends STOP to A
+- **THEN** the same person's contact in B is unchanged

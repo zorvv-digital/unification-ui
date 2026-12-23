@@ -2,47 +2,47 @@
 
 ## Purpose
 
-Business product catalog the agent searches for names, prices and stock.
+Products and prices the AI may quote.
 
 ## ADDED Requirements
 
-### Requirement: Manage products
-Admin or users with rule R7 SHALL create, edit, deactivate and list products.
+### Requirement: Product catalogue
+A permitted member SHALL add products with name, price in AED, description, category, image and on/off, up to 5,000.
 
-#### Scenario: Create
-- **WHEN** `POST /products {"name":"iPhone 16 128GB","price":"3399.00"}`
-- **THEN** `201`; currency defaults `AED`; `active=true`
+#### Scenario: Added
+- **WHEN** a product is saved
+- **THEN** the AI can find it in the next chat
+
+#### Scenario: Switched off
+- **WHEN** a product is off
+- **THEN** the AI can't see it
 
 #### Scenario: No permission
-- **WHEN** salesperson without R7 creates a product
-- **THEN** `403`
+- **WHEN** a salesperson without "Edit knowledge" edits a product
+- **THEN** `403`; the UI is read-only
 
-#### Scenario: Bad price
-- **WHEN** price negative or not a number
-- **THEN** `422`
+#### Scenario: Limit
+- **WHEN** 5,000 products exist and one more is added
+- **THEN** `403 limit_reached` with a clear message
 
 ### Requirement: CSV import
-The API SHALL import products from CSV, upserting by `sku` when present.
+Import SHALL save the valid rows and list each invalid row with its reason.
 
-#### Scenario: Import
-- **WHEN** CSV with 200 valid rows
-- **THEN** 200 products created/updated; response counts created/updated/failed
+#### Scenario: Mixed file
+- **WHEN** a file has 197 valid rows and 3 with a wrong price
+- **THEN** 197 are saved and the 3 rows are listed with reasons
 
-#### Scenario: Bad rows
-- **WHEN** 3 rows invalid
-- **THEN** valid rows imported; `errors` lists row numbers + reasons
+#### Scenario: Not a CSV
+- **WHEN** the file can't be read as CSV
+- **THEN** nothing is saved; the message says to use the template
 
-### Requirement: Product tools
-The agent SHALL search and read only active products of its workspace.
+### Requirement: AI looks up products
+The AI SHALL get products only from the catalogue of its business.
 
-#### Scenario: Search
-- **WHEN** agent calls `search_products("iphone 16")`
-- **THEN** ≤5 active matches with name, price, currency, in_stock, short description
-
-#### Scenario: Inactive hidden
-- **WHEN** product is inactive
-- **THEN** not returned by tools
+#### Scenario: Typo
+- **WHEN** the customer asks for "ipone 16"
+- **THEN** iPhone 16 is found
 
 #### Scenario: Other business
-- **WHEN** run of A calls `get_product(<B product id>)`
-- **THEN** not found
+- **WHEN** the product exists only in business B
+- **THEN** A's AI doesn't find it

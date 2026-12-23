@@ -1,34 +1,29 @@
 # Proposal: plans-and-usage
 
-> Docs: [0004](../../../docs/decisions/0004-pricing-model.md) · [Scope](../../../docs/product/scope.md) · [Data model](../../../docs/architecture/data-model.md) · [Spec plan](../../../docs/plan/spec-plan.md)
+> Docs: [Plans](../../../docs/product/features/plans.md) · [0004](../../../docs/decisions/0004-pricing-model.md) · [Platform admin](../../../docs/product/features/platform-admin.md)
 
 ## Why
 
-`[CONFIRMED]` Yearly pricing unlocks features; code checks allowances, never plan names; plans are data; every billable action recorded from day one; billing parked.
+Limits stop misuse now; recorded usage lets us set prices later.
 
 ## What Changes
 
-- Plans + entitlements as data (seeded).
-- Each business has one subscription (plan, start, end). Assigned at signup `[PROPOSED]` and by platform admin (change 14).
-- `Entitlements` service: `check(workspace, key, amount)`; `record_usage(...)`.
-- Usage events table (append-only, idempotent).
-- Owner page: plan, limits, usage this period.
-- Behaviour on limit reached and on plan expiry `[PROPOSED]`.
+- One standard plan, stored as data, given to every business.
+- Limits: 20 members, 5,000 products, 200 files, 50 instructions, 50 tags, 10 custom contact fields. AI use: no limit.
+- Per-business limit changes without a code change.
+- AI use recorded from day one.
 
-**Out:** payments, invoices, self-serve upgrade (billing parked). Plan editing UI (change 14 changes a business's plan only).
+**Out:** payments, trial, plan end date, Plans page for businesses, AI credits (v2).
 
 ## Capabilities
 
 ### New Capabilities
-- `billing/entitlements`: plans, subscriptions, allowance checks, expiry.
-- `billing/usage`: usage recording + period totals.
+- `billing/limits`, `billing/usage`
 
 ### Modified Capabilities
 - None.
 
 ## Impact
 
-- Tables: `plans`, `plan_entitlements`, `subscriptions`, `usage_events`.
-- Module: `apps/api/app/modules/billing`.
-- Used by: identity (seats), channels (3), agents (6), campaigns (10), contacts (5), files (7).
-- Depends on `identity-and-access`.
+- Tables: `plans`, `workspace_limits`, `usage_events`; column `workspaces.plan_id`.
+- Used by `identity-and-access`, `contacts`, `tagging`, `agent-connectors`, `ai-agent-runtime`, `platform-admin`.

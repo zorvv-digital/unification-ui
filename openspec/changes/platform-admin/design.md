@@ -1,132 +1,85 @@
 # Design: platform-admin
 
-> Docs: [Platform admin](../../../docs/product/features/platform-admin.md) · [plans-and-usage](../plans-and-usage/design.md) · [identity-and-access](../identity-and-access/design.md)
+> Docs: see [proposal](proposal.md). Shared conventions: [identity-and-access](../identity-and-access/design.md#shared-conventions-all-changes).
+
+Behaviour = `[CONFIRMED]` in docs unless marked. Columns, paths = `[PROPOSED]` developer detail.
 
 ## Decisions
 
-- `[CONFIRMED]` Basic panel for Verde/Zorv: all businesses, see/change plan, block/unblock.
-- `[PROPOSED]` D1: separate change (spec 14).
-- `[PROPOSED]` D2: admin = `users.is_platform_admin`; set only by CLI `uv run python -m app.cli make-platform-admin <email>`. No UI to grant.
-- `[PROPOSED]` D3: panel inside same web app at `/admin`; same Supabase login.
-- `[PROPOSED]` D4: non-admin → `404` on admin routes.
-- `[PROPOSED]` D5: block enforced in `get_membership` (one place) → `403 workspace_blocked` for all business endpoints except `GET /me`.
-- `[PROPOSED]` D6: blocked: workers skip AI replies, campaign sends, outbound messages; webhooks still stored (no data loss).
-- `[PROPOSED]` D7: every admin action → `audit_log` (change 13).
-- `[PROPOSED]` D8: 2-step confirm on block (type business name).
+- `[CONFIRMED]` Only the Verde/Zorv team opens it. No customer chats in it. Why: they are the business's private data.
+- `[CONFIRMED]` Block stops AI and campaigns, shows a message to the team, deletes nothing.
+- `[CONFIRMED]` AI replies this month shown because AI use is unlimited and we pay for it.
+- `[PROPOSED]` T1: access = `users.is_platform_admin`, set by a command line script only. Why: nobody can grant it from the app.
+- `[PROPOSED]` T2: others get `404` on `/admin`. Why: hides that it exists.
+- `[PROPOSED]` T3: block checked in one place, `get_membership`, and by every sending job. Why: no endpoint can forget it.
 
 ## Data model
+
 ```
 users       + is_platform_admin bool DEFAULT false
-workspaces  + status text DEFAULT 'active' ('active'|'blocked') · blocked_at NULL · blocked_reason text NULL
-            · blocked_by FK users NULL
+workspaces  + status ('active'|'blocked') DEFAULT 'active' · blocked_at NULL · blocked_by NULL
 ```
+Limits: `workspace_limits` in [plans-and-usage](../plans-and-usage/design.md).
 
 ## API endpoints
 
-All require platform admin (D4).
+Platform admins only.
 
-### `GET /api/v1/admin/workspaces?q=&status=&plan=&expired=&page=1&page_size=50`
-```json
-{ "items": [
-  { "id": "6f1c…", "name": "Al Noor Mobiles", "owner_email": "a@x.ae", "status": "active",
-    "plan": "trial", "ends_at": "2027-01-04T00:00:00Z", "expired": false,
-    "members": 3, "channels": 2, "created_at": "2026-12-21T10:00:00Z", "last_activity_at": "…" } ],
-  "total": 1, "page": 1, "page_size": 50 }
-```
-- Sorted `created_at DESC`. `last_activity_at` = latest message (change 4) `[PROPOSED]`; null until change 4.
-
-### `GET /api/v1/admin/workspaces/{id}`
-```json
-{ "id": "…", "name": "…", "status": "blocked", "blocked_reason": "…", "blocked_at": "…",
-  "owners": [{ "name": "…", "email": "…" }],
-  "subscription": { "plan": "standard", "starts_at": "…", "ends_at": "…" },
-  "subscription_history": [{ "plan": "trial", "starts_at": "…", "ends_at": "…", "set_by": "admin@zorv" }],
-  "usage": [{ "key": "ai_replies.monthly", "limit": 500, "used": 132 }],
-  "channels": [{ "type": "whatsapp", "name": "+9715…", "status": "connected" }] }
-```
-
-### `PUT /api/v1/admin/workspaces/{id}/subscription`
-```json
-// req
-{ "plan": "standard", "ends_at": "2027-12-31T23:59:59+04:00", "note": "Paid yearly, invoice 104" }
-// 200 → new subscription
-```
-Tx: end active row, insert new (`starts_at`=now, `set_by`), audit.
-
-### `POST /api/v1/admin/workspaces/{id}/block` · `POST …/unblock`
-```json
-// block req
-{ "reason": "Meta policy violation" }
-// 200
-{ "status": "blocked" }
-```
-
-### `GET /api/v1/plans` (admin) → `[{ "key", "name" }]` for dropdown.
-
-### Errors
-| Status | `error` | When |
+| Method | Path | Notes |
 |---|---|---|
-| 404 | `not_found` | non-admin, or unknown id |
-| 422 | `validation_error` | past `ends_at`, empty reason, unknown plan |
-| 409 | `already_blocked` / `not_blocked` | repeat action |
-| 403 | `workspace_blocked` | (normal users) any endpoint of blocked business |
+| GET | `/api/v1/admin/workspaces?q=&cursor=` | search by business name or owner email |
+| GET | `/api/v1/admin/workspaces/{id}/limits` | value + used per key |
+| PUT | `/api/v1/admin/workspaces/{id}/limits` `{"members": 40}` | whole numbers ≥ 0 |
+| POST | `/api/v1/admin/workspaces/{id}/block` · `/unblock` | |
+
+```json
+{ "id": "w1", "name": "Zorv Electronics", "owner_email": "owner@example.com", "members": {"used": 5, "limit": 20},
+  "ai_replies_this_month": 12400, "channels": {"connected": 3, "disconnected": ["whatsapp"]}, "status": "active" }
+```
 
 ## Screens and states
 
-- **`/admin`** list: search box, filters (status, plan, expired), table (name, owner, plan, ends, status badge, members, channels, created). Paginated. Empty: "No businesses match".
-- **`/admin/w/{id}`** detail: header (name, status), owners, subscription card + "Change plan" dialog (plan dropdown, end date, note), history, usage bars, channels, "Block" (reason + type name to confirm) / "Unblock".
-- Link to `/admin` in user menu only if `/me` returns `is_platform_admin: true` `[PROPOSED]`.
-- **Suspended screen** (normal users) in `/w/{id}/*` when workspace status blocked.
+- **`/admin`**: search, table, row menu: Change limits · Block / Unblock. Channels: "3 connected" or "⚠ WhatsApp disconnected". Empty search: "No business matches."
+- **Change limits** dialog: each limit with current use.
+- **Blocked business, every page**: "Your account is blocked. Contact us."
+
+| Action | Message |
+|---|---|
+| Block (confirm) | "Block Verde Perfumes? AI and campaigns stop, and the team can't use the app. Nothing is deleted." |
+| Unblock | "Verde Perfumes is active again." |
+| Limits saved | "Zorv Electronics can now have 40 members." |
 
 ## Background jobs
 
-None. Workers (changes 6, 10, 3) check `workspaces.status` before acting.
+None. AI reply, campaign and birthday jobs check `status` right before sending.
 
 ## Errors and edge cases
 
-- Block during a running campaign → remaining sends skipped (change 10 checks per batch).
-- Admin is also a business member → normal app behaviour in their businesses.
-- Last platform admin: no UI removal, so no lockout risk.
-- Blocked business's Meta webhooks still accepted (Meta requires 200).
+- Customer messages during a block are still saved. Why: nothing is lost; Meta expects us to accept them.
+- After unblock: AI answers only new messages; a scheduled campaign whose time passed goes back to draft `[PROPOSED]`.
+- Block while a campaign is sending → stops before the next message.
+- A person in a blocked and an active business can still use the active one.
+- Month = calendar month, Dubai time.
 
 ## Security
 
-- Admin routes: platform admin check on every request; no caching.
-- Panel reads cross-business data by design; only admin module may bypass workspace filter (explicit `admin_session`/repository).
-- All actions audited (who, what, when, before/after).
-- No impersonation.
+- `is_platform_admin` checked on every request. Only this module reads across businesses, and it returns counts and settings, never messages or contacts.
 
 ## Manual steps
 
-1. Run CLI to make first platform admin(s) per environment.
+1. Run `uv run python -m app.cli make-platform-admin <email>` per environment.
 
 ## AI-assistant steps
 
-1. Read design, plans-and-usage design.
-2. Tests first per scenario.
-3. Migration → `require_platform_admin` dep → block check in `get_membership` → endpoints → pages.
+1. Scenario tests first. 2. Migration + script → access check → block check → list → limits → web.
 
 ## Cross-spec assumptions
 
-- `identity-and-access`: `get_membership` gains blocked check; `/me` returns `is_platform_admin` and workspace `status`.
-- `plans-and-usage`: `subscriptions`, `plans`, `check` for usage display.
-- Change 13 `platform-ops`: `audit_log.record(actor, action, target, data)`.
-- Changes 3, 6, 10: workers skip blocked businesses.
-- Change 4: latest message time for `last_activity_at`; channel list from change 3 `channel_accounts`.
+- `/me` returns `is_platform_admin` and business `status`. `count_usage(wid, 'ai_reply', …)` from plans-and-usage. Channel status from `meta-channel-connection`.
 
 ## Values to confirm
 
 | # | Item | Proposed |
 |---|---|---|
-| 1 | D1 own change | Yes |
-| 2 | D2 grant admin | CLI only |
-| 3 | D3 location | Same web app `/admin` |
-| 4 | D4 non-admin response | 404 |
-| 5 | D5 block enforcement | In `get_membership` |
-| 6 | D6 blocked effects | AI/campaigns/sends off; webhooks stored |
-| 7 | D7 audit | All actions |
-| 8 | D8 block confirm | Type business name |
-| 9 | Page size | 50 |
-| 10 | Plan definitions editing | Not in v1 (seed) |
-| 11 | Impersonation | No |
-| 12 | Notify owner on block | No email in v1 |
+| V1 | Can the team of a blocked business still open old chats? | No: only the blocked message is shown |
+| V2 | Contact shown in "Contact us" | one support email or WhatsApp number, to be given by the PM |

@@ -1,36 +1,30 @@
 # Proposal: campaigns
 
-> Docs: [Campaigns](../../../docs/product/features/campaigns.md) · [Contacts](../../../docs/product/features/contacts.md) · [Meta compliance](../../../docs/integrations/meta/compliance.md) · [Research: broadcast rules](../../../docs/research/meta-platform.md#broadcast-rules-by-channel) · [Roles](../../../docs/product/roles.md) · [Spec plan](../../../docs/plan/spec-plan.md)
+> Docs: [Campaigns](../../../docs/product/features/campaigns.md) · [Contacts](../../../docs/product/features/contacts.md) · [Meta compliance](../../../docs/integrations/meta/compliance.md) · [Broadcast rules](../../../docs/research/meta-platform.md#broadcast-rules-by-channel) · [Roles](../../../docs/product/roles.md)
 
 ## Why
 
-Businesses reach many customers at once (offers) and send personalised rule-based messages (birthday offer). WhatsApp allows this only with approved templates and opt-in.
+Businesses send one offer to many customers, and a birthday offer by itself. WhatsApp allows this only with approved templates and people who agreed.
 
 ## What Changes
 
-- WhatsApp templates created in our app, submitted to Meta, status synced.
-- Broadcast campaigns: template + audience + variables, send now or scheduled.
-- Test send to one contact before sending to all.
-- Birthday rule: daily automatic send on the contact's birthday.
-- Results: per-recipient status + totals.
-- Opt-in enforced; messaging limits respected; R6 permission.
+- One "Campaigns" menu, 3 tabs: Campaigns · Templates · Birthday offer. Instagram and Messenger greyed out with the reason.
+- Templates written in our app with a live preview, sent to Meta for approval; status + Meta's reason; "Fix and resend".
+- New campaign in 4 steps: message → send to → test send → now or schedule.
+- Draft, edit, cancel (→ draft), stop, duplicate, retry failed, results.
+- Birthday offer: admin sets up once, sent yearly.
 
-**Out:** Instagram/Messenger broadcasts (not allowed / limited). Contact import + custom fields (`contacts`). Channel connection + webhook receipt (`meta-channel-connection`). Billing (`plans-and-usage`).
+**Out:** bulk messages on Instagram/Messenger (Meta's rules), calendar view, cost estimate, imported audiences, other automatic rules than birthday.
 
 ## Capabilities
 
 ### New Capabilities
-- `campaigns/templates`: create, submit, sync status, list.
-- `campaigns/broadcasts`: audience, variables, test send, schedule, send, results.
-- `campaigns/rules`: birthday rule.
+- `campaigns/templates`, `campaigns/broadcasts`, `campaigns/birthday-offer`
 
 ### Modified Capabilities
 - None.
 
 ## Impact
 
-- Tables: `templates`, `campaigns`, `campaign_recipients`.
-- Jobs: `submit_template`, `run_campaign`, `send_campaign_batch`, `birthday_rule_daily`.
-- Meta Graph API: message templates + template status webhook.
-- Depends on `meta-channel-connection`, `contacts`, `unified-inbox` (messages), `identity-and-access` (R6).
-- Owner: TBD.
+- Tables: `templates`, `campaigns`, `campaign_recipients`, `birthday_offers`, `birthday_sends`.
+- Depends on `meta-channel-connection`, `contacts`, `tagging`, `unified-inbox`, `identity-and-access`.

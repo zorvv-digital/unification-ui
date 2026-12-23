@@ -1,184 +1,118 @@
 # Design: agent-connectors
 
-> Docs: see [proposal](proposal.md). `[CONFIRMED]` = docs/PM; `[PROPOSED]` = awaiting PM (all in Values to confirm).
+> Docs: see [proposal](proposal.md). Shared conventions: [identity-and-access](../identity-and-access/design.md#shared-conventions-all-changes).
+
+Behaviour = `[CONFIRMED]` in docs unless marked. Columns, codes, shapes = `[PROPOSED]` developer detail.
 
 ## Decisions
 
-- `[CONFIRMED]` v1 connectors: Products catalog, Files library, Instructions (all built-in). Shopify/Gmail/MCP later.
-- `[CONFIRMED]` Instructions = plain text, instead of RAG; agent always sees name + description; reads full text only when relevant.
-- `[CONFIRMED]` Instructions say which file to send when; agent sends with `send_file`.
-- `[CONFIRMED]` R7 = edit agents, playbook, instructions. R8 = upload files.
-- `[PROPOSED]` D1: Products editable by admin + R7 (no separate rule).
-- `[PROPOSED]` D2: Storage = S3-compatible adapter (Supabase Storage now; AWS S3 later); local-disk adapter for dev/tests. App hosts (Render/AWS) have ephemeral disks.
-- `[PROPOSED]` D3: Product search = `ILIKE` on name/sku/category + `pg_trgm` similarity ranking (works for Arabic text). No embeddings.
-- `[PROPOSED]` D4: Instruction `name` = slug (`a-z0-9-`, ≤50), shown to agent; `title` for humans.
-- `[PROPOSED]` D5: Seed one empty example instruction "faq" on workspace create.
-- `[PROPOSED]` D6: Product images: optional `image_file_id` → files library; agent can send via `send_file`.
-- `[PROPOSED]` D7: Delete product = soft (`active=false`); delete file/instruction = hard.
+- `[CONFIRMED]` Edit Products, Files, Instructions: admin, or "Edit knowledge" (off by default). Why: a wrong price reaches customers directly.
+- `[CONFIRMED]` Edit Offers: admin, or "Edit offers" (off by default).
+- `[CONFIRMED]` Limits: 5,000 products, 200 files, 50 instructions. Why: stops misuse, keeps the AI fast.
+- `[CONFIRMED]` PDF ≤ 25 MB, JPG/PNG ≤ 5 MB. Why: WhatsApp rejects bigger images; small PDFs open fast on phones.
+- `[CONFIRMED]` The AI sends only files the business uploaded.
+- `[PROPOSED]` T1: product search with `ILIKE` + `pg_trgm`. Why: handles typos and Arabic without a search server.
+- `[PROPOSED]` T2: `Storage` port, S3-compatible adapter (Supabase Storage now), local adapter for tests.
+- `[PROPOSED]` T3: CSV import runs as a job. Why: 5,000 rows would time out a request.
 
 ## Data model
 
-All: UUID PK, `workspace_id NOT NULL FK CASCADE`, `created_at`, `updated_at`.
-
 ```
-products      id · workspace_id · name text(1–200) · description text ≤ 2000 NULL · sku text NULL
-              · category text NULL · price numeric(12,2) NULL · currency char(3) default 'AED'
-              · in_stock bool default true · active bool default true
-              · image_file_id uuid NULL FK files SET NULL · attributes jsonb default '{}' (e.g. {"color":"black"})
-              UNIQUE(workspace_id, sku) WHERE sku IS NOT NULL
-              INDEX gin_trgm(name), gin_trgm(sku)
-files         id · workspace_id · name text(1–100) · description text ≤ 300 · storage_key text
-              · mime_type text · size_bytes int · uploaded_by uuid
-              UNIQUE(workspace_id, name)
-instructions  id · workspace_id · name text slug ≤ 50 · title text ≤ 100 · description text ≤ 300
-              · body text ≤ 20 000 · enabled bool default true · updated_by uuid
-              UNIQUE(workspace_id, name)
+products        id · workspace_id · name (1–200) · price_aed numeric(12,2) NULL · description (≤2000) NULL · category NULL
+                · image_key NULL · enabled bool DEFAULT true · created_at · updated_at · trigram(name, category)
+product_imports id · workspace_id · created_by · status ('running'|'done'|'failed') · created · updated · failed · errors jsonb · created_at
+files           id · workspace_id · name (1–120) · storage_key · mime · size_bytes · uploaded_by · created_at
+instructions    id · workspace_id · name (1–80) · description (≤300) · body (≤20000) · updated_at · UNIQUE(workspace_id, lower(name))
+offers          id · workspace_id · title (1–120) · description · discount_type ('percent'|'aed') · discount_value numeric
+                · valid_from date · valid_to date · policy text NULL · all_products bool DEFAULT true · enabled bool DEFAULT true
+offer_products  offer_id · product_id · PK both
 ```
-Limits `[PROPOSED]`: 5 000 products, 200 files, 50 instructions per workspace (plan allowances may override).
-
-## Ports
-
-```
-app/ports/storage.py            Storage.put(key, bytes, mime) · get_url(key, ttl) -> signed URL · delete(key)
-app/adapters/storage/s3.py      boto3, endpoint from env (Supabase Storage S3 endpoint)
-app/adapters/storage/local.py   dev/tests
-```
-Key format: `ws/{workspace_id}/files/{file_id}/{safe_filename}`.
-
-## Agent tools (registered in `Tools`)
-
-```json
-[
- { "name": "search_products", "description": "Search the product catalog by text. Use before quoting any price or stock.",
-   "params": { "query": "string", "category": "string|null" },
-   "returns": [ { "id": "…", "name": "iPhone 16 128GB", "price": "3399.00", "currency": "AED", "in_stock": true,
-                  "category": "Phones", "description": "≤300 chars", "has_image": true } ] },
- { "name": "get_product", "params": { "id": "uuid" },
-   "returns": { "…all fields, description full, attributes": {} } },
- { "name": "send_file", "description": "Send a file from the library to the customer.",
-   "params": { "file": "file name or id", "caption": "string|null ≤ 200" },
-   "returns": { "status": "sent" } },
- { "name": "read_instruction", "description": "Read the full text of an instruction listed in 'Available instructions'.",
-   "params": { "name": "slug" }, "returns": { "name": "faq", "body": "…" } }
-]
-```
-- Max 5 results; description truncated 300.
-- `send_file` → `inbox.send_media(conversation, storage signed URL, mime, caption, sender_type="ai", run_id)`.
-- Tools enabled per `agents.config.tools` flags.
-- `instruction_index(workspace)` → `[{name, description}]` enabled only, ordered by name.
 
 ## API endpoints
 
-Prefix `/api/v1/workspaces/{wid}`. Non-member → 404.
+Base `/api/v1/workspaces/{wid}`. Read = member. Write = owner or the permission above.
 
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| GET | `/products?q=&category=&active=&page=&page_size=50` | member | list/search |
-| POST | `/products` | admin, R7 | create |
-| PATCH | `/products/{id}` | admin, R7 | update |
-| DELETE | `/products/{id}` | admin, R7 | deactivate |
-| POST | `/products/import` (multipart CSV) | admin, R7 | import |
-| GET | `/products/import/template` | member | CSV header file |
-| GET | `/files` | member | list |
-| POST | `/files` (multipart: file, name, description) | admin, R8 | upload |
-| PATCH | `/files/{id}` | admin, R8 | rename/describe |
-| DELETE | `/files/{id}` | admin, R8 | delete |
-| GET | `/files/{id}/url` | member | signed URL (5 min) |
-| GET | `/instructions` | member | list (no body) |
-| GET | `/instructions/{id}` | member | with body |
-| POST | `/instructions` | admin, R7 | create |
-| PATCH | `/instructions/{id}` | admin, R7 | update/enable |
-| DELETE | `/instructions/{id}` | admin, R7 | delete |
+| Method | Path | Notes |
+|---|---|---|
+| GET, POST | `/products?q=&category=&cursor=` | |
+| PATCH, DELETE | `/products/{id}` | |
+| POST | `/products/{id}/image` | JPG/PNG |
+| GET | `/products/import-template.csv` | |
+| POST | `/products/import` | `202 {import_id}` |
+| GET | `/products/imports/{id}` | counts + row errors |
+| GET, POST | `/files` | name defaults to the uploaded file's name |
+| PATCH, DELETE | `/files/{id}` | `{name}` |
+| GET, POST, PATCH, DELETE | `/instructions[/{id}]` | |
+| GET, POST, PATCH, DELETE | `/offers[/{id}]` | `status`: `active`, `scheduled`, `expired`, `off` |
 
-```json
-// POST /products  req
-{ "name": "iPhone 16 128GB", "sku": "IP16-128-BLK", "category": "Phones", "price": "3399.00",
-  "currency": "AED", "in_stock": true, "description": "…", "attributes": { "color": "black" } }
-// 201 → same + id, active, created_at
+CSV columns: `name` (required), `price`, `description`, `category`, `enabled`. Images are added in the app.
 
-// GET /products  200
-{ "items": [ { "id": "…", "name": "…", "price": "3399.00", "currency": "AED", "in_stock": true, "active": true } ],
-  "page": 1, "page_size": 50, "total": 132 }
+## Agent tools
 
-// CSV columns: name*, price, currency, sku, category, in_stock (true/false), description
-// POST /products/import  200
-{ "created": 180, "updated": 17, "failed": 3,
-  "errors": [ { "row": 12, "error": "price: not a number" } ] }
+| Tool | Returns |
+|---|---|
+| `search_products(query, category?)` | up to 5 enabled products with price and image yes/no |
+| `send_file(file_id)` | sends an uploaded file in this chat |
+| `send_product_image(product_id)` | sends that product's image |
+| `read_instruction(name)` | full text |
+| `find_offers(product_id?)` | only offers that are on and valid today |
 
-// POST /files  201
-{ "id": "…", "name": "Brochure", "description": "Full product brochure", "mime_type": "application/pdf",
-  "size_bytes": 2048576, "created_at": "…" }
-
-// POST /instructions  req
-{ "name": "faq", "title": "FAQ", "description": "Answers about delivery, warranty, returns", "body": "Q: …\nA: …", "enabled": true }
-```
-
-Errors: `403 forbidden` · `404 not_found` · `409 name_taken` · `413 file_too_large` · `422 validation_error` (`fields`) · `422 unsupported_type` · `422 limit_reached`.
+- The prompt always holds instruction names + descriptions and file names. Why: the AI must know what exists to choose it.
+- `find_offers` marks `policy` as "tell only if the customer asks". Why: key point first, like a salesperson.
+- "Today" = business timezone.
 
 ## Screens and states
 
-Section **Knowledge** (or inside Playground nav; `playground` decides placement):
-- **Products**: table (name, price, stock, active), search box, category filter, "Add product" drawer form, "Import CSV" dialog (template download → upload → result summary with row errors). States: empty ("Add your first product or import CSV") · loading · list · saving · errors.
-- **Files**: grid/list (name, type, size, description), upload dialog (drag-drop, name, description), edit, delete confirm. Upload progress; type/size errors inline.
-- **Instructions**: list (title, name, description, enabled toggle), editor (title, name auto-slug, description with 300 counter, body markdown textarea with 20 000 counter). Disabled-state badge.
-- Read-only for users without R7/R8 (buttons hidden).
+- **Products**: table image · name · price · category · on/off; search; "+ Add product"; "Import CSV" (template → upload → result). Empty: "Add your first product, or import a CSV file."
+- **Files**: name · type · size; Upload; click the name → it becomes an editable selected field → Enter saves, Esc cancels.
+- **Instructions**: name · description; editor with a hint: "The AI reads the description to decide when to open this."
+- **Offers**: title · discount · dates · products · status · on/off; form.
+- Without permission: read-only, no edit buttons.
+
+| Action | Message |
+|---|---|
+| Import done | "180 products added, 17 updated, 3 rows skipped." + list "Row 12: price isn't a number" |
+| Too big | "This image is 7 MB. Images can be up to 5 MB." |
+| Wrong type | "Upload a PDF, JPG or PNG." |
+| Limit | "You've reached 200 files. Delete one to add another." |
+| Delete file (confirm) | "Delete 'Price list.pdf'? The AI can't send it any more." |
+| Offer dates | "The end date must be after the start date." |
 
 ## Background jobs
 
-None. CSV import sync (≤5 000 rows, ≤2 MB) `[PROPOSED]`.
+- `products.import(import_id)`: rows checked one by one; good rows saved, bad rows listed.
 
 ## Errors and edge cases
 
-- CSV: UTF-8 (with/without BOM), comma separator; Arabic text OK; duplicate sku in file → last wins + warning; price blank allowed (agent says "price on request").
-- File name duplicate → `409`.
-- Delete file referenced by product image → `image_file_id` set NULL.
-- Delete file referenced in instruction text → allowed; `send_file` then returns not_found with available names.
-- Storage upload ok but DB insert fails → delete object (best effort) + log.
-- Meta media limits: images ≤5 MB, PDFs ≤25 MB `[PROPOSED]` (fits WhatsApp/IG/Messenger).
-- Instruction renamed → index uses new name immediately (next run).
+- CSV: Excel files with BOM or `;` accepted; Arabic (UTF-8) works; > remaining limit → stops there and says how many were skipped.
+- No price → the AI says it doesn't have the price and offers the team.
+- Product off or deleted → invisible to the AI at once; its offers don't apply to it.
+- Offer expired or off → invisible to the AI, still listed for the business.
+- File deleted but named in an instruction → tool returns "not found"; the AI doesn't claim it sent it.
+- Channel can't take the file type → the AI offers the team.
 
 ## Security
 
-- Every query filters `workspace_id`; tools use `RunContext.workspace_id`.
-- Files private; only signed URLs (short TTL); keys include workspace id.
-- Validate MIME by content sniffing, not extension.
-- Instruction/product text is untrusted for prompt purposes: guard rails stay in system prompt (`ai-agent-runtime`).
+- Tools take `workspace_id` from code. Files private; short-lived signed URLs. File type checked from content, not the name.
+- Knowledge text is data: it can't change the locked rules.
 
 ## Manual steps
 
-1. Create Supabase Storage bucket `files` (private); create S3 access keys; set env `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_KEY_ID`, `STORAGE_SECRET`.
-2. Enable `pg_trgm` extension (migration does `CREATE EXTENSION IF NOT EXISTS`; confirm allowed on Supabase).
+1. Private storage bucket + keys. 2. Check `pg_trgm` on the cloud database.
 
 ## AI-assistant steps
 
-1. Read this design + `ai-agent-runtime` design (Tools port, RunContext).
-2. Tests first: endpoints (permissions, validation, isolation), tools with fake storage/inbox.
-3. Order: migration → Storage port + local adapter → instructions → files → products + import → tools → S3 adapter → UI.
+1. Scenario tests first with fake storage. 2. Order: migration → storage → products → files → instructions → offers → tools → web.
 
 ## Cross-spec assumptions
 
-- `ai-agent-runtime`: `Tools` registry, `RunContext(workspace_id, conversation_id, run_id)`, `agents.config.tools` flags, consumes `instruction_index`.
-- `unified-inbox`: `send_media(conversation, url, mime, caption, sender_type, run_id)`; Meta upload handled there.
-- `identity-and-access`: rules R7, R8 checks (`has_rule(membership, "R7")`).
-- `plans-and-usage`: may override limits (products/files/instructions counts, storage MB).
-- `tagging`: product categories may seed tags; `products.category` is plain text here.
-- `playground`: hosts these screens in its nav; builder agent may edit instructions via same service.
+- `ai-agent-runtime`: tool registry. `unified-inbox`: `send(chat, file, "ai")`. `plans-and-usage`: `require_limit(wid, "products"|"files"|"instructions")`.
 
 ## Values to confirm
 
 | # | Item | Proposed |
 |---|---|---|
-| 1 | Products permission | Admin + R7 |
-| 2 | Storage | S3-compatible (Supabase Storage), local for dev |
-| 3 | Search | ILIKE + pg_trgm, no embeddings |
-| 4 | Instruction name | Slug ≤50 + human title |
-| 5 | Seed instruction | One empty "faq" |
-| 6 | Product image | Optional, via files library |
-| 7 | Delete behaviour | Products soft; files/instructions hard |
-| 8 | Limits | 5 000 products · 200 files · 50 instructions |
-| 9 | Text limits | description 300 · body 20 000 · product desc 2 000 |
-| 10 | File types/sizes | PDF ≤25 MB, JPG/PNG ≤5 MB |
-| 11 | CSV | Sync, ≤5 000 rows / 2 MB; upsert by sku |
-| 12 | Search results | Max 5 |
-| 13 | Signed URL TTL | 5 min |
-| 14 | Currency | Default AED, per product override |
+| V1 | CSV row with the name of an existing product | updates that product |
+| V2 | Images in the CSV | not in v1; added in the app |
+| V3 | "Edit knowledge" replaces R8 and the instructions part of R7 | yes (also in identity-and-access V1) |
+| V4 | Both offer dates required | start defaults to today, end required |

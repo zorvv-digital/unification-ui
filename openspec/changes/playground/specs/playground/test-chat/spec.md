@@ -2,43 +2,28 @@
 
 ## Purpose
 
-Business plays the customer to test agent behaviour before going live.
+Talk to the current agent before customers do.
 
 ## ADDED Requirements
 
-### Requirement: Simulated conversation
-Test chat SHALL run the sales agent with the chosen config version and real connectors, without sending to any channel.
+### Requirement: Chat with the agent
+The playground SHALL answer with the agent's current prompt and knowledge and SHALL send nothing to customers.
 
-#### Scenario: Test draft
-- **WHEN** user sends "Price of iPhone 16?" in test chat, target `draft`
-- **THEN** reply uses draft config + product catalog; nothing sent to Meta; no `conversations`/`messages` rows
+#### Scenario: AI is off
+- **WHEN** the business switch is off
+- **THEN** the playground still replies
 
-#### Scenario: File send simulated
-- **WHEN** agent calls `send_file` in test chat
-- **THEN** file shown as attachment card; no channel call
+#### Scenario: File
+- **WHEN** the agent sends a file
+- **THEN** it shows as a card; no channel message
 
-#### Scenario: Handover simulated
-- **WHEN** agent decides to hand over in test chat
-- **THEN** test chat shows handover marker + reason; no inbox change
+### Requirement: Access
+Only the admin and members with R7 SHALL use the playground, in their own business.
 
-#### Scenario: Reset
-- **WHEN** user clicks "New test"
-- **THEN** new session; old messages not in agent context
+#### Scenario: No permission
+- **WHEN** a salesperson without R7 opens it
+- **THEN** `403`; the menu item is hidden
 
-#### Scenario: Channel simulation
-- **WHEN** user picks channel `whatsapp` for the session
-- **THEN** agent context says channel = whatsapp
-
-### Requirement: Usage counted
-Test chat LLM calls SHALL record token usage like live replies.
-
-#### Scenario: Usage
-- **WHEN** test reply generated
-- **THEN** usage record with `source = playground`
-
-### Requirement: Business isolation
-Sessions SHALL be visible only inside their business.
-
-#### Scenario: Other business session
-- **WHEN** user of A requests session id of B
+#### Scenario: Other business
+- **WHEN** a member of A calls B's playground
 - **THEN** `404`

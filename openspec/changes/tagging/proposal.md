@@ -1,34 +1,29 @@
 # Proposal: tagging
 
-> Docs: [Tagging](../../../docs/product/features/tagging.md) · [Unified inbox](../../../docs/product/features/unified-inbox.md) · [Roles](../../../docs/product/roles.md) · [Data model](../../../docs/architecture/data-model.md) · [Spec plan #9](../../../docs/plan/spec-plan.md)
+> Docs: [Tagging](../../../docs/product/features/tagging.md) · [Contacts](../../../docs/product/features/contacts.md) · [0011](../../../docs/decisions/0011-llm-structured-outputs.md)
 
 ## Why
 
-Businesses need to see at a glance which product/category each customer wants, without reading every chat. Tags also feed inbox filters and campaign audiences.
+The team sees which product or category each customer wants without reading every chat. Campaigns pick people by tag.
 
 ## What Changes
 
-- Tag definitions per business: name + plain-language description. `[CONFIRMED]`
-- 2–3 default example category tags on new businesses (Electronics, Fashion, Home); removable. `[CONFIRMED]`
-- AI classifier after each customer message; changes tags only when confident. `[CONFIRMED]`
-- Manual add/remove of tags on a contact.
-- Tag filter for inbox list; tag chips on chats.
-- `/settings/tags` page.
+- Tags page: colour, name, description, contact count; admin manages.
+- Anyone in the team adds/removes tags on a contact.
+- AI adds tags after each customer message, only when confident; marked ✨.
+- Switch "AI adds tags automatically", on by default.
 
-**Out:** inbox list endpoint itself (`unified-inbox`), contacts (`contacts`), campaign audience builder (`campaigns`), LLM port (`ai-agent-runtime`).
+**Out:** lead stages as tags, tagging old chats when a tag is created.
 
 ## Capabilities
 
 ### New Capabilities
-- `tagging/tags`: tag CRUD, defaults, manual tagging, filter.
-- `tagging/classifier`: automatic tagging from tag descriptions.
+- `tagging/tags`, `tagging/classifier`
 
 ### Modified Capabilities
 - None.
 
 ## Impact
 
-- Tables: `tags`, `contact_tags`, `classifier_runs`, `tagging_settings`.
-- Job: `classify_contact` (Procrastinate).
-- SSE event: `contact.tags_changed`.
-- Owner: TBD. Depends on `contacts`, `ai-agent-runtime`.
+- Tables: `tags`, `contact_tags`, `contact_tag_blocks`, plus `workspaces.auto_tagging`.
+- Depends on `contacts`, `unified-inbox`, `ai-agent-runtime` (LLM port).

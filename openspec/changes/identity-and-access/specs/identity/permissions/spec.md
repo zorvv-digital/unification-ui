@@ -2,46 +2,36 @@
 
 ## Purpose
 
-Roles = permission lists. Admin toggles R1–R9 per salesperson. Shared permission check for all changes.
+One generic rule set; the owner switches each rule per salesperson.
 
 ## ADDED Requirements
 
-### Requirement: Roles as data
-A role SHALL be a named list of permission keys; a new role SHALL need no code.
+### Requirement: Per-person permissions
+Each salesperson SHALL have their own switch for every key, starting from the defaults in design.
 
-#### Scenario: Seeded roles
-- **WHEN** migrations run
-- **THEN** system roles `owner` (all permissions) and `sales` (R1–R9 defaults) exist
+#### Scenario: Defaults
+- **WHEN** a salesperson is invited without changes
+- **THEN** R1, R2, R4 are on and everything else is off
 
-### Requirement: Per-member rules
-Each sales membership SHALL store R1–R9 with defaults R1 on, R2 on, R3 off, R4 on, R5 off, R6 off, R7 off, R8 off, R9 off.
+#### Scenario: One of five
+- **WHEN** the owner turns "View dashboard" on for one of five salespeople
+- **THEN** only that person has it
 
-#### Scenario: Defaults on invite
-- **WHEN** salesperson invited without changes
-- **THEN** effective permissions = defaults
+#### Scenario: Works at once
+- **WHEN** a permission is switched on
+- **THEN** the person's next request is allowed without a new login
 
-#### Scenario: Admin toggles
-- **WHEN** admin turns R6 on for S
-- **THEN** S can manage campaigns on next request; no re-login
-
-#### Scenario: Owner unaffected
-- **WHEN** caller role `owner`
-- **THEN** every permission allowed
-
-### Requirement: Permission check
-Endpoints SHALL use `require_permission(key)`; missing permission SHALL return `403`.
+### Requirement: Enforcement
+The API SHALL check permissions; the UI SHALL hide what the person can't use.
 
 #### Scenario: Denied
-- **WHEN** S (R5 off) calls contact export
-- **THEN** `403 {"error":"forbidden","permission":"contacts.export"}`
+- **WHEN** a person without `contacts.export` calls export
+- **THEN** `403 forbidden` naming the permission
 
-#### Scenario: UI hides
-- **WHEN** S lacks a permission
-- **THEN** related buttons hidden (from `/me` permissions)
+#### Scenario: Owner
+- **WHEN** the caller is the owner
+- **THEN** every permission is allowed
 
-### Requirement: Permission isolation
-Permissions SHALL be evaluated per business.
-
-#### Scenario: Different rules per business
-- **WHEN** S is sales in A (R6 on) and B (R6 off)
-- **THEN** campaigns allowed in A, `403` in B
+#### Scenario: Two businesses
+- **WHEN** a person has campaigns on in A and off in B
+- **THEN** allowed in A, `403` in B

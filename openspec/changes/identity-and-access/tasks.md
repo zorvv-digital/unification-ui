@@ -1,63 +1,25 @@
 # Tasks: identity-and-access
 
-Owner **TBD** (assigned later). Format: `owner · hours · depends · tests first`.
+Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
-## 1. Supabase
+## 1. Backend
 
-- [ ] 1.1 Shared dev project; Google provider; min password 8; redirect URLs; D4; D9; invite + reset email templates. Env names in READMEs. — TBD · 2h · setup-foundation 2.1 · manual dashboard test signup
-- [ ] 1.2 `DATABASE_URL` → Supabase dev; tests stay on local Docker Postgres. Verify `alembic upgrade head` on both. — TBD · 1h · 1.1 · existing DB fixture test
+- [ ] 1.1 Supabase dev project, Google login, Brevo SMTP, redirect URLs, env names in README — TBD · 2h · setup-foundation · manual signup check
+- [ ] 1.2 Migration: users, workspaces, memberships, invites — TBD · 2h · setup-foundation · migration up/down, one-owner unique
+- [ ] 1.3 AuthProvider port, Supabase adapter, fake, get_current_user with user upsert — TBD · 4h · 1.2 · valid, expired, forged token; first request
+- [ ] 1.4 Create business, GET /me, current-workspace, PATCH business settings — TBD · 4h · 1.3 · Created, Bad name, Double click, Member of two, Switch, Settings
+- [ ] 1.5 Permission keys, defaults, get_membership, require_permission — TBD · 3h · 1.4 · Defaults, Admin toggles, Denied, Per business, Other business
+- [ ] 1.6 EmailSender port, Brevo adapter, fake, send_invite job — TBD · 3h · setup-foundation · sent, retry, final failure
+- [ ] 1.7 Invites: create, resend, cancel, preview, accept — TBD · 4h · 1.5, 1.6 · Invite, Seats full, Accept, Wrong account, Expired, Cancelled
+- [ ] 1.8 Members: list, permissions, remove, restore, last active — TBD · 4h · 1.5 · Remove, Restore, Owner protected, Other business
 
-## 2. Database
+## 2. Web
 
-- [ ] 2.1 Migration: `users`, `workspaces`, `roles` (+ seed owner/sales), `memberships`, `invites`. Verify up/down. — TBD · 3h · setup-foundation 2.1 · migration test (tables, uniques, seed)
-
-## 3. Auth
-
-- [ ] 3.1 `AuthProvider` + `AuthAdmin` ports; fake + Supabase adapters (JWKS cache; exp/iss/aud). — TBD · 3h · setup-foundation 1.2 · valid/expired/forged tests (local JWKS fixture)
-- [ ] 3.2 `get_current_user` + lazy upsert. Scenarios: No token, Bad token, First request. — TBD · 2h · 2.1, 3.1 · 3 scenario tests
-
-## 4. Businesses
-
-- [ ] 4.1 `POST /api/v1/workspaces`. Scenarios: Created, Bad name, No login. — TBD · 3h · 3.2 · 3 tests
-- [ ] 4.2 Double-submit guard + 429. — TBD · 2h · 4.1 · 2 tests
-- [ ] 4.3 `get_membership` (404) + test-only endpoint. Scenario: Other business. — TBD · 2h · 4.1 · isolation test
-
-## 5. Me + switcher (API)
-
-- [ ] 5.1 `GET /api/v1/me` (sorted, active only, permissions). Scenarios: Member of two, Only own memberships, No token. — TBD · 3h · 4.3, 6.1 · 3 tests
-- [ ] 5.2 `PUT /api/v1/me/current-workspace`. Scenarios: Switch, Switch to non-member. — TBD · 1h · 5.1 · 2 tests
-
-## 6. Permissions
-
-- [ ] 6.1 `effective_permissions`, `require_permission`, keys constant. Scenarios: Seeded roles, Defaults, Owner unaffected, Denied, Different rules per business. — TBD · 3h · 4.3 · 5 tests
-
-## 7. Team (API)
-
-- [ ] 7.1 `GET members`, `POST invites` (+ `AuthAdmin`), resend, revoke. Scenarios: Invite new email, Invite existing account, Already member, Salesperson tries to invite. — TBD · 4h · 6.1, 3.1 · 4 tests
-- [ ] 7.2 `GET /invites/{token}`, `POST /invites/{token}/accept`. Scenarios: Accept with password, Expired invite, email mismatch. — TBD · 3h · 7.1 · 3 tests
-- [ ] 7.3 `PATCH`/`DELETE members/{id}`. Scenarios: Admin toggles, Remove member, Cannot remove last owner, Other business member. Unassign hook stub for inbox. — TBD · 3h · 7.1 · 4 tests
-
-## 8. Web client
-
-- [ ] 8.1 `@supabase/ssr` clients, `/auth/callback` (landing + pending invite), Bearer in API client, regen types, `useMe()` + `can(permission)`. — TBD · 3h · setup-foundation 7.1, 5.1 · header + landing unit tests
-
-## 9. Web pages
-
-- [ ] 9.1 `/signup`. — TBD · 3h · 8.1 · 4 Vitest
-- [ ] 9.2 `/signup/business`. — TBD · 2h · 8.1 · 3 Vitest
-- [ ] 9.3 Verification banner + resend cooldown. — TBD · 2h · 8.1 · 2 Vitest
-- [ ] 9.4 `/login`. — TBD · 2h · 8.1 · 3 Vitest (idle, error, submitting)
-- [ ] 9.5 `/forgot-password`, `/reset-password`. — TBD · 3h · 8.1 · 4 Vitest
-- [ ] 9.6 App shell top bar: switcher, user menu, logout; `/w/{id}` layout + placeholder inbox. — TBD · 3h · 8.1, 5.2 · 3 Vitest
-- [ ] 9.7 `/w/{id}/settings/team`: list, invite dialog, member drawer, R1–R9 switches. — TBD · 4h · 7.3, 9.6 · 4 Vitest
-- [ ] 9.8 `/invite/{token}` all states. — TBD · 3h · 7.2, 8.1 · 4 Vitest
-
-## 10. E2E
-
-- [ ] 10.1 Playwright: email signup → `/onboarding`; logout; login → same business. — TBD · 3h · 9.1, 9.4, 9.6 · e2e
-- [ ] 10.2 Playwright: invite → accept with password → lands in business as sales; team page hidden for sales. — TBD · 3h · 9.7, 9.8 · e2e
-- [ ] 10.3 Manual Google path: new → `/signup/business`; password user → same account; reset email flow. Result in PR. — TBD · 1h · 9.2, 9.5 · manual checklist
-
-## 11. Docs
-
-- [ ] 11.1 `signup.md`, `login.md` dev → `done`; update `data-model.md`, `ports.md`, `roles.md` (keys). Module README (deps for other changes). Link check passes. — TBD · 1h · all · none
+- [ ] 2.1 Supabase client, auth callback, API client with Bearer, useMe, can() — TBD · 3h · 1.4 · landing rules
+- [ ] 2.2 /signup and /signup/business — TBD · 4h · 2.1 · all states
+- [ ] 2.3 /login, /forgot-password, /reset-password — TBD · 4h · 2.1 · all states
+- [ ] 2.4 App shell: switcher, user menu, logout, verify banner — TBD · 3h · 2.1 · switcher, banner
+- [ ] 2.5 Business settings page — TBD · 2h · 2.4 · save, validation
+- [ ] 2.6 Team page: list, invite, pending invites, permissions, remove, restore — TBD · 4h · 1.7, 1.8, 2.4 · all messages in design
+- [ ] 2.7 /invite/{token} page — TBD · 2h · 1.7 · valid, wrong account, expired
+- [ ] 2.8 E2E: signup to business; invite to accepted; removed person loses access — TBD · 4h · 2.2, 2.6, 2.7 · Playwright

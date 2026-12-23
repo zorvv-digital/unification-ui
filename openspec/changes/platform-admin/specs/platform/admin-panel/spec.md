@@ -2,61 +2,46 @@
 
 ## Purpose
 
-Our internal panel: all businesses, change plan, block/unblock.
+Our own panel to manage businesses.
 
 ## ADDED Requirements
 
-### Requirement: Admin access
-Only users with `is_platform_admin=true` SHALL access `/api/v1/admin/*` and `/admin`.
+### Requirement: Access
+Only platform admins SHALL open the panel or its API.
 
-#### Scenario: Normal user
-- **WHEN** a business owner (not platform admin) calls `GET /api/v1/admin/workspaces`
-- **THEN** `404` (panel existence hidden)
+#### Scenario: Business owner
+- **WHEN** a normal business owner calls an admin endpoint
+- **THEN** `404`
 
-#### Scenario: Platform admin
-- **WHEN** platform admin calls it
-- **THEN** `200` with businesses
+### Requirement: Businesses list
+The panel SHALL list all businesses with owner, members, AI replies this month, channels and status, and SHALL NOT expose customer chats.
 
-### Requirement: Business list
-Admin SHALL list all businesses with search and filters.
+#### Scenario: Disconnected channel
+- **WHEN** a business's WhatsApp is disconnected
+- **THEN** its row shows a warning naming WhatsApp
 
-#### Scenario: Search
-- **WHEN** `?q=noor`
-- **THEN** businesses whose name or owner email contains "noor" (case-insensitive)
+#### Scenario: No chats
+- **WHEN** any admin endpoint is called
+- **THEN** the response has no message text and no customer contacts
 
-#### Scenario: Filter
-- **WHEN** `?status=blocked` or `?plan=trial` or `?expired=true`
-- **THEN** only matching businesses
+### Requirement: Change limits
+A platform admin SHALL change limits for one business.
 
-### Requirement: Change plan
-Admin SHALL set a business's plan and end date.
-
-#### Scenario: Renew
-- **WHEN** admin sets plan `standard`, `ends_at` 2027-12-31
-- **THEN** old subscription ended; new active subscription; `set_by` = admin; audit entry; limits apply next request
-
-#### Scenario: Past date
-- **WHEN** `ends_at` in the past
-- **THEN** `422`
+#### Scenario: 20 to 40
+- **WHEN** the member limit of A is set to 40
+- **THEN** A can invite a 21st member at once; B stays at 20
 
 ### Requirement: Block and unblock
-Admin SHALL block a business with a reason and unblock it.
+Blocking SHALL stop AI and campaigns and show the blocked message, without deleting data; unblocking SHALL bring everything back.
 
-#### Scenario: Block
-- **WHEN** admin blocks A with reason "Meta policy violation"
-- **THEN** `workspaces.status='blocked'`; A's business endpoints return `403 workspace_blocked`; AI, campaigns, outbound sends stop; incoming webhooks still stored; audit entry
+#### Scenario: Blocked
+- **WHEN** a business is blocked
+- **THEN** no AI reply or campaign is sent; members see "Your account is blocked. Contact us."
 
-#### Scenario: Member sees suspended
-- **WHEN** member of blocked A opens app
-- **THEN** "This business is suspended. Contact support." screen; switcher still works for other businesses
+#### Scenario: Customer writes while blocked
+- **WHEN** a customer messages a blocked business
+- **THEN** the message is saved and visible after unblock; the AI doesn't answer it late
 
-#### Scenario: Unblock
-- **WHEN** admin unblocks A
-- **THEN** status `active`; everything resumes next request; audit entry
-
-### Requirement: Admin isolation of normal users
-Blocking A SHALL NOT affect other businesses of the same users.
-
-#### Scenario: Shared member
-- **WHEN** S is member of A (blocked) and B
-- **THEN** S uses B normally; A shows suspended
+#### Scenario: Only that business
+- **WHEN** A is blocked
+- **THEN** B works normally

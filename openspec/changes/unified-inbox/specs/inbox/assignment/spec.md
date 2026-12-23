@@ -2,61 +2,39 @@
 
 ## Purpose
 
-One owner per chat; owner or admin controls the chat-level AI switch.
+One person handles a chat, so two people don't answer the same customer.
 
 ## ADDED Requirements
 
-### Requirement: Claim
-`POST .../conversations/{cid}/claim` SHALL assign an unassigned chat to the caller.
+### Requirement: Claim and assign
+Any member SHALL claim an unassigned chat; only the admin or a person with "Assign a chat to someone else" SHALL assign others.
 
-#### Scenario: Claim unassigned
-- **WHEN** chat unassigned, salesperson claims
-- **THEN** `assigned_to` = caller; SSE `conversation.assigned`
+#### Scenario: Claim
+- **WHEN** a salesperson claims an unassigned chat
+- **THEN** it is theirs and everyone sees it
 
-#### Scenario: Already assigned
-- **WHEN** chat assigned to someone else
-- **THEN** `409 already_assigned`
+#### Scenario: Two at once
+- **WHEN** two people claim at the same moment
+- **THEN** one gets it; the other sees who took it
 
-#### Scenario: Race
-- **WHEN** two users claim at the same moment
-- **THEN** exactly one wins; other gets `409`
+#### Scenario: Not allowed
+- **WHEN** a salesperson without the permission assigns someone else
+- **THEN** `403`
 
-### Requirement: Assign to someone else
-`PUT .../conversations/{cid}/assignee {"user_id"}` SHALL be allowed for admins and users with R3.
+#### Scenario: Release
+- **WHEN** the assigned person releases the chat
+- **THEN** it is unassigned
 
-#### Scenario: R3 off
-- **WHEN** salesperson with R3 off assigns to another user
-- **THEN** `403 permission_denied`
+### Requirement: Removed member
+Removing a member SHALL unassign all their chats.
 
-#### Scenario: Non-member assignee
-- **WHEN** target user not a member of the business
-- **THEN** `422`
+#### Scenario: Removed
+- **WHEN** a member with 12 chats is removed
+- **THEN** 12 chats are unassigned; their AI switches don't change
 
-### Requirement: Unassign
-`DELETE .../conversations/{cid}/assignee` SHALL be allowed for the assignee and admins.
+### Requirement: Isolation
+Chats SHALL be assignable only to active members of the same business.
 
-#### Scenario: Assignee releases
-- **WHEN** assignee unassigns
-- **THEN** `assigned_to` null
-
-### Requirement: Chat AI switch
-`PUT .../conversations/{cid}/ai {"enabled": bool}` SHALL be allowed only for the assignee or an admin.
-
-#### Scenario: Unassigned chat
-- **WHEN** salesperson toggles AI on an unassigned chat
-- **THEN** `409 claim_required`
-
-#### Scenario: Not assignee
-- **WHEN** salesperson toggles AI on a chat assigned to someone else
-- **THEN** `403 permission_denied`
-
-#### Scenario: Admin
-- **WHEN** admin toggles any chat
-- **THEN** `200`; `ai_enabled` updated; SSE `conversation.updated`
-
-### Requirement: Business isolation
-Assignment SHALL only target members of the same business.
-
-#### Scenario: Cross-business claim
-- **WHEN** member of A claims a B conversation id
-- **THEN** `404`
+#### Scenario: Member of another business
+- **WHEN** a chat of A is assigned to a member of B
+- **THEN** refused; nothing changes

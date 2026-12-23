@@ -1,50 +1,39 @@
 # Tasks: ai-agent-runtime
 
-Owner `TBD` (assigned later). Format: `owner · hours · depends · tests first`.
+Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
-## 1. Data
+## 1. Base
 
-- [ ] 1.1 Migration: `agents`, `llm_settings`, `ai_switches`, `active_hours`, `handovers`, `agent_runs` + constraints/indexes. — TBD · 3h · identity-and-access 2.1, unified-inbox (conversations) · migration test (uniques, partial unique, cascade)
-- [ ] 1.2 Default agent + active_hours row on workspace create (hook in identity service). — TBD · 1h · 1.1 · "Default agent" scenario
-- [ ] 1.3 Config Pydantic schema + defaults. — TBD · 2h · 1.1 · valid/invalid config tests
+- [ ] 1.1 Migration: agents, llm_settings, ai_settings, platform switches, handovers, ai_runs, ai_debug_log, conversation columns — TBD · 3h · unified-inbox 1.1 · defaults, one open handover
+- [ ] 1.2 LLM settings per business with default row and encrypted keys — TBD · 2h · 1.1 · override, default, key never returned
+- [ ] 1.3 LLM port with structured() and adapters for the providers in 0003, fake — TBD · 4h · 1.2 · schema enforced, provider error
+- [ ] 1.4 AgentRuntime port, Agno adapter, fake, tool registry with business from code — TBD · 4h · 1.3 · scripted run, tool call, other business
+- [ ] 1.5 SpeechToText port with empty adapter; images to vision model — TBD · 2h · 1.4 · voice gives no reply, image passed
 
-## 2. LLM settings
+## 2. Prompt and handover design
 
-- [ ] 2.1 Fernet key util + `llm_settings` resolve (workspace → platform default); seed migration for default row. — TBD · 2h · 1.1 · override/default/decrypt-fail tests
-- [ ] 2.2 Admin endpoints GET/PUT llm-settings (platform-admin auth dep). — TBD · 2h · 2.1 · "Key never returned", 403 non-admin
+- [ ] 2.1 Write and tune the base sales prompt from docs/research/sales-agent-prompt.md, adjusted to the confirmed docs (customer's language, 300 characters, ID numbers) — TBD · 4h · 1.4 · 30 test chats: off-topic, manipulation, false offer, Arabic, are you a bot
+- [ ] 2.2 Walk through real sales scenarios and finalise the handover reason list, update handover.md — TBD · 3h · 2.1 · one test chat per reason
+- [ ] 2.3 Prompt builder: order, contact, tags, time, handover, customer text as data — TBD · 3h · 2.1 · snapshot tests
 
-## 3. Ports and adapters
+## 3. Reply pipeline
 
-- [ ] 3.1 `LLM`, `AgentRuntime`, `Tools` ports + `FakeAgentRuntime`. — TBD · 2h · setup-foundation 1.2 · fake returns scripted reply/tool calls
-- [ ] 3.2 Agno adapter: model mapping (OpenAI, DeepInfra via OpenAILike, Gemini), tool wiring, tool_call_limit, timeout, token counts. — TBD · 4h · 3.1 · unit with mocked model; opt-in `live_llm` tests
+- [ ] 3.1 Reply rule as pure functions: gates, reply_at, checks at reply time — TBD · 4h · 1.1 · one test per table row in design
+- [ ] 3.2 ai.reply job: schedule, reschedule, run, re-check, send, usage — TBD · 4h · 3.1, 2.3, plans-and-usage 1.3 · Replied, Superseded, Human replied, Typing, Off during run
+- [ ] 3.3 Active hours and away message once — TBD · 3h · 3.2 · Inside, Outside, Second message, Overnight, Next period
+- [ ] 3.4 Failure flag, retry-all job with rate limit — TBD · 3h · 3.2 · Failed, Retry, Answered meanwhile, Rate limit
+- [ ] 3.5 Debug log behind env and cleanup — TBD · 1h · 3.2 · on, off, cleanup
 
-## 4. AI controls
+## 4. API
 
-- [ ] 4.1 `is_within(windows, tz, now)` incl. overnight + DST-free tz. — TBD · 2h · none · table-driven tests (inside/outside/overnight/disabled)
-- [ ] 4.2 Switch service + effective `ai_state(conversation)`. — TBD · 2h · 1.1 · account/platform/chat precedence tests
-- [ ] 4.3 Endpoints: GET ai-controls, PUT account/platform/active-hours/chat; assignee/claim rules; SSE `ai_switch.changed`. — TBD · 3h · 4.1, 4.2, identity roles · all ai-controls scenarios
-- [ ] 4.4 Auto chat-off on human manual reply (hook from inbox send). — TBD · 1h · 4.2, unified-inbox send · scenario test
+- [ ] 4.1 AI controls endpoints and chat switch rules, computed ai object — TBD · 4h · 3.1 · Owner, Salesperson, Unassigned, Not assignee, Other business
+- [ ] 4.2 Handover tool, resolve, alert, live update — TBD · 3h · 2.2 · Created, Updated, Resolved, AI still replies
+- [ ] 4.3 AI draft endpoint and typing endpoint — TBD · 2h · 2.3 · Draft not sent, Typing delays AI
 
-## 5. Pipeline
+## 5. Web
 
-- [ ] 5.1 `on_inbound` → run row + delayed `agent.reply` job; supersede logic. — TBD · 2h · 1.1, setup-foundation jobs · "Burst batched"
-- [ ] 5.2 Gate checks in order with skip reasons. — TBD · 2h · 4.2, 5.1 · "Gate blocks" per gate
-- [ ] 5.3 Context builder (guard rails, config, instruction index, customer, handover note, last 30 msgs). — TBD · 3h · 1.3, agent-connectors index · snapshot tests of prompt
-- [ ] 5.4 Run + send + record (tokens, usage event, SSE); re-check switches before send; split long replies. — TBD · 3h · 5.2, 5.3, 3.1 · "Reply sent", "Usage recorded", switched-off-during-run
-- [ ] 5.5 Failure path: retries, `failed`, system note. — TBD · 2h · 5.4 · "LLM failure"
-
-## 6. Handover
-
-- [ ] 6.1 `handover` tool + open/append logic + SSE. — TBD · 2h · 5.4 · "Handover created", "Already open"
-- [ ] 6.2 Resolve endpoint. — TBD · 1h · 6.1 · "Resolved", other business 404
-- [ ] 6.3 Guard-rail + handover behaviour evals (fake → scripted; live opt-in: human requested, off-topic, business question after handover). — TBD · 3h · 5.3, 6.1 · compliance scenarios
-
-## 7. UI
-
-- [ ] 7.1 Settings → AI page (switches, active-hours editor). — TBD · 4h · 4.3 · Vitest states; Playwright toggle
-- [ ] 7.2 Chat header AI toggle + handover banner/resolve; list badge (with inbox owner). — TBD · 3h · 4.3, 6.2, unified-inbox UI · Vitest states
-- [ ] 7.3 Admin run-debug list (minimal table). — TBD · 2h · 5.4 · Vitest render
-
-## 8. Isolation
-
-- [ ] 8.1 Cross-business tests: tools, endpoints, SSE. — TBD · 2h · 4.3, 5.4, 6.2 · isolation scenarios
+- [ ] 5.1 Settings AI controls page — TBD · 4h · 4.1 · validation, confirms
+- [ ] 5.2 Chat header switch, reason line, warning triangle, team-only lines — TBD · 3h · 4.1 · one test per reason
+- [ ] 5.3 Handover banner with Resolve, list marker, failed flag, admin retry banner — TBD · 3h · 4.2, 3.4 · states
+- [ ] 5.4 Reply with AI button — TBD · 2h · 4.3 · fills composer, error
+- [ ] 5.5 E2E: customer message gets an AI reply; person replies first; switch off; handover and resolve — TBD · 3h · 5.2, 5.3 · Playwright, fake LLM

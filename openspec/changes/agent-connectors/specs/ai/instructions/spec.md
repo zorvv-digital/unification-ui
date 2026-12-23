@@ -2,39 +2,32 @@
 
 ## Purpose
 
-Plain-text instructions (FAQ, scenarios) used instead of RAG: agent sees name + description, reads the body when relevant.
+Named texts the AI opens when they fit the moment.
 
 ## ADDED Requirements
 
 ### Requirement: Manage instructions
-Admin or users with rule R7 SHALL create, edit, enable/disable and delete instructions.
+Permitted members SHALL create instructions with a name, description and text, max 50.
 
-#### Scenario: Create
-- **WHEN** `POST /instructions {"name":"faq","description":"Answers about delivery, warranty, returns","body":"..."}`
-- **THEN** `201`
+#### Scenario: Created
+- **WHEN** an "FAQ" instruction is saved
+- **THEN** the AI sees its name and description from the next reply
 
-#### Scenario: Duplicate name
-- **WHEN** name already exists in workspace
-- **THEN** `409` `name_taken`
+#### Scenario: Limit
+- **WHEN** 50 exist and one more is added
+- **THEN** `403 limit_reached`
 
-#### Scenario: Too long
-- **WHEN** description > 300 chars or body > 20 000 chars
-- **THEN** `422`
+### Requirement: Read when relevant
+The AI SHALL always see names and descriptions and SHALL read the full text only when it opens one.
 
-### Requirement: Index in prompt
-The runtime SHALL receive name + description of every enabled instruction; bodies MUST NOT be in the prompt by default.
+#### Scenario: Relevant
+- **WHEN** the customer asks about delivery and "FAQ" covers it
+- **THEN** the AI reads "FAQ" and answers from it
 
-#### Scenario: Index
-- **WHEN** 3 enabled, 1 disabled instruction
-- **THEN** index has 3 entries, no bodies
+#### Scenario: Not opened
+- **WHEN** the customer says "hi"
+- **THEN** no full text is in the prompt
 
-### Requirement: read_instruction tool
-The agent SHALL read an enabled instruction's body by name.
-
-#### Scenario: Read
-- **WHEN** agent calls `read_instruction("faq")`
-- **THEN** body returned
-
-#### Scenario: Disabled or other business
-- **WHEN** instruction disabled, or belongs to B
-- **THEN** `not_found`
+#### Scenario: Other business
+- **WHEN** an instruction belongs to B
+- **THEN** A's AI never sees its name

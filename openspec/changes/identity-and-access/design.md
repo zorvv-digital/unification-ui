@@ -1,262 +1,137 @@
 # Design: identity-and-access
 
-> Docs: [0008](../../../docs/decisions/0008-auth-and-database.md) · [0009](../../../docs/decisions/0009-login-and-local-development.md) · [Signup](../../../docs/product/features/signup.md) · [Login](../../../docs/product/features/login.md) · [Roles](../../../docs/product/roles.md) · [setup-foundation](../setup-foundation/design.md)
+> Docs: see [proposal](proposal.md).
 
-`[CONFIRMED]` = PM decided. `[PROPOSED]` = awaiting PM; all in Values to confirm.
+Behaviour here = `[CONFIRMED]` in docs unless marked. Column names, error codes, internal shapes = `[PROPOSED]` developer detail. Product-facing `[PROPOSED]` items are in Values to confirm.
 
 ## Decisions
 
-- `[CONFIRMED]` Supabase Auth: Google + email/password; same email = same account.
-- `[CONFIRMED]` Supabase Postgres as plain Postgres (SQLAlchemy + Alembic). No RLS, auto-APIs, browser→DB.
-- `[CONFIRMED]` Browser → Supabase for auth; our API creates business.
-- `[CONFIRMED]` `AuthProvider` port checks tokens.
-- `[CONFIRMED]` Verification non-blocking; banner; Google = verified.
-- `[CONFIRMED]` Password ≥8. Terms checkbox. Signup → `/onboarding`.
-- `[CONFIRMED]` Login: last-used business + top-bar switcher; `memberships.last_used_at`; `GET /api/v1/me` → `{user, workspaces[]}`.
-- `[CONFIRMED]` Reset: Supabase email → `/reset-password`. Logged in until logout.
-- `[CONFIRMED]` Role = named permission list; admin creates sales accounts; R1–R9 table + defaults (roles.md).
-- `[CONFIRMED]` Dev: shared cloud Supabase dev project. Tests: local Postgres in Docker, fake `AuthProvider`.
-- `[PROPOSED]` D1: verify JWT locally via project JWKS (asymmetric), cache 10 min.
-- `[PROPOSED]` D2: lazy `users` upsert on first API request; no trigger on `auth.users`.
-- `[PROPOSED]` D3: same email = Supabase automatic identity linking.
-- `[PROPOSED]` D4: "Confirm email" not required for login; verified from token `email_confirmed_at`.
-- `[PROPOSED]` D5: web `@supabase/ssr`, session in cookies, `Authorization: Bearer <token>` to API.
-- `[PROPOSED]` D6: business-scoped API paths `/api/v1/workspaces/{workspace_id}/...`; web routes `/w/{workspace_id}/...`. Convention for all changes.
-- `[PROPOSED]` D7: invite = our `invites` row + Supabase admin `inviteUserByEmail` (new email) or magic link (existing account); accept page `/invite/{token}`.
-- `[PROPOSED]` D8: R1–R9 stored as per-member overrides on `memberships.rules` jsonb; effective = role permissions ∪ enabled rules.
-- `[PROPOSED]` D9: Supabase sessions: no time-box, no inactivity timeout; refresh token rotation on.
-- `[PROPOSED]` D10: multiple owners allowed; owner can change a member's role (owner ↔ sales).
+- `[CONFIRMED]` Supabase Auth: Google + email/password; same email = same account. Browser → Supabase for auth, then our API. Supabase Postgres used as plain Postgres.
+- `[CONFIRMED]` Email verification doesn't block; banner until verified; Google = verified. Why: no lost signups.
+- `[CONFIRMED]` One owner per business (owner = "admin" in all specs). Everyone else = salesperson with permissions.
+- `[CONFIRMED]` Invited people join with **Google only**. Why: no default passwords to leak.
+- `[CONFIRMED]` Invite emails + Supabase auth emails go through Brevo.
+- `[CONFIRMED]` Remove = soft delete, reversible. Why: a mistake can be undone.
+- `[PROPOSED]` T1: verify JWT locally with the project's JWKS, cached 10 min. Why: no call to Supabase per request.
+- `[PROPOSED]` T2: `users` row upserted on the first API call. Why: no trigger inside Supabase; keeps the DB portable.
+- `[PROPOSED]` T3: web session via `@supabase/ssr` cookies; Bearer token to the API.
+
+## Shared conventions (all changes)
+
+- Paths: `/api/v1/workspaces/{wid}/…`. Not a member → `404` (never reveals that the business exists).
+- Error body: `{ "error": "<code>", "message": "<text shown to the user>", "fields"?: {} }`. Messages follow [ux-messages](../../../docs/product/ux-messages.md): what happened + what to do next.
+- Missing permission → `403 forbidden` + `permission`.
+- Permissions read per request, no cache. Why: a change by the admin works at once.
 
 ## Data model
 
-Columns `[PROPOSED]`:
 ```
-users        id uuid PK (=Supabase id) · email text UNIQUE lowercased · name text
-             · email_verified_at NULL · terms_accepted_at NULL · created_at · updated_at
-workspaces   id uuid PK · name text (1–100) · created_by FK users · created_at
-roles        id uuid PK · workspace_id NULL (NULL = system) · key text · name text
-             · permissions text[] · UNIQUE(workspace_id, key)
-memberships  id uuid PK · workspace_id FK CASCADE · user_id FK users · role_id FK roles
-             · rules jsonb DEFAULT '{}' · status text ('active'|'removed')
-             · last_used_at NULL · joined_at · created_at · UNIQUE(workspace_id, user_id)
-invites      id uuid PK · workspace_id FK · email text lowercased · name text · role_id FK
-             · rules jsonb · token_hash text UNIQUE · status ('pending'|'accepted'|'revoked')
-             · invited_by FK users · expires_at · accepted_at NULL · created_at
-             · partial UNIQUE(workspace_id, email) WHERE status='pending'
+users        id uuid PK (= Supabase id) · email UNIQUE lowercased · name · email_verified_at NULL · terms_accepted_at NULL
+workspaces   id · name (1–100) · timezone text DEFAULT 'Asia/Dubai' · owner_id FK users · created_at
+memberships  id · workspace_id FK · user_id FK · role ('owner'|'sales') · permissions jsonb
+             · status ('active'|'removed') · joined_at · last_used_at NULL · last_active_at NULL · removed_at NULL
+             UNIQUE(workspace_id, user_id) · UNIQUE(workspace_id) WHERE role='owner'
+invites      id · workspace_id FK · email lowercased · permissions jsonb · token_hash UNIQUE
+             · status ('pending'|'accepted'|'cancelled') · invited_by · expires_at (+7 days) · created_at
+             UNIQUE(workspace_id, email) WHERE status='pending'
 ```
-- No FK to `auth.users` (portability).
-- `joined_at` = R1 cutoff (chats created before it hidden when R1 off).
 
-### Permission keys `[PROPOSED]`
-| Key | Rule | Sales default |
+### Permission keys
+
+| Key | Rule | Default |
 |---|---|---|
-| `chats.view_history` | R1 | on |
+| `chats.view_history` | R1: chats from before `joined_at` | on |
 | `chats.reply` | R2 | on |
 | `chats.assign_others` | R3 | off |
 | `contacts.view_phone` | R4 | on |
 | `contacts.export` | R5 | off |
 | `campaigns.manage` | R6 | off |
-| `agents.edit` | R7 | off |
-| `files.upload` | R8 | off |
+| `agent.edit` | R7: playground, playbook | off |
+| `files.upload` | R8 → see V1 | off |
 | `channels.manage` | R9 | off |
-| `members.manage`, `settings.manage`, `ai.toggle_account` | owner only | — |
-- Always allowed to all members: view chats, claim, toggle AI on own/claimed chat (roles.md).
-- `rules` jsonb shape: `{"R1":true,"R6":false,...}`; missing key → role default.
+| `dashboard.view` | R10 | off |
+| `knowledge.edit` | Edit knowledge | off |
+| `offers.edit` | Edit offers | off |
+| `contacts.delete` | Delete contacts | off (V2) |
+
+Owner has all, plus owner-only: team, business settings, AI controls, tags, contact fields, birthday offer.
 
 ## API endpoints
 
-`/api/v1`, JSON, `Authorization: Bearer <supabase token>`. Error body: `{ "error", "message", "fields"? }`.
-
-### `POST /api/v1/workspaces` (`[CONFIRMED]` path + `name`)
-```json
-// req
-{ "name": "Al Noor Mobiles", "accepted_terms": true }
-// 201
-{ "id": "6f1c…", "name": "Al Noor Mobiles", "role": "owner", "created_at": "2026-12-21T10:00:00Z" }
-```
-1. Auth dep (D1, D2). 2. Name 1–100 trimmed; terms true. 3. Tx: workspace + owner membership (`last_used_at`=now); set `terms_accepted_at`. 4. Same user+name ≤60 s → existing, `200`.
-
-### `GET /api/v1/me` (`[CONFIRMED]` shape top level)
-```json
-{
-  "user": { "id": "…", "name": "Ashwin", "email": "a@x.ae", "email_verified": true },
-  "workspaces": [
-    { "id": "6f1c…", "name": "Al Noor Mobiles", "role": "owner", "status": "active",
-      "last_used_at": "2026-12-21T10:00:00Z",
-      "permissions": ["chats.reply", "contacts.export", "…"] }
-  ]
-}
-```
-- Only `memberships.status='active'`. Sorted `last_used_at DESC NULLS LAST, joined_at`.
-- `status` from platform-admin (`active`|`blocked`); default `active` until change 14.
-
-### `PUT /api/v1/me/current-workspace`
-```json
-// req
-{ "workspace_id": "6f1c…" }
-// 204
-```
-Sets `last_used_at`=now. Non-member → `404`.
-
-### Team (`members.manage` required)
-```
-GET    /api/v1/workspaces/{wid}/members
-POST   /api/v1/workspaces/{wid}/invites
-POST   /api/v1/workspaces/{wid}/invites/{id}/resend
-DELETE /api/v1/workspaces/{wid}/invites/{id}            → revoke
-PATCH  /api/v1/workspaces/{wid}/members/{id}            → role, rules
-DELETE /api/v1/workspaces/{wid}/members/{id}            → remove
-GET    /api/v1/invites/{token}                          → public preview
-POST   /api/v1/invites/{token}/accept                   → logged-in, email must match
-```
-```json
-// GET members 200
-{ "members": [
-  { "id": "m1", "user_id": "u1", "name": "Sara", "email": "sara@x.ae", "role": "sales",
-    "status": "active", "rules": {"R1":true,"R2":true,"R3":false,"R4":true,"R5":false,"R6":false,"R7":false,"R8":false,"R9":false},
-    "joined_at": "…" } ],
-  "invites": [ { "id": "i1", "name": "Omar", "email": "omar@x.ae", "role": "sales", "expires_at": "…" } ] }
-// POST invites req
-{ "name": "Omar", "email": "omar@x.ae", "role": "sales", "rules": { "R6": true } }
-// POST invites 201
-{ "id": "i1", "status": "pending", "expires_at": "2026-12-28T10:00:00Z" }
-// GET /invites/{token} 200
-{ "workspace_name": "Al Noor Mobiles", "email": "omar@x.ae", "name": "Omar", "has_account": false }
-// PATCH member req
-{ "role": "sales", "rules": { "R3": true } }
-```
-Accept: token valid, pending, not expired; caller email == invite email → tx: membership (role, rules, `joined_at`=now, `last_used_at`=now), invite accepted → `200 {"workspace_id"}`.
-
-### Errors `[PROPOSED]`
-| Status | `error` | When |
-|---|---|---|
-| 401 | `unauthorized` | missing/invalid/expired token |
-| 403 | `forbidden` | missing permission; body has `permission` |
-| 404 | `not_found` | not a member / other business id |
-| 409 | `already_member` | invite for active member |
-| 409 | `last_owner` | remove/demote last owner |
-| 409 | `email_mismatch` | accept with different email |
-| 410 | `invite_expired` | expired/revoked/used |
-| 422 | `validation_error` | bad input; `fields` |
-| 429 | `rate_limited` | >10 businesses/user/hour; >20 invites/business/hour |
-
-### Dependencies (for all changes)
-- `get_current_user()` → `CurrentUser(id, email, name, email_verified)`.
-- `get_membership(workspace_id)` → active membership or `404`.
-- `require_permission("key")` → membership or `403`.
-- `effective_permissions(membership) -> set[str]`.
-
-## Ports and adapters
-```
-app/ports/auth.py                  AuthProvider.verify_token(token) -> AuthUser; raises InvalidToken
-                                   AuthAdmin.send_invite(email, redirect_url) / send_magic_link(email, redirect_url)
-app/adapters/auth/supabase.py      JWKS cache; PyJWT exp/iss/aud="authenticated"; admin API via service key (server only)
-app/adapters/auth/fake.py          test tokens; records sent invites
-```
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| POST | `/api/v1/workspaces` `{name, accepted_terms}` | logged in | `201 {id, name, role}`; creates owner membership in the same transaction |
+| GET | `/api/v1/me` | logged in | `{user, workspaces:[{id,name,role,status,timezone,permissions[],last_used_at}]}` |
+| PUT | `/api/v1/me/current-workspace` `{workspace_id}` | member | sets `last_used_at` |
+| PATCH | `/workspaces/{wid}` `{name?, timezone?}` | owner | IANA timezone |
+| GET | `/workspaces/{wid}/members` | owner | `{members:[{id,name,email,status,last_active_at,permissions}], invites:[…], seats:{used,limit}}` |
+| POST | `/workspaces/{wid}/invites` `{email, permissions?}` | owner | `201`; sends the email |
+| POST | `/workspaces/{wid}/invites/{id}/resend` | owner | new token, 7 days again |
+| DELETE | `/workspaces/{wid}/invites/{id}` | owner | cancel |
+| PATCH | `/workspaces/{wid}/members/{id}` `{permissions}` | owner | |
+| DELETE | `/workspaces/{wid}/members/{id}` | owner | soft delete; unassigns chats |
+| POST | `/workspaces/{wid}/members/{id}/restore` | owner | permissions back, chats not |
+| GET | `/api/v1/invites/{token}` | public | `{workspace_name, email}` |
+| POST | `/api/v1/invites/{token}/accept` | logged in | |
 
 ## Screens and states
 
-**`/signup`** `[CONFIRMED]` fields
-- Google → `signInWithOAuth({provider:"google", redirectTo:"/auth/callback"})`.
-- Form: name, business name, email, password, Terms, "Create account". States: idle · submitting · field errors · "email has account → Log in" · network toast.
-- Submit: `signUp` → `POST /workspaces` → `/onboarding`. `[PROPOSED]` workspace call fails → `/signup/business` prefilled.
+- **`/signup`**: "Continue with Google"; or full name, business name, email, password (≥ 8), Terms. States: idle, submitting, field errors, "This email already has an account. Log in."
+- **`/signup/business`**: new Google user → "What's your business name?".
+- **`/login`**: Google, email + password, "Forgot password?". Wrong login → "Email or password is incorrect."
+- **`/forgot-password`**, **`/reset-password`**: Supabase email → new password → business opens.
+- **Top bar**: business switcher (last used first), user menu, Log out (this device only).
+- **`/w/{wid}/settings/business`**: name, timezone.
+- **`/w/{wid}/settings/team`**: seats "5 of 20"; table name · email · last active; Invite dialog; pending invites with Resend / Cancel; permission switches per person; Remove; removed people with Restore.
+- **`/invite/{token}`**: business name + "Sign in with Google" only.
+- **Banner**: "Verify your email. Resend".
 
-**`/signup/business`**: name + Terms `[PROPOSED]` + Continue. Has business → redirect.
-
-**`/login`** `[CONFIRMED]` methods: Google button · email · password · "Log in" · "Forgot password?" · "Create account" link. States: idle · submitting · generic error · network toast.
-
-**`/auth/callback`**: exchange code → session → `GET /me` → landing rules (spec). Pending invite token in state → accept first.
-
-**Landing**: `workspaces` empty → `/signup/business`; else → `/w/{last_used}/inbox` (inbox = change 4; until built, placeholder).
-
-**Top bar switcher**: current business name ▾ → list (name, role) → pick → `PUT /me/current-workspace` → `/w/{id}/inbox`. Hidden if one business `[PROPOSED]`. "Log out" in user menu → `signOut({scope:"local"})` → `/login`.
-
-**`/forgot-password`**: email → `resetPasswordForEmail(email,{redirectTo:"/reset-password"})` → "If an account exists, we sent a link." Resend cooldown 60 s.
-
-**`/reset-password`**: new password ≥8 + confirm → `updateUser({password})` → landing. Invalid/expired → error + "Send a new link".
-
-**`/w/{wid}/settings/team`** (`members.manage`): members table (name, email, role, status, joined) · pending invites (resend, revoke) · "Invite" dialog (name, email, role, R1–R9 switches with defaults) · member drawer (role, R1–R9 switches, Remove). Empty: "Only you so far. Invite your sales team."
-
-**`/invite/{token}`**: shows business + email. No account → set password (≥8) or Google (must be same email). Has account → "Log in to accept". Expired → message. Wrong email logged in → "Log out and use omar@x.ae".
-
-**Banner**: unverified → "Verify your email. Resend" (60 s cooldown).
+| Action | Message |
+|---|---|
+| Invite sent | "Invitation sent to sara@x.ae. It expires in 7 days." |
+| Seats full | "You've reached 20 team members. Remove a member, or contact us to add more." |
+| Remove (confirm) | "Remove Ahmed? Their 12 chats will become unassigned. You can restore Ahmed later." |
+| Restore | "Ahmed is back with the same permissions. Their old chats were not reassigned." |
+| Wrong Google account | "You're signing in as a@x.com, but this invite is for b@y.com. Sign in with b@y.com." |
+| Invite expired / cancelled | "This invitation is no longer valid. Ask your admin for a new one." |
 
 ## Background jobs
 
-None. Supabase sends all emails.
+- `email.send_invite(invite_id)`: Brevo, 3 tries. Why a job: a Brevo outage must not fail the click. Final failure → invite row shows "Email not sent. Resend".
 
 ## Errors and edge cases
 
-- Existing email on signup: Supabase may fake success. Confirm behaviour under D4 at setup.
-- Google email = password account: linked (D3).
-- Removed member logged in: next request `404` → app reloads `/me` → landing.
-- Member in 0 active businesses after removal → `/signup/business` (can create own).
-- All memberships of blocked businesses → "Business suspended" screen (change 14).
-- Invite accepted with Google of different email → `409 email_mismatch`.
-- Invite to email that has pending invite → resend existing (no duplicate).
-- Demote self when last owner → `409 last_owner`.
-- Rule change takes effect next request (permissions read per request, no cache).
-- Unicode (Arabic) names allowed.
+- `409 already_member`, `409 email_mismatch`, `410 invite_invalid`, `403 limit_reached`, `422 validation_error`.
+- Invite to an email with a pending invite → resend it, no second row.
+- Invite to a removed member → offer Restore instead.
+- Double-click on create business (same user + name ≤ 60 s) → returns the first one.
+- Removed person still logged in → next request `404` → app reloads `/me` and opens another business or `/signup/business`.
+- The owner can't be removed.
 
 ## Security
 
-- Verify signature, exp, iss, aud every request. No tokens in URLs/logs (invite token hashed in DB, sent only in email).
-- Service-role key: API server only, used for invites. Never in browser.
-- All workspace queries filter by membership; non-member → 404 (never 403, hides existence).
-- Rate limits: Supabase for auth; ours for create business + invites.
-- Passwords never reach our API.
+- Check signature, expiry, issuer, audience on every request. Passwords never reach our API.
+- Invite token stored hashed; never logged. Service keys only on the server.
 
 ## Manual steps
 
-1. Supabase dev project (shared) + later prod; region `[PROPOSED]` Mumbai.
-2. Google OAuth client; Supabase callback URL; id/secret into Supabase.
-3. Auth: min password 8; site + redirect URLs (`/auth/callback`, `/reset-password`, `/invite/*`); D4; sessions D9; email templates (invite, reset) with product name.
-4. Env: Supabase URL, anon key, JWKS URL, service key (api only), `DATABASE_URL`.
-5. `alembic upgrade head` (seeds system roles).
+1. Supabase dev project: Google provider, min password 8, redirect URLs, no session time limit, Brevo SMTP.
+2. Google OAuth client. 3. Brevo API key + sender domain. 4. Env names in README.
 
 ## AI-assistant steps
 
-1. Read design, specs, roles.md, 0008, 0009.
-2. Failing scenario tests first (`FakeAuthProvider`, local Postgres).
-3. Order: port/adapters → migration + seed → auth deps → workspaces → me/switch → permissions → team/invites.
-4. Pages (shadcn/ui), Vitest per state, Playwright: email signup, login, invite accept.
-5. Expose `get_membership`, `require_permission` and the D6 path convention in `apps/api/app/modules/identity/README.md` for other changes.
+1. Read this design, specs, docs above. 2. Scenario tests first (`FakeAuthProvider`, `FakeEmailSender`, local Postgres). 3. Order: migration → auth → businesses → permissions → team → web.
 
 ## Cross-spec assumptions
 
-- `conversations` (change 4): has `created_at`, `assigned_to` (FK memberships or users); inbox applies R1 cutoff via `memberships.joined_at`; member removal unassigns chats (inbox exposes `unassign_all(membership_id)` or identity calls it).
-- Inbox (4), contacts (5), campaigns (10), agents/playground (6–8), channels (3) call `require_permission` with keys above.
-- `workspaces.status` / blocked handling added by `platform-admin` (14); `/me` reads it.
-- Seat limits: `plans-and-usage` (11) checks `seats.max` on invite.
+- `unified-inbox` gives `unassign_all(membership_id) -> int` and applies R1 with `joined_at`.
+- `plans-and-usage` gives `require_limit(wid, "members")`. `platform-admin` sets `workspaces.status`.
 
 ## Values to confirm
 
 | # | Item | Proposed |
 |---|---|---|
-| 1 | D1 token check | Local JWKS, 10 min cache |
-| 2 | D2 users row | Lazy upsert |
-| 3 | D3 linking | Supabase auto-linking |
-| 4 | D4 confirm email | Not required for login |
-| 5 | D5 web session | `@supabase/ssr` cookies, Bearer |
-| 6 | D6 path convention | `/api/v1/workspaces/{id}/…`, web `/w/{id}/…` |
-| 7 | D7 invite mechanism | `invites` row + Supabase invite/magic link |
-| 8 | D8 rules storage | `memberships.rules` jsonb overrides |
-| 9 | D9 session config | No time-box/inactivity timeout |
-| 10 | D10 multiple owners | Yes |
-| 11 | Columns | As Data model |
-| 12 | Permission keys | As table |
-| 13 | FK to `auth.users` | None |
-| 14 | Terms storage | `terms_accepted_at` |
-| 15 | Name length | 1–100 |
-| 16 | Double submit | Same user+name ≤60 s → existing |
-| 17 | Error codes | As table |
-| 18 | Rate limits | 10 businesses/user/h; 20 invites/business/h |
-| 19 | Workspace call fails | → `/signup/business` prefilled |
-| 20 | Terms on `/signup/business` | Yes |
-| 21 | Resend cooldowns | 60 s |
-| 22 | Region | Mumbai |
-| 23 | Invite expiry | 7 days |
-| 24 | Switcher with one business | Hidden |
-| 25 | Logout scope | This device only |
-| 26 | Removed member | Soft (`status='removed'`), re-invite allowed |
-| 27 | Non-member response | 404 not 403 |
+| V1 | R8 "upload files" and the "instructions" part of R7 overlap with the newer "Edit knowledge" | "Edit knowledge" replaces them; R7 keeps playground + playbook |
+| V2 | "Delete contacts" default | off |
+| V3 | Pending invites count as seats | yes, so 20 can't be exceeded when all accept |
+| V4 | Business created only after Terms ticked for Google signups too | yes |

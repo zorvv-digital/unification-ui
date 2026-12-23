@@ -34,5 +34,7 @@ For any AI harness continuing this work. Read this file, then [AGENTS.md](../../
 - **⚠ IMPORTANT, remind the PM when they return:** Instagram/Messenger reply limit. AI + team within 24 h of the customer's last message; 24 h to 7 days only a person typing (needs Meta App Review); after that, wait for the customer. Still open: "Reply with AI" draft button in that period ([inbox](../product/features/unified-inbox.md), [open questions](../open-questions.md)).
 - v1 = ALL discussed features incl. Meta ([0012](../decisions/0012-v1-speed-and-language.md)). Keep everything SIMPLE.
 - Feature lists confirmed (docs/product/features): signup, login, business settings, team, playground, unified inbox, offers, AI agent & controls, contacts (partial). Research: [sales-agent-prompt](../research/sales-agent-prompt.md), [ai-switch-rules](../research/ai-switch-rules.md).
-- Connectors: done (2026-12-24). Next features to list with the PM, one question at a time (Contacts, Tagging, Campaigns, Overview & reports done; multi-business cards page dropped, switcher stays; Notifications, Plans, Platform admin done): Meta (last), setup-foundation D10–D14.
-- Then: background agents rewrite every openspec change from the confirmed docs ONLY (raw drafts exist), validate, then export tasks to Excel.
+- All features except Meta are planned and confirmed (2026-12-24). 12 specs rewritten from the confirmed docs, all pass `--strict`.
+- **Next with the PM:** Meta connection (Channels page was shown, not answered), project setup D10–D14, then the items in [open-questions](../open-questions.md).
+- The AI prompt and the handover reasons belong to the developer who builds `ai-agent-runtime`; don't ask the PM to review them.
+- Task sheet: [tasks.xlsx](../plan/tasks.xlsx) (190 tasks), made by `scripts/export_tasks.py`. Meta and setup rows are marked "Waiting". Owners not assigned yet.

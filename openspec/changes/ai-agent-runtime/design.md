@@ -1,273 +1,213 @@
 # Design: ai-agent-runtime
 
-> Docs: see [proposal](proposal.md). Format: `[CONFIRMED]` = docs/PM; `[PROPOSED]` = awaiting PM (all in Values to confirm).
+> Docs: see [proposal](proposal.md). Shared conventions: [identity-and-access](../identity-and-access/design.md#shared-conventions-all-changes).
+
+Behaviour = `[CONFIRMED]` in docs unless marked. Columns, codes, shapes = `[PROPOSED]` developer detail. Where [ai-switch-rules](../../../docs/research/ai-switch-rules.md) differs from the feature docs, the feature docs win.
 
 ## Decisions
 
-- `[CONFIRMED]` One agent per business. Config in DB as JSONB; agent runs from it. Minimal control in code.
-- `[CONFIRMED]` Agno behind `AgentRuntime`; LLM behind `LLM` port; provider/model per business in DB, not `.env`. Providers: OpenAI, DeepSeek via DeepInfra, Gemini.
-- `[CONFIRMED]` Switches: account (admin), platform (admin), chat (assignee or admin; unassigned → claim first).
-- `[CONFIRMED]` Active hours: business time windows; AI replies only inside.
-- `[CONFIRMED]` Handover: AI decides; marker + reason in list; AI not switched off; handover injected into context; small talk OK, business decisions deferred.
-- `[CONFIRMED]` Meta policy: business-only agent, path to human always, customer data never used to train models.
-- `[PROPOSED]` D1: API routes scoped as `/api/v1/workspaces/{wid}/...` (uses identity `get_membership`).
-- `[PROPOSED]` D2: API keys encrypted with Fernet; master key in env `LLM_KEY_ENCRYPTION_KEY` (only secret outside DB).
-- `[PROPOSED]` D3: v1 uses **platform keys** (ours); per-business provider/model set by **platform admin**. Business-own key (BYO) column exists, UI later.
-- `[PROPOSED]` D4: Instructions exposed as our own tools (`read_instruction`), not Agno `Skills` (Agno loader is filesystem-only; DB-backed is simpler via tool). Names + descriptions in system prompt.
-- `[PROPOSED]` D5: Debounce 8 s: job scheduled `now+8s`; on run, if a newer inbound message exists → `superseded`.
-- `[PROPOSED]` D6: Human manual reply in a chat auto-turns that chat's AI switch off (visible; can turn back on).
-- `[PROPOSED]` D7: Reply in the customer's language (Arabic/English/other) unless config says otherwise.
-- `[PROPOSED]` D8: History: last 30 messages of the conversation.
-- `[PROPOSED]` D9: Agent `status`: `draft` | `live`. Only `live` replies. Playground publishes (sets `live`).
-- `[PROPOSED]` D10: Handover stays open until a human clicks **Resolve**.
+- `[CONFIRMED]` One agent per business; config in DB as JSONB; Agno behind `AgentRuntime`; LLM behind `LLM`. We pay for the LLM.
+- `[CONFIRMED]` Business AI switch **OFF** for a new business. Why: nobody's customers get an untested AI.
+- `[CONFIRMED]` A human reply does **not** switch the AI off; the AI waits 10 minutes. Why: no forgotten switched-off chats.
+- `[CONFIRMED]` Max 2 messages per reply, 300 characters each. Why: feels like a person chatting.
+- `[CONFIRMED]` Every wait and retry runs in the job queue, never an in-process sleep. Why: survives restarts, respects LLM and Meta limits.
+- `[CONFIRMED]` LLM JSON only through structured outputs with a schema (0011).
+- `[CONFIRMED]` The prompt and the handover reasons are written by the developer of this feature (tasks 2.1, 2.2), not by the PM.
+- `[PROPOSED]` T1: history = last 30 messages. Why: enough context, bounded cost.
+- `[PROPOSED]` T2: Agno's own storage unused; history comes from `messages`. Why: one source of truth.
+- `[PROPOSED]` T3: LLM keys encrypted with Fernet, master key in env.
+
+## Reply rule
+
+Message M arrives in chat C.
+
+**Step 1, on arrival.** All of these open, else no reply + reason:
+
+| # | Gate | Reason code | Shown in the chat |
+|---|---|---|---|
+| 1 | Business not blocked | `business_blocked` | "Your account is blocked. Contact us." |
+| 2 | Channel connected | `channel_disconnected` | "Instagram is disconnected. Reconnect in Channels." |
+| 3 | Agent has a prompt | `agent_not_ready` | "The AI agent isn't set up yet. Open the Playground." |
+| 4 | Business switch ON | `account_off` | "AI is off for the whole business in Settings." |
+| 5 | Platform switch ON | `platform_off` | "AI is off for all WhatsApp chats in Settings." |
+| 6 | Chat switch ON | `chat_off` | "AI is off in this chat." |
+
+**Step 2, wait** (job scheduled for `reply_at`):
+
+```
+reply_at = max( M.time + random(delay_min, delay_max),
+                M.time + human_first,
+                last_person_activity(C) + 10 min )      # typing or sending by a team member
+```
+
+**Step 3, at `reply_at`,** check in order:
+
+| Check | Result |
+|---|---|
+| A newer customer message exists | `superseded`: the job of the newer message answers both |
+| A person replied after M | `human_replied`: "AI didn't reply: Ahmed replied." |
+| `last_person_activity + 10 min` is now later | reschedule; the chat shows "AI is waiting: Ahmed was typing" |
+| Any gate 1–6 now closed | no reply + its reason |
+| Outside active hours | `outside_active_hours`; away message (below) |
+| Free text not allowed any more (24 h passed) | `window_closed`: "AI can't reply: 24 hours passed." |
+| Voice note without a transcript | `voice_not_supported`: "AI can't listen to voice notes yet." |
+| All open | run the agent |
+
+**Step 4, just before sending:** re-check newer message, human reply, human activity and gates 1–6. Closed → drop the reply, show the reason. Why: no double answer, and OFF means off now.
+
+- **No late replies**: turning anything ON never answers older messages; the AI starts with the next one.
+- Switches are AND; each keeps only its own value. Turning the business switch ON doesn't change platforms or chats.
+- Platform and chat switches start ON. Why: one switch (business) is enough to start.
+
+### Away message
+- Outside active hours, after step 3: sent **once** per customer, then silence until active hours start again. Why: no repeated identical messages.
+- Text set by the business, with the next start time filled in. Setting "Say it's an AI assistant" on/off.
+- Not sent when a person already replied (step 3 stops earlier).
 
 ## Data model
 
-All tables: `workspace_id uuid NOT NULL FK workspaces CASCADE`, UUID PK, `created_at`, `updated_at` (UTC).
-
 ```
-agents          id · workspace_id UNIQUE · name text default 'Sales assistant'
-                · status text ('draft'|'live') default 'draft' · config jsonb NOT NULL
-                · config_version int default 1 · updated_by uuid NULL
-llm_settings    id · workspace_id NULL UNIQUE (NULL = platform default; exactly 1 such row)
-                · provider text ('openai'|'deepinfra'|'gemini') · model text
-                · temperature numeric(3,2) default 0.4 · max_output_tokens int default 600
-                · api_key_encrypted bytea NULL (NULL = platform key from platform default row / env-free)
-                · updated_by uuid NULL
-ai_switches     id · workspace_id · scope text ('account'|'platform'|'chat')
-                · channel_type text NULL ('whatsapp'|'instagram'|'messenger'; scope=platform)
-                · conversation_id uuid NULL (scope=chat; FK conversations CASCADE)
-                · enabled bool NOT NULL · changed_by uuid NULL · reason text NULL ('manual'|'human_replied')
-                UNIQUE(workspace_id, scope, channel_type, conversation_id) NULLS NOT DISTINCT
-                (no row = enabled)
-active_hours    id · workspace_id UNIQUE · enabled bool default false
-                · timezone text default workspace tz ('Asia/Dubai')
-                · windows jsonb  [{"days":[0..6],"start":"HH:MM","end":"HH:MM"}]  (0=Mon; end<start = overnight)
-handovers       id · workspace_id · conversation_id FK · reason_code text · note text
-                · created_by_run_id uuid NULL FK agent_runs · resolved_at NULL · resolved_by NULL
-                partial UNIQUE(conversation_id) WHERE resolved_at IS NULL
-agent_runs      id · workspace_id · conversation_id · trigger_message_id
-                · status ('queued'|'running'|'replied'|'skipped'|'superseded'|'failed')
-                · skip_reason text NULL · provider · model · input_tokens int · output_tokens int
-                · latency_ms int · tool_calls jsonb · reply_message_ids uuid[] · error text NULL
-                · config_version int · finished_at NULL
-                INDEX(workspace_id, created_at), INDEX(conversation_id, created_at)
+agents            workspace_id PK · name · sections jsonb · updated_at          -- sections edited by playground
+llm_settings      workspace_id PK NULL-row = default · provider · model · params jsonb · api_key_encrypted NULL
+ai_settings       workspace_id PK · enabled bool DEFAULT false · delay_min_s int DEFAULT 5 · delay_max_s int DEFAULT 10
+                  · human_first_s int DEFAULT 60 · hours_enabled bool DEFAULT false · hours jsonb [{days,start,end}]
+                  · away_text text · away_says_ai bool DEFAULT true · retry_per_minute int DEFAULT 10
+ai_platform_switches  workspace_id · platform · enabled bool DEFAULT true · PK(workspace_id, platform)
+conversations     + ai_enabled bool DEFAULT true · ai_reason text NULL · ai_reason_detail jsonb NULL · ai_failed_at NULL
+                  · away_sent_at NULL
+handovers         id · workspace_id · conversation_id · reason (enum) · message (≤300) · created_at · resolved_at NULL · resolved_by NULL
+                  UNIQUE(conversation_id) WHERE resolved_at IS NULL
+ai_runs           id · workspace_id · conversation_id · message_id · status ('waiting'|'running'|'replied'|'not_replied'|'failed')
+                  · reason NULL · provider · model · tokens_in · tokens_out · latency_ms · created_at · INDEX(workspace_id, created_at)
+ai_debug_log      id · run_id · payload jsonb (prompt, tools, timing) · created_at
 ```
-
-### `agents.config` JSON schema `[PROPOSED]`
-```json
-{
-  "persona": { "name": "Sara", "tone": "friendly, professional" },
-  "business_profile": "Al Noor Mobiles, Dubai Mall. Sells phones and accessories. Delivery across UAE.",
-  "goal": "Qualify the lead, recommend products, move them to purchase.",
-  "instructions_prompt": "Free text: playbook rules, what to send when, tone, do/don't.",
-  "handover_guidance": "Hand over when the customer is ready to buy, asks for a discount over 5%, or complains.",
-  "language": "auto",
-  "reply_style": { "max_chars": 600, "emojis": "sparingly" },
-  "tools": { "products": true, "files": true, "instructions": true }
-}
-```
-Validation: Pydantic model; unknown keys rejected; strings ≤ 8 000 chars (`instructions_prompt` ≤ 20 000).
-
-### Default config (on workspace create)
-Persona "Assistant", empty profile, generic sales goal, default handover guidance ("customer ready to buy, asks for a human, complaint, question you can't answer from instructions"), `status=draft`.
-
-## Ports
-
-```
-app/ports/llm.py            LLM: model_for(settings) -> runtime-specific model handle; count tokens via result
-app/ports/agent_runtime.py  AgentRuntime.run(AgentInput) -> AgentResult
-                            AgentInput(system_prompt, history[ChatTurn], tools[ToolSpec], model_settings)
-                            AgentResult(reply_texts[str], tool_calls[...], input_tokens, output_tokens)
-app/ports/tools.py          ToolSpec(name, description, params_schema, handler(ctx, **args)); registry per run
-app/adapters/llm/agno_models.py      openai → OpenAIChat; deepinfra → OpenAILike(base_url DeepInfra); gemini → Gemini
-app/adapters/agent_runtime/agno.py   builds agno.Agent per run (stateless; no Agno DB storage), tool_call_limit=5
-app/adapters/agent_runtime/fake.py   scripted results for tests
-```
-- `[PROPOSED]` Agno storage not used: history comes from our `messages` table each run.
-
-## Reply pipeline
-
-Trigger: `unified-inbox` stores inbound message → calls `runtime.on_inbound(message)` → creates `agent_runs(status=queued)` + enqueues `agent.reply(run_id)` at `now + 8s`.
-
-Job `agent.reply(run_id)`:
-1. Load run; if a newer inbound message exists in conversation → `superseded`, stop.
-2. Gates in order (first failure → `skipped` + reason):
-   | # | Gate | skip_reason |
-   |---|---|---|
-   | 1 | agent `status=live` | `agent_not_live` |
-   | 2 | account switch | `account_off` |
-   | 3 | platform switch | `platform_off` |
-   | 4 | chat switch | `chat_off` |
-   | 5 | active hours | `outside_active_hours` |
-   | 6 | channel reply window open (inbox provides `can_send_free_text`) | `window_closed` |
-   | 7 | allowance (`plans-and-usage.check("ai_reply")`) | `allowance_exceeded` |
-3. `running`; build context (below).
-4. `AgentRuntime.run` with tools; timeout 60 s.
-5. For each reply text → `inbox.send_message(conversation, text, sender_type="ai", run_id)`; tool side effects (files, handover) happen inside tools.
-6. Save tokens, latency, tool_calls, `replied`; record usage event (`plans-and-usage`); SSE `agent_run.updated`.
-7. Error → job retry (3 attempts, setup-foundation); final → `failed`, system note message (internal, not sent to customer).
-
-### Context build
-```
-SYSTEM =
-  [fixed guard rails, code constant]
-    - You are the sales assistant of {business}. Only discuss this business, its products and services.
-    - Decline general-purpose requests politely.
-    - If asked sincerely whether you are a bot/human, say you are an AI assistant.
-    - If the customer asks for a human, or per handover guidance, call `handover`.
-    - Never invent prices, stock or policies; use tools.
-  + persona, business_profile, goal, instructions_prompt, handover_guidance, reply_style, language
-  + "Available instructions:" list of {name}: {description}   (agent-connectors)
-  + customer: display name, channel, tags (tagging), local time
-  + IF open handover: "HANDED OVER at {time}, reason {reason}. A human will take over. You may reply to small talk and acknowledgements. Do NOT answer prices, discounts, orders, bookings or commitments; say a team member will respond shortly."
-HISTORY = last 30 messages (customer/ai/human; human messages labelled "team member"), oldest first
-TOOLS  = read_instruction, search_products, get_product, send_file (agent-connectors) + handover (here)
-```
-
-### `handover` tool
-```json
-{ "name": "handover",
-  "params": { "reason_code": "ready_to_buy|customer_requested_human|complaint|cannot_answer|other", "note": "string ≤ 300" } }
-```
-→ insert/append open handover; SSE `handover.created`; returns `"Handed over. Tell the customer a team member will reply."`
+- Timezone for hours = business timezone.
+- `ai_debug_log` written only when env `AI_DEBUG_LOG=true`; daily cleanup. No UI. Why: for our developers only.
 
 ## API endpoints
 
-Prefix `/api/v1/workspaces/{wid}`. Bearer auth; non-member → 404.
+Base `/api/v1/workspaces/{wid}`.
 
-| Method | Path | Who | Purpose |
+| Method | Path | Who | Notes |
 |---|---|---|---|
-| GET | `/agent` | member | Agent status + config (read) |
-| GET | `/ai-controls` | member | Account, platform switches + active hours |
-| PUT | `/ai-controls/account` | admin | `{ "enabled": false }` |
-| PUT | `/ai-controls/platforms/{channel_type}` | admin | `{ "enabled": false }` |
-| PUT | `/conversations/{cid}/ai` | assignee or admin | `{ "enabled": false }` |
-| PUT | `/ai-controls/active-hours` | admin | set windows |
-| POST | `/conversations/{cid}/handover/resolve` | can reply in chat (R2 or admin) | resolve |
-| GET | `/conversations/{cid}/agent-runs?limit=20` | admin | debug list |
-| GET | `/api/v1/admin/workspaces/{wid}/llm-settings` | platform admin | read |
-| PUT | `/api/v1/admin/workspaces/{wid}/llm-settings` | platform admin | set |
+| GET | `/ai-controls` | member | all settings + switches |
+| PATCH | `/ai-controls` | owner | business switch, delay, human-first, hours, away message |
+| PUT | `/ai-controls/platforms/{platform}` `{enabled}` | owner | |
+| PUT | `/conversations/{cid}/ai` `{enabled}` | assignee, owner | unassigned + salesperson → `409 claim_required`; owner needs no claim |
+| POST | `/conversations/{cid}/ai-draft` | `chats.reply` | `{text}` for the composer; never sent by us |
+| POST | `/conversations/{cid}/handover/resolve` | `chats.reply` | |
+| GET | `/ai-failures` | owner | `{count}` |
+| POST | `/ai-failures/retry` | owner | queues all failed chats |
 
 ```json
-// GET /ai-controls  200
-{ "account": { "enabled": true },
-  "platforms": { "whatsapp": { "enabled": true }, "instagram": { "enabled": false }, "messenger": { "enabled": true } },
-  "active_hours": { "enabled": true, "timezone": "Asia/Dubai",
-                    "windows": [ { "days": [0,1,2,3,4,5,6], "start": "18:00", "end": "09:00" } ] } }
-
-// PUT /ai-controls/active-hours  req
-{ "enabled": true, "timezone": "Asia/Dubai", "windows": [ { "days": [4,5], "start": "00:00", "end": "23:59" } ] }
-
-// PUT /conversations/{cid}/ai  200
-{ "conversation_id": "…", "ai_enabled": false, "changed_by": "…", "changed_at": "2026-12-21T10:00:00Z" }
-
-// GET /agent  200
-{ "id": "…", "status": "live", "config_version": 7, "config": { … }, "updated_at": "…" }
-
-// PUT /admin/workspaces/{wid}/llm-settings  req
-{ "provider": "deepinfra", "model": "deepseek-ai/DeepSeek-V3", "temperature": 0.4, "max_output_tokens": 600, "api_key": null }
-// 200
-{ "provider": "deepinfra", "model": "deepseek-ai/DeepSeek-V3", "temperature": 0.4, "max_output_tokens": 600, "has_api_key": false }
+// inside every conversation item
+"ai": { "chat_switch": true, "effective": false, "reason": "account_off",
+        "reason_text": "AI is off for the whole business in Settings.", "failed": false,
+        "handover": { "reason": "ready_to_buy", "message": "Wants 2 iPhones today", "at": "…" } }
 ```
+- The API computes `ai`; the UI only shows it. Why: Settings, list and chat can never disagree.
+- PUT sends the target value, not "toggle". Why: two people clicking at once stays harmless.
 
-Effective chat AI state (for inbox UI): `ai_active = account && platform && chat && agent live`, plus `in_active_hours` flag. Exposed via `runtime.ai_state(conversation)` for `unified-inbox` list/detail payloads.
+## Agent
 
-Errors:
-| Status | `error` | When |
-|---|---|---|
-| 403 | `forbidden` | not admin |
-| 403 | `not_assignee` | chat switch by non-assignee |
-| 409 | `claim_required` | chat unassigned |
-| 409 | `already_resolved` | resolve twice |
-| 422 | `validation_error` | bad windows, unknown provider, bad config |
-| 404 | `not_found` | other workspace / missing |
+```
+app/ports/llm.py            LLM.structured(workspace_id, messages, schema) · LLM.model(workspace_id)
+app/ports/agent_runtime.py  AgentRuntime.run(AgentInput) -> AgentResult(messages, handover?, tokens)
+app/ports/speech.py         SpeechToText.transcribe(audio) -> str | None      -- v1 adapter returns None
+app/adapters/agent_runtime/agno.py · fake.py
+```
+Prompt order: locked rules → editable sections → names + descriptions of instructions → contact, tags, business time → open handover → locked reminder.
+
+| Behaviour | How enforced |
+|---|---|
+| Only the business's topic; related category advice allowed | locked rules |
+| Can't be manipulated by customer text, images or files | locked rules; customer text marked as data; tools read only this business |
+| Prices, products, offers only from tools; never because the customer says so | locked rules + tools |
+| Customer's language | locked rules |
+| Human name allowed; admits being an AI when sincerely asked | locked rules |
+| Emojis sparingly | style section |
+| Never asks for card, Emirates ID or passport numbers | locked rules |
+| Never confirms an order → handover | locked rules |
+| Max 2 × 300 characters | output schema + cut at a sentence end in code |
+
+Output schema: `{"messages": ["≤300 chars"]}` with 1–2 items.
+
+- Images: passed to a vision-capable model.
+- Voice notes: port returns text → sent to the LLM marked as a voice message; returns nothing → no AI reply. Later: plug in a provider, no other change.
+
+### Handover
+- Tool `handover(reason, message)`, both required. Saves the handover, alerts the team (`platform-ops`), live update.
+- At once when the customer asks for a person or is angry; when stuck, the AI first offers to connect them.
+- Starting reasons (developer finalises, task 2.2): `ready_to_buy`, `asked_for_person`, `complaint`, `needs_approval`, `answer_not_found`, `after_sale`, `cannot_read_message`, `sensitive_or_abusive`, `other`.
+- AI stays on. The open handover is in its context every turn: small talk and safe questions ("are you open now?") → answers; business decisions → "Our team will reply soon, please wait."
+- Second handover while one is open → updates reason and message, new alert.
 
 ## Screens and states
 
-- **Settings → AI** (admin): account switch; 3 platform switches (only connected channels enabled); active-hours editor (enable toggle, timezone, rows: days chips + start/end, overnight shown "→ next day"); save states: idle · saving · saved · field error.
-- **Inbox list** (`unified-inbox` renders): handover badge "Handed over · {reason}"; AI-off icon per chat.
-- **Chat header** (`unified-inbox` renders): AI toggle (disabled + tooltip "Claim this chat to change AI" when unassigned; hidden-disabled for non-assignee); handover banner with reason + note + "Resolve" button; "AI is typing…" optional `[PROPOSED]` skip in v1.
-- **Chat timeline**: AI messages labelled "AI"; system notes ("AI couldn't reply", "AI turned off because you replied").
-- **Platform admin → business → LLM** (`platform-admin` renders): provider select, model text, temperature, max tokens, key field (write-only).
+- **Settings → AI controls** (admin): business switch; platform switches; reply delay from–to seconds (0 allowed); "Give the team time to reply first"; active hours rows (overnight allowed, "→ next day"); away message + "Say it's an AI assistant".
+- **Chat header**: AI switch, status line with the reason, warning triangle when a higher switch is off (hover explains).
+- **Chat**: "This chat is handed over: ready to buy. Wants 2 iPhones today." + **Resolve**; **Reply with AI** button fills the composer; team-only line when the AI didn't reply.
+- **Inbox list**: handover marker with reason; failed flag.
+- **Admin banner**: "AI couldn't reply in 7 chats. [Retry]".
+
+| Action | Message |
+|---|---|
+| Business ON | "AI is on. It replies to new messages only. Platforms and chats that are off stay off." |
+| Business OFF (confirm) | "Turn off AI for all chats? Customers get no AI replies until you turn it on." |
+| Turn ON without a prompt | "Set up your agent in the Playground first." |
+| Hours on, no rows | "Add at least one time range, or turn active hours off." |
+| Unassigned chat switch | "Claim this chat to change AI." |
+| Someone else's chat | "Only Ahmed or an admin can change AI here." |
+| AI failed | "AI couldn't reply. Please reply to the customer." |
+| Retry | "Retrying 7 chats one by one." |
+| Draft failed | "Couldn't write a draft. Try again." |
 
 ## Background jobs
 
-| Job | Trigger | Retry |
-|---|---|---|
-| `agent.reply(run_id)` | inbound message, delayed 8 s | 3 attempts, backoff 5/30/120 s |
+| Job | Does |
+|---|---|
+| `ai.reply(message_id)` | steps 3–4; LLM error → 3 tries, then failed flag |
+| `ai.retry_failed(workspace_id)` | each failed chat one by one, max `retry_per_minute`; Why: LLM and Meta rate limits |
+| `ai.cleanup_debug_log` | daily |
 
 ## Errors and edge cases
 
-- Customer message while a run is `running` → new run queued; on finish of old run, new run proceeds (sees AI reply in history).
-- Media-only inbound (image/voice): passed as "[customer sent an image]" `[PROPOSED]` (no vision/transcription v1).
-- Switch turned off while run `running`: check gates again right before send; if off → discard reply, `skipped` `switched_off_during_run`.
-- Window closes during run (WhatsApp 24 h): inbox send fails → `failed` `window_closed`.
-- LLM returns empty → no send; `skipped` `empty_reply`.
-- Reply > `max_chars` → split into ≤2 messages at sentence boundary.
-- Agent tool call loop > 5 → stop, send whatever reply exists, else `failed`.
-- Platform default row missing → startup check fails loudly.
-- Key decrypt fails → `failed` `llm_config_error`; platform admin alerted via log.
-- Timezone change: windows interpreted in new tz immediately.
-- Conversation deleted mid-run → run `failed` `conversation_missing`.
+- Final failure: nothing sent to the customer; chat flagged. A person's reply or a successful AI reply clears the flag.
+- Retry skips chats a person has answered since, and still checks every gate.
+- Overnight hours 22:00–06:00 allowed; timezone change applies at once.
+- Delay max < min → field error.
+- Assignment change or member removal doesn't change the chat switch.
+- Resolve doesn't switch the AI on; it only ends the handover.
+- Empty agent reply → treated as a failure.
+- Playground ignores switches and hours. Why: test while the AI is off.
 
 ## Security
 
-- Every query filtered by `workspace_id`; tools receive `RunContext(workspace_id, conversation_id)` and must filter by it.
-- Keys encrypted at rest (Fernet); never logged, never returned; only platform admin can write.
-- Prompt injection: guard rails are system-level; tools only read own-workspace data; no tool can change config or switches.
-- No customer data sent to providers for training: use API tiers that don't train on data `[PROPOSED]` (OpenAI API default, Gemini paid tier, DeepInfra no-retention).
-- Logs: no message bodies at INFO.
+- Every query and tool filters by the run's `workspace_id`; tools get it from code, never from the LLM.
+- No tool can change settings or the prompt. Keys never logged or returned. No message text in normal logs.
+- Provider plans that don't train on our data.
 
 ## Manual steps
 
-1. Create OpenAI, DeepInfra, Gemini API keys (platform accounts); confirm no-training terms.
-2. Generate `LLM_KEY_ENCRYPTION_KEY` (Fernet) per environment.
-3. Seed platform default `llm_settings` row (provider/model `[PROPOSED]`: OpenAI `gpt-4.1-mini`).
-4. Try one real conversation on a test WhatsApp number; check tone in Arabic + English.
+1. LLM provider keys + a vision-capable default model (developer proposes). 2. Encryption key per environment. 3. Real test chat in English and Arabic.
 
 ## AI-assistant steps
 
-1. Read this design, specs, `agent-connectors` design (tools), `unified-inbox` design (send_message, ai_state).
-2. Tests first with `FakeAgentRuntime` + fake LLM; no real LLM in unit tests.
-3. Order: migration → settings/crypto → switches + active hours (pure function `is_within(windows, tz, now)`) → pipeline job → handover → endpoints → Agno adapter → UI.
-4. One opt-in integration test per provider (`-m live_llm`), skipped in CI.
+1. Read docs above, especially prompt research. 2. Reply rule as a pure function with table tests first. 3. `FakeAgentRuntime` in all tests; live LLM tests opt-in. 4. Order: migration → settings → reply rule → job → Agno → handover → web.
 
 ## Cross-spec assumptions
 
-- `unified-inbox`: owns `conversations`, `messages`; provides `send_message(conv, text, sender_type, run_id)`, `can_send_free_text(conv)`, assignment (`assigned_to`), calls `runtime.on_inbound(msg)`, renders badges/toggles; `messages.sender_type` includes `ai`, `system`.
-- `agent-connectors`: provides tools `read_instruction`, `search_products`, `get_product`, `send_file` and `instruction_index(workspace)`.
-- `playground`: edits `agents.config`, increments `config_version`, sets `status=live` (publish); may run agent with `dry_run=True` (no send).
-- `tagging`: `contact_tags(contact)` for context; classifier is a separate job.
-- `plans-and-usage`: `check(workspace, "ai_reply")`, `record_usage(workspace, "ai_reply", tokens)`.
-- `identity-and-access`: `get_membership`, roles (admin), rule R2.
-- `platform-admin`: UI for LLM settings; platform-admin auth.
-- `meta-channel-connection`: channel types list per workspace (for platform switches).
+- `unified-inbox`: calls `ai.on_customer_message(M)`; gives `send(chat, content, "ai")`, `reply_state(chat)`, `last_person_activity(chat)` (typing or sending), assignment, claim.
+- Given to others: `ai_state(chat)`, `count_handovers(wid, start, end)`, `count_open_handovers(wid)` for the inbox and the Overview dashboard.
+- `agent-connectors` registers its tools. `playground` edits `agents.sections`. `plans-and-usage`: `record_usage(kind="ai_reply", tokens)`. `platform-ops`: `notify("handover", …)`.
 
 ## Values to confirm
 
 | # | Item | Proposed |
 |---|---|---|
-| 1 | Route scoping | `/api/v1/workspaces/{wid}/...` |
-| 2 | Key encryption | Fernet, env master key |
-| 3 | Who pays / sets LLM | Platform keys; platform admin sets per business |
-| 4 | Instructions mechanism | Own `read_instruction` tool, not Agno Skills |
-| 5 | Debounce | 8 s |
-| 6 | Human reply → chat AI off | Yes, automatic |
-| 7 | Reply language | Customer's language |
-| 8 | History | Last 30 messages |
-| 9 | Agent status | `draft`/`live`, publish via playground |
-| 10 | Handover end | Manual Resolve |
-| 11 | Config schema | As above |
-| 12 | Default model | OpenAI `gpt-4.1-mini` |
-| 13 | Temperature / max tokens | 0.4 / 600 |
-| 14 | Max reply | 600 chars, split ≤2 |
-| 15 | Tool call limit / timeout | 5 / 60 s |
-| 16 | Retry backoff | 5/30/120 s |
-| 17 | Media inbound | Text placeholder, no vision v1 |
-| 18 | Reason codes | `ready_to_buy`, `customer_requested_human`, `complaint`, `cannot_answer`, `other` |
-| 19 | Who resolves | Anyone who can reply (R2) or admin |
-| 20 | Active hours storage | One row, windows JSON, overnight allowed |
-| 21 | Agno storage | Not used; history from our DB |
-| 22 | Typing indicator | Not in v1 |
-| 23 | Run debug view | Admin only |
+| V1 | Default reply delay / human-first time | 5–10 s / 1 min |
+| V2 | "Reply with AI" button works when automatic AI is off | yes, a person asked for it |
+| V3 | Retry speed | 10 chats per minute, changeable in config |
+| V4 | Away message default text | "Hi! I'm the AI assistant. I can reply again at 9:00." |
+| V5 | Debug log kept | 14 days |
+| V6 | "Reply with AI" between 24 h and 7 days on Instagram/Messenger | open, decided with Meta |
