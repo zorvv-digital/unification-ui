@@ -35,3 +35,4 @@ updated: 2026-12-23
 - `[CONFIRMED]` **AI failure**: no message to the customer. The chat is **flagged** so the sales team sees it fast. The admin has a **Retry** button that re-runs all failed chats one by one through the job queue, respecting **configurable rate limits**.
 - `[CONFIRMED]` **v1: no LLM credit limits**, unlimited use. **v2: a credit system based on tokens** (not messages), shown in the UI like ChatGPT does (a warning before it runs out, then buy more); playground use counts too. (Replaces the earlier "credits" line for v1.)
 - `[CONFIRMED]` **Debug log** (what the AI did on each reply: tools, tokens, timing) is for **our developer team only**: stored like production systems do (DB with automatic cleanup), switched on/off via env config, **not shown in any UI in v1**. "Advanced analytics" for admins: later, not v1.
+- `[CONFIRMED]` The **developer who builds this feature** writes, tests and tunes the prompt (2026-12-24). The PM doesn't review it.

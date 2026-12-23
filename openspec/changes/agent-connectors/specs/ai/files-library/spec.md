@@ -2,43 +2,47 @@
 
 ## Purpose
 
-Files (PDFs, images) the business uploads and the agent sends when instructions say so.
+PDFs and images the AI can send.
 
 ## ADDED Requirements
 
-### Requirement: Upload files
-Admin or users with rule R8 SHALL upload PDF/JPG/PNG files with a name and description.
+### Requirement: Upload
+Permitted members SHALL upload PDFs up to 25 MB and JPG/PNG up to 5 MB, max 200 files.
 
-#### Scenario: Upload
-- **WHEN** PDF 2 MB, name "Brochure", description "Full product brochure"
-- **THEN** `201`; stored; listed
+#### Scenario: Default name
+- **WHEN** "Price list 2026.pdf" is uploaded
+- **THEN** its name is "Price list 2026"
 
-#### Scenario: Too big / wrong type
-- **WHEN** PDF over limit, or `.exe`
-- **THEN** `422`; nothing stored
+#### Scenario: Too big
+- **WHEN** a 7 MB image is uploaded
+- **THEN** refused; the message names the size and the limit
 
-#### Scenario: No permission
-- **WHEN** salesperson without R8 uploads
-- **THEN** `403`
+#### Scenario: Fake type
+- **WHEN** a program renamed to .pdf is uploaded
+- **THEN** refused
 
-### Requirement: send_file tool
-The agent SHALL send a library file to the current conversation by id or name.
+### Requirement: Inline rename
+Clicking a file name SHALL make it editable in place.
 
-#### Scenario: Sent
-- **WHEN** agent calls `send_file("Brochure")`
-- **THEN** inbox sends the file as a media message, `sender_type=ai`; tool returns ok
+#### Scenario: Rename
+- **WHEN** the user clicks the name, types and presses Enter
+- **THEN** the new name is saved without a dialog
 
-#### Scenario: Unknown file
-- **WHEN** name not found
-- **THEN** tool returns `not_found` with available file names; nothing sent
+#### Scenario: Cancel
+- **WHEN** the user presses Esc
+- **THEN** the old name stays
+
+### Requirement: AI sends files
+The AI SHALL send a file when asked for or relevant, and only files this business uploaded.
+
+#### Scenario: Price list
+- **WHEN** the customer asks for the price list and it is uploaded
+- **THEN** the file is sent in the chat
+
+#### Scenario: Doesn't exist
+- **WHEN** no matching file exists
+- **THEN** the AI says so and doesn't claim it sent one
 
 #### Scenario: Other business
-- **WHEN** run of A calls `send_file(<B file id>)`
+- **WHEN** a file id of B is used in A's chat
 - **THEN** not found; nothing sent
-
-### Requirement: Delete file
-Deleting a file SHALL remove it from the library and storage; past sent messages keep their own copy.
-
-#### Scenario: Deleted
-- **WHEN** admin deletes "Brochure"
-- **THEN** gone from list and tools; old chat messages still show the media

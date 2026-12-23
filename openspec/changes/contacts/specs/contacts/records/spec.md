@@ -2,73 +2,65 @@
 
 ## Purpose
 
-One contact per customer per channel identity. Phone optional, never the key.
+One record per customer per channel.
 
 ## ADDED Requirements
 
-### Requirement: Resolve identity
-`contacts.service.resolve_identity` SHALL return an existing contact or create one, matched by channel identity.
+### Requirement: Contacts come from channels
+A customer's first message SHALL create one contact with our own ID; the same person on two channels SHALL be two contacts.
 
-#### Scenario: New WhatsApp customer
-- **WHEN** first message with BSUID `X`, wa_id `9715…`
-- **THEN** contact created: `channel=whatsapp`, `bsuid=X`, `wa_id`, `phone_e164`, `display_name` from profile, `source=inbound`
-
-#### Scenario: No phone
-- **WHEN** WhatsApp event has BSUID only
-- **THEN** contact created with `phone_e164` null
+#### Scenario: New customer
+- **WHEN** an unknown Instagram user messages
+- **THEN** one Instagram contact exists; phone is empty
 
 #### Scenario: Known customer
-- **WHEN** later message with same BSUID or same wa_id
-- **THEN** same contact returned; BSUID filled if it was missing
+- **WHEN** a known customer messages again
+- **THEN** no new contact; last message time updated
 
-#### Scenario: Imported contact messages
-- **WHEN** imported WA contact (phone, no ids) messages with matching wa_id
-- **THEN** imported record gets `wa_id`/`bsuid`; no duplicate
+#### Scenario: Parallel first messages
+- **WHEN** two first messages are processed at once
+- **THEN** one contact
 
-#### Scenario: Instagram / Messenger
-- **WHEN** message from IGSID / PSID
-- **THEN** contact keyed by `(channel_account_id, external_id)`; no phone
+#### Scenario: WhatsApp without a phone
+- **WHEN** Meta sends only a BSUID
+- **THEN** the contact is created without a phone
 
-#### Scenario: No cross-channel linking
-- **WHEN** same person writes on WhatsApp and Instagram
-- **THEN** two separate contacts
-
-### Requirement: List contacts
-`GET /api/v1/contacts` SHALL list contacts by platform with search, filters, cursor pagination.
-
-#### Scenario: Platform tab
-- **WHEN** `?channel=instagram`
-- **THEN** only Instagram contacts
+### Requirement: Contacts page
+The page SHALL list contacts with search by name or phone and filters by channel and tag.
 
 #### Scenario: Search
-- **WHEN** `?q=ahmed` or `?q=050123`
-- **THEN** matches on name, username, phone, email
+- **WHEN** the user searches "Sar"
+- **THEN** Sara is listed
 
-### Requirement: Phone visibility (R4)
-Users without R4 SHALL see masked phones in every contacts response.
+#### Scenario: Phone hidden
+- **WHEN** a salesperson has "See customer phone numbers" off
+- **THEN** the phone is masked everywhere, including export
 
-#### Scenario: R4 off
-- **WHEN** salesperson without R4 lists contacts
-- **THEN** `phone` = `"+971 50 *** **67"`; search by phone disabled
+### Requirement: New contact
+The team SHALL add WhatsApp contacts one at a time with name, phone and an "agreed" box.
 
-### Requirement: Edit and delete
-Members SHALL edit name, email, custom fields; only admin SHALL delete.
+#### Scenario: Added
+- **WHEN** a valid new number is saved
+- **THEN** the contact exists and the first message can only be a template
 
-#### Scenario: Edit
-- **WHEN** `PATCH /contacts/{id} {"display_name":"Ahmed K"}`
-- **THEN** `200`; saved
+#### Scenario: Already saved
+- **WHEN** the number belongs to an existing contact
+- **THEN** `409 contact_exists`; the message names that contact
 
-#### Scenario: Delete
-- **WHEN** admin deletes
-- **THEN** `204`; contact hidden (soft delete); excluded from campaigns
+### Requirement: Delete hides
+Deleting SHALL hide the contact and chat without erasing them; a new customer message SHALL bring both back.
 
-### Requirement: Business isolation
-Contacts SHALL be visible only inside their business.
+#### Scenario: Returns
+- **WHEN** a deleted customer messages again
+- **THEN** the same contact and chat, with history, are visible again
 
-#### Scenario: Other business contact
-- **WHEN** member of A requests B's contact id
+#### Scenario: Not allowed
+- **WHEN** a salesperson without "Delete contacts" deletes
+- **THEN** `403`; nothing hidden
+
+### Requirement: Isolation
+Contact endpoints SHALL return only the caller's business data.
+
+#### Scenario: Other business
+- **WHEN** a member of A opens a contact of B
 - **THEN** `404`
-
-#### Scenario: Same customer, two businesses
-- **WHEN** one person messages A and B
-- **THEN** two contacts, one per business

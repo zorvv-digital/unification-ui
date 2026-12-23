@@ -2,64 +2,46 @@
 
 ## Purpose
 
-AI tags contacts automatically from the business's tag descriptions.
+AI adds tags from the business's descriptions.
 
 ## ADDED Requirements
 
-### Requirement: Runs after customer messages
-A classify job SHALL be queued after each inbound customer message; bursts within the debounce window SHALL produce one run.
+### Requirement: Automatic tags
+After customer messages the classifier SHALL add matching tags only when confidence is high, marked as AI-added.
 
-#### Scenario: One message
-- **WHEN** customer sends "Do you have iPhone 16 Pro?"
-- **THEN** one `classify_contact` job runs within ~20 s; contact gets "Electronics" (and "iPhone 16" if defined) if confident
+#### Scenario: Confident
+- **WHEN** the customer asks for an iPhone 16 and "Phones" is described as smartphones
+- **THEN** "Phones ✨" is added next to existing tags
+
+#### Scenario: Not confident
+- **WHEN** the customer only says "hi"
+- **THEN** no change
 
 #### Scenario: Burst
-- **WHEN** customer sends 4 messages in 10 s
-- **THEN** one run using all 4
+- **WHEN** five messages arrive within 20 s
+- **THEN** one classifier run
 
-#### Scenario: Outbound only
-- **WHEN** agent or staff sends a message
-- **THEN** no job
+### Requirement: People win
+The classifier SHALL NOT re-add a tag a person removed from that contact and SHALL NOT remove tags.
 
-### Requirement: Confidence threshold
-Classifier SHALL change tags only when confidence ≥ threshold (default 0.8).
+#### Scenario: Removed by a person
+- **WHEN** a person removed "Phones" and the customer asks about phones again
+- **THEN** it is not added again
 
-#### Scenario: Low confidence
-- **WHEN** model returns "Fashion" at 0.55
-- **THEN** no change; run logged `applied=[]`
-
-#### Scenario: Remove AI tag
-- **WHEN** model says AI-added "Fashion" no longer applies at 0.9
-- **THEN** removed
-
-### Requirement: Respect manual tags
-Classifier SHALL never remove user-added tags nor re-add tags a user removed from that contact.
-
-#### Scenario: User tag kept
-- **WHEN** model suggests removing a `source=user` tag
-- **THEN** ignored
-
-### Requirement: Auto-tagging switch
-Admin SHALL turn auto-tagging on/off per business; independent of AI reply switches.
+### Requirement: Switch
+The owner SHALL be able to turn automatic tagging off; it is on by default.
 
 #### Scenario: Off
-- **WHEN** auto-tagging off and customer messages
-- **THEN** no job
+- **WHEN** the switch is off
+- **THEN** no classifier run; the team still tags by hand
 
 #### Scenario: AI replies off
-- **WHEN** chat AI reply switched off, auto-tagging on
-- **THEN** classifier still runs
+- **WHEN** AI replies are off but auto-tagging is on
+- **THEN** tags are still added
 
-### Requirement: Failures
-Failures SHALL not affect messaging; retry up to 3 times, then log failed.
+### Requirement: Isolation
+The classifier SHALL read only the contact's own business data.
 
-#### Scenario: LLM down
-- **WHEN** provider errors 3 times
-- **THEN** run `failed`; tags unchanged; inbox unaffected
-
-### Requirement: Business isolation
-Classifier SHALL see only the contact's own business tags and messages.
-
-#### Scenario: Other business tags
-- **WHEN** classifier runs for A's contact
-- **THEN** prompt contains only A's tags; result tag ids not in A are dropped
+#### Scenario: Tags of another business
+- **WHEN** the LLM returns an id that isn't in this business
+- **THEN** ignored

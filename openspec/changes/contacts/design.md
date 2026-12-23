@@ -1,222 +1,111 @@
 # Design: contacts
 
-> Docs: [Contacts](../../../docs/product/features/contacts.md) · [0007](../../../docs/decisions/0007-contact-identity.md) · [Roles](../../../docs/product/roles.md) · [Compliance](../../../docs/integrations/meta/compliance.md) · [meta-channel-connection](../meta-channel-connection/design.md)
+> Docs: see [proposal](proposal.md). Shared conventions: [identity-and-access](../identity-and-access/design.md#shared-conventions-all-changes).
 
-`[CONFIRMED]` = docs/PM. `[PROPOSED]` = awaiting PM (see Values to confirm).
+Behaviour = `[CONFIRMED]` in docs unless marked. Columns, codes, shapes = `[PROPOSED]` developer detail.
 
 ## Decisions
 
-- `[CONFIRMED]` One contact per channel conversation identity; no cross-channel linking/merge.
-- `[CONFIRMED]` Phone never a key (WhatsApp may send BSUID only).
-- `[CONFIRMED]` Custom fields (e.g. birthday) for personalised campaigns.
-- `[CONFIRMED]` CSV import requires opt-in checkbox. WhatsApp marketing only to recorded opt-in.
-- `[CONFIRMED]` Contacts grouped by platform. R4 phone visibility, R5 export.
-- `[PROPOSED]` D1: identity columns on `contacts` (no separate identities table: 1 contact = 1 identity).
-- `[PROPOSED]` D2: WhatsApp contact scoped to business (BSUID is portfolio-scoped, works across numbers); IG/Messenger contact scoped to channel account (IGSID/PSID are account-scoped).
-- `[PROPOSED]` D3: imported WA contact matched to first inbound message by phone (wa_id = phone digits). Convenience match, not a key.
-- `[PROPOSED]` D4: CSV import = WhatsApp contacts only (campaigns WhatsApp-only).
-- `[PROPOSED]` D5: default country for local numbers = AE (+971), per business setting later.
-- `[PROPOSED]` D6: opt-out keywords: `STOP`, `UNSUBSCRIBE`, `إيقاف`, `الغاء` (exact match, case-insensitive).
-- `[PROPOSED]` D7: import = admin only (no R-rule covers it). Export = admin or R5.
-- `[PROPOSED]` D8: soft delete; deleted contacts excluded everywhere; same identity messaging again → restored.
-- `[PROPOSED]` D9: manual "Add contact" (WhatsApp phone) on the contacts page, with opt-in checkbox.
+- `[CONFIRMED]` One contact per channel conversation; never merged across channels.
+- `[CONFIRMED]` Our UUID is the key; phone, BSUID, IG/Messenger IDs are plain fields. Why: WhatsApp may hide the phone.
+- `[CONFIRMED]` Max 10 custom fields besides birthday; can be raised later. Why: more makes the panel too long to fill in.
+- `[CONFIRMED]` Only the admin creates, renames, deletes fields. Why: avoids "City", "city", "Location".
+- `[PROPOSED]` T1: WhatsApp contact is unique per business; IG/Messenger per connected account. Why: Meta's IG/Messenger IDs differ per account.
+- `[PROPOSED]` T2: a hand-made contact is matched to the first inbound message by phone. Why: avoids a duplicate.
 
 ## Data model
 
-Columns `[PROPOSED]`.
-
 ```
-contacts
-  id uuid PK · workspace_id FK CASCADE
-  channel text ('whatsapp'|'instagram'|'messenger')
-  channel_account_id FK NULL      -- required for IG/Messenger; NULL for WA (business-wide)
-  external_id text NULL           -- IGSID | PSID
-  bsuid text NULL · wa_id text NULL   -- WhatsApp
-  phone_e164 text NULL · username text NULL · email text NULL
-  display_name text NULL          -- editable; falls back to profile_name
-  profile_name text NULL          -- from channel, updated on each message
-  avatar_url text NULL
-  fields jsonb default '{}'       -- custom field values by key
-  opt_in_status text ('unknown'|'opted_in'|'opted_out') default 'unknown'
-  opt_in_at · opted_out_at NULL
-  source text ('inbound'|'csv'|'manual'|'phonebook')
-  last_inbound_at NULL · deleted_at NULL · created_at · updated_at
-  UNIQUE(workspace_id, bsuid) WHERE bsuid IS NOT NULL
-  UNIQUE(workspace_id, wa_id) WHERE wa_id IS NOT NULL
-  UNIQUE(channel_account_id, external_id) WHERE external_id IS NOT NULL
-  INDEX(workspace_id, channel, last_inbound_at DESC) · INDEX(workspace_id, phone_e164)
-  INDEX trigram on display_name/profile_name/username (pg_trgm) for search
-
-contact_field_definitions
-  id uuid PK · workspace_id · key text · label text
-  type ('text'|'number'|'date'|'select') · options jsonb NULL · is_system bool
-  position int · created_at · UNIQUE(workspace_id, key)
-
-contact_consent_events
-  id uuid PK · workspace_id · contact_id FK · status ('opted_in'|'opted_out')
-  source ('manual'|'csv_import'|'keyword'|'api') · user_id NULL · import_id NULL
-  note text NULL · created_at
-
-contact_imports
-  id uuid PK · workspace_id · created_by · filename · storage_path
-  mapping jsonb · status ('queued'|'running'|'done'|'failed')
-  total · created · updated · skipped · failed int
-  errors jsonb (≤1000 rows: [{row, error, value}]) · created_at · finished_at
+contacts  id uuid PK · workspace_id FK · channel ('whatsapp'|'instagram'|'messenger') · channel_account_id FK NULL
+          · external_id NULL (IG/Messenger) · bsuid NULL · wa_id NULL · phone_e164 NULL · username NULL
+          · name NULL · profile_name NULL · avatar_url NULL · birthday date NULL · fields jsonb DEFAULT '{}'
+          · agreed_to_offers bool DEFAULT false · source ('inbound'|'manual'|'phonebook')
+          · first_inbound_at NULL · last_message_at NULL · hidden_at NULL · hidden_by NULL · created_at
+          UNIQUE(workspace_id, bsuid) · UNIQUE(workspace_id, wa_id) · UNIQUE(channel_account_id, external_id)  (all WHERE NOT NULL)
+          INDEX(workspace_id, last_message_at DESC) · trigram(name, profile_name)
+contact_fields  id · workspace_id · label (1–40) · position · created_at · UNIQUE(workspace_id, lower(label))
+contact_consent_events  id · workspace_id · contact_id · agreed bool · source ('person'|'new_contact'|'stop') · user_id NULL · created_at
 ```
-- CSV file kept 7 days then deleted `[PROPOSED]` (Storage port).
-
-## Service (used by other modules)
-
-```
-resolve_identity(workspace_id, channel_account_id, channel, external_id=None, bsuid=None, wa_id=None,
-                 username=None, profile_name=None) -> contact_id
-  WA:   match bsuid → wa_id → (imported, no ids) phone_e164 == +wa_id → else create
-  IG/Messenger: match (channel_account_id, external_id) → else create
-  always: update profile_name/username, last_inbound_at; restore if soft-deleted
-  race-safe: INSERT … ON CONFLICT DO NOTHING then SELECT
-upsert_from_phonebook(workspace_id, entries[{wa_id, name}])   # Coexistence sync; source='phonebook'; opt_in unchanged
-on_inbound_text(contact_id, text)                              # opt-out keyword check (D6); called by inbox ingest
-get_campaign_audience(workspace_id, filter) -> contacts with opt_in_status='opted_in', not deleted
-```
+- `fields` keyed by `contact_fields.id`. Why: renaming a field keeps its values.
+- Consent events kept. Why: proof of who agreed and when, if Meta asks.
 
 ## API endpoints
 
-`/api/v1`, Bearer, `X-Workspace-Id`.
+Base `/api/v1/workspaces/{wid}`.
 
-### `GET /api/v1/contacts?channel=&q=&opt_in=&field.<key>=&cursor=&limit=50`
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/contacts?q=&channel=&tag_id=&cursor=` | member | newest message first, 50 per page |
+| GET | `/contacts/{id}` | member | includes `conversation_id` for Open chat |
+| POST | `/contacts` `{name, phone, agreed_to_offers}` | `chats.reply` | WhatsApp only; `409 contact_exists` + id |
+| PATCH | `/contacts/{id}` `{name?, birthday?, fields?, agreed_to_offers?}` | member | |
+| DELETE | `/contacts/{id}` | owner, `contacts.delete` | hides contact + chat |
+| GET | `/contacts/export.csv` | owner, `contacts.export` | same filters as the list |
+| GET | `/contact-fields` | member | |
+| POST, PATCH, DELETE | `/contact-fields[/{id}]` | owner | `403 limit_reached` at 10 |
+
 ```json
-{ "items": [ { "id": "k1…", "channel": "whatsapp", "display_name": "Ahmed", "profile_name": "Ahmed K",
-  "phone": "+971 50 987 6543", "username": null, "email": null, "avatar_url": null,
-  "opt_in_status": "opted_in", "fields": { "birthday": "1990-04-12" },
-  "channel_account": { "id": "c1…", "display_name": "Al Noor Mobiles" },
-  "last_inbound_at": "2026-12-21T09:00:00Z", "created_at": "…" } ],
-  "next_cursor": "eyJ…", "counts": { "whatsapp": 812, "instagram": 140, "messenger": 33 } }
+{ "id": "k1", "channel": "whatsapp", "name": "Sara", "phone": "+971509876543", "birthday": "1995-08-01",
+  "agreed_to_offers": true, "tags": [{"id": "t1", "name": "Phones", "ai": true}],
+  "fields": {"f1": "Dubai"}, "last_message_at": "2026-12-24T09:00:00Z", "conversation_id": "c1" }
 ```
-- No R4 → `phone` masked `"+971 50 *** **43"`, `q` ignores digits.
-- Sort: `last_inbound_at DESC NULLS LAST`.
+- No R4 → `phone` masked in list, details and export; phone search ignored.
 
-### `GET /api/v1/contacts/{id}` → contact + `consent_history[]` (last 20).
-### `POST /api/v1/contacts` (D9)
-```json
-{ "display_name": "Fatima", "phone": "0551234567", "fields": { "birthday": "1995-08-01" }, "opt_in": true }
+## Service for other modules
+
 ```
-→ `201` contact (`channel=whatsapp`, `source=manual`). Existing phone → `409 contact_exists` + `id`.
-### `PATCH /api/v1/contacts/{id}`
-```json
-{ "display_name": "Ahmed K", "email": "a@x.com", "fields": { "birthday": "1990-04-12" }, "opt_in_status": "opted_in" }
+resolve_contact(channel_account, ids, profile) -> contact   # find or create; un-hides; race-safe (ON CONFLICT)
+on_customer_text(contact, text)                             # STOP → agreed_to_offers = false
+count_new_leads(wid, start, end)                            # first_inbound_at in range
 ```
-- `opt_in_status` change writes consent event. `opted_out` → `opted_in` manually allowed with `note` required `[PROPOSED]`.
-### `DELETE /api/v1/contacts/{id}` → `204` (admin).
-### Fields
-- `GET /api/v1/contact-fields` → `{items:[{id,key,label,type,options,is_system,position}]}`
-- `POST /api/v1/contact-fields {label,type,options?}` → `201` (admin)
-- `PATCH /api/v1/contact-fields/{id} {label?,options?,position?}` (type immutable)
-- `DELETE /api/v1/contact-fields/{id}` → `204`; removes key from all contacts' `fields` (job). System → `409`.
-### Import
-- `POST /api/v1/contacts/imports` multipart: `file` (CSV, UTF-8, ≤5 MB, ≤20 000 rows), `mapping` JSON, `opt_in_confirmed=true`
-```json
-// mapping: CSV header → target
-{ "Name": "display_name", "Mobile": "phone", "Email": "email", "DOB": "fields.birthday", "Brand": "fields.preferred_brand", "Notes": null }
-// 202
-{ "id": "i1…", "status": "queued" }
-```
-- `POST /api/v1/contacts/imports/preview` multipart `file` → `{headers:[…], sample_rows:[[…]×5], suggested_mapping:{…}}` (no save).
-- `GET /api/v1/contacts/imports/{id}` → `{status,total,created,updated,skipped,failed,errors:[{row:7,error:"invalid_phone",value:"abc"}]}`
-- `GET /api/v1/contacts/imports/{id}/errors.csv`
-### `GET /api/v1/contacts/export.csv?channel=&q=…` (admin/R5) → streamed CSV: name, channel, phone (masked if no R4), username, email, opt_in_status, custom fields…
-
-### Errors
-| Status | `error` | When |
-|---|---|---|
-| 403 | `forbidden` | delete/import/fields (not admin), export (no R5) |
-| 404 | `not_found` | other business / deleted |
-| 409 | `contact_exists` / `field_exists` / `system_field` | duplicates, system field |
-| 413 | `file_too_large` | >5 MB or >20 000 rows |
-| 422 | `validation_error` | bad phone/date/type, missing opt-in confirm; has `fields` |
-
-## Import rules
-
-- Phone: `phonenumbers.parse(raw, "AE")` → valid mobile → E.164; else `invalid_phone`.
-- Date: accept `YYYY-MM-DD`, `DD/MM/YYYY`, `DD-MM-YYYY`; else `invalid_date`. Birthday year optional? → `--MM-DD` not supported v1 `[PROPOSED]`.
-- Duplicate phone inside file → first wins, others `duplicate_in_file`.
-- Existing contact (same phone_e164, WA) → fill empty fields only; opt-in → `opted_in` unless `opted_out` (`skipped_opted_out`).
-- Unmapped columns ignored. Unknown `fields.x` → error at mapping time (`422`).
-- Batches of 500 rows per transaction; progress published (`contacts.import.updated`).
-
-## Background jobs
-
-| Job | Trigger | Does |
-|---|---|---|
-| `contacts.run_import` | import created | process CSV, counts, errors |
-| `contacts.remove_field_values` | field deleted | strip key from `fields` |
-| `contacts.cleanup_import_files` | daily | delete CSVs >7 days |
-| seed `birthday` field | workspace created (hook from identity-and-access) | insert system field |
 
 ## Screens and states
 
-**`/contacts`**
-- Tabs: WhatsApp (count) · Instagram · Messenger.
-- Search box; filter chips: opt-in status, custom field (e.g. birthday month).
-- Table: avatar, name, phone/username, opt-in badge, last message, channel account. Row click → right drawer.
-- Buttons: "Add contact" (WA tab), "Import CSV" (admin), "Export" (admin/R5).
-- States: loading skeleton · empty ("No contacts yet. They appear when customers message you, or import a CSV.") · no results.
-- Drawer: editable name, email, custom fields, opt-in toggle (+note when re-opting-in), consent history, "Open chat" link (inbox), "Delete" (admin).
+- **`/contacts`**: table name · channel · phone · tags · last message; search by name or phone; channel and tag filters; "+ New contact". Empty: "No contacts yet. They appear here when customers message you."
+- **Details (right side)**: name, channel, phone (empty for IG/Messenger, hint "Meta doesn't share the number"), tags (+), birthday, custom fields, "Agreed to offers" (WhatsApp), **Open chat**, Delete.
+- **New contact**: name, WhatsApp number, "This person agreed to receive offers". After save: "Contact added. The first message must be an approved template." + "Send template".
+- **Settings → Contact fields** (admin): list, add, rename, delete; "3 of 10 used".
 
-**Import wizard** (modal, 4 steps): 1 upload → 2 map columns (preview, suggested mapping) → 3 confirm: checkbox "I confirm these contacts agreed to receive WhatsApp messages from my business" (required) → 4 progress → result (counts + "Download errors").
+| Action | Message |
+|---|---|
+| Delete (confirm) | "Delete Sara? The contact and chat will be hidden. If Sara messages again, both come back." |
+| Delete field (confirm) | "Delete 'City'? Its value will be removed from 214 contacts." |
+| Phone exists | "This number is already saved as Sara." + Open |
+| Bad phone | "Enter a valid number, for example 050 123 4567." |
+| Field limit | "You've reached 10 fields. Delete one to add another." |
 
-**`/settings/contact-fields`** (admin): list, add, rename, reorder, delete (system field locked).
+## Background jobs
+
+- `contacts.remove_field_values(field_id)`: after a field is deleted. Why a job: may touch thousands of rows.
 
 ## Errors and edge cases
 
-- BSUID arrives later for a wa_id contact → fill `bsuid`.
-- wa_id missing (BSUID-only user) → no phone; campaigns can still send by BSUID if Meta supports `[PROPOSED]` verify.
-- Two webhooks for a new customer at once → unique index + ON CONFLICT → one contact.
-- Imported contact never messages → stays with no ids; campaigns send by phone.
-- Excel CSV with BOM / `;` separator → detect with `csv.Sniffer`; strip BOM.
-- Arabic names → UTF-8; Windows-1256 files → `422 encoding_unsupported` with hint `[PROPOSED]`.
+- Two first messages at once → unique index → one contact.
+- Local number `0501234567` → read as UAE (+971).
+- STOP: message is exactly STOP, any letter case → No. Later "Yes" only by a person again.
+- Hidden contacts: not in lists, search, campaigns, birthday sends.
 
 ## Security
 
-- Every query filters `workspace_id`; isolation tests for list, get, patch, import, export, fields.
-- R4 masking applied in serializer (single place) for API + export.
-- Uploaded CSV stored outside web root; deleted after 7 days.
-- Consent events immutable (no update/delete endpoint).
+- Every query filters `workspace_id`. R4 masking in one serializer so no endpoint forgets it.
 
 ## Manual steps
 
-1. Enable `pg_trgm` extension in Supabase (Database → Extensions) or via migration.
-2. Prepare sample CSVs (valid, bad rows, Arabic, Excel export) in `tests/fixtures/contacts/`.
+- `pg_trgm` extension enabled by the migration; check it is allowed on Supabase.
 
 ## AI-assistant steps
 
-- Prompt: *"Implement task X.Y of openspec change contacts. Read AGENTS.md. Use ponytail + karpathy-guidelines. Test first; real Postgres."*
+1. Scenario tests first on real Postgres. 2. Order: migration → `resolve_contact` → API → fields → web.
 
 ## Cross-spec assumptions
 
-- meta-channel-connection calls `resolve_identity` + `upsert_from_phonebook`.
-- unified-inbox calls `on_inbound_text` for WhatsApp texts; shows contact panel via `GET /contacts/{id}`.
-- campaigns uses `get_campaign_audience`; birthday rule reads `fields.birthday`.
-- identity-and-access provides `require_permission("R4"|"R5")`, admin check, and a workspace-created hook.
-- tagging adds tags to contacts (its own table).
+- `unified-inbox` calls `resolve_contact`, `on_customer_text`; hides the chat when `hidden_at` is set. `tagging` supplies tags. `campaigns` reads `agreed_to_offers`.
 
 ## Values to confirm
 
-| # | Value | Proposed |
+| # | Item | Proposed |
 |---|---|---|
-| 1 | Identity storage | columns on `contacts` |
-| 2 | WA contact scope | business-wide; IG/Messenger per account |
-| 3 | Import↔inbound match | by phone |
-| 4 | Import channel | WhatsApp only |
-| 5 | Default country | AE |
-| 6 | Opt-out keywords | STOP, UNSUBSCRIBE, إيقاف, الغاء |
-| 7 | Import permission | admin only |
-| 8 | Delete | soft; restored on new message |
-| 9 | Manual add contact | yes, WA only |
-| 10 | Import limits | 5 MB, 20 000 rows |
-| 11 | Existing contact on import | fill empty fields only |
-| 12 | Re-opt-in after opt-out | manual with note |
-| 13 | Date formats | YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY |
-| 14 | CSV retention | 7 days |
-| 15 | Page size | 50, cursor |
-| 16 | Error rows stored | first 1000 |
-| 17 | Search | pg_trgm |
+| V1 | "Delete contacts" default for salespeople | off |
+| V2 | Arabic opt-out words next to STOP | also إيقاف |
+| V3 | Export file | CSV with the columns of the page + custom fields |
+| V4 | Custom field type in v1 | text only, keeps it simple |

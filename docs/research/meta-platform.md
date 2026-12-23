@@ -28,6 +28,8 @@ Findings from web research on 2026-12-17. Recheck them against Meta's docs befor
 
 - **Messenger:** marketing messages outside the 24-hour window go only to opted-in users, with a 24-hour cooldown. Recurring Notifications were retired. Source: [Meta: Messenger marketing messages](https://developers.facebook.com/docs/messenger-platform/marketing-messages)
 - **Instagram:** no equivalent way to send outside the window. (Same research.)
+- **Reply window, all channels (checked 2026-12-24):** 24 hours from the customer's last message; each new customer message opens it again. If the chat started from a Click-to-Messenger / Click-to-Direct ad, the first window may last up to 7 days. Source: [Meta: policy overview](https://developers.facebook.com/docs/messenger-platform/policy/policy-overview)
+- **Human Agent tag (Instagram + Messenger):** a person can reply manually up to 7 days after the customer's last message. Needs App Review + business verification. For support that couldn't be finished within 24 hours; Meta's pages don't mention AI or promotional use, so treat both as not allowed. Source: [Meta: Human Agent](https://developers.facebook.com/docs/features-reference/human-agent)
 - **WhatsApp:** outside the window, approved templates only.
 
 ## Messaging limits

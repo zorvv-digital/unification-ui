@@ -2,32 +2,35 @@
 
 ## Purpose
 
-Create a business (workspace); creator = owner. All business data belongs to a workspace.
+A business holds all its data; one owner.
 
 ## ADDED Requirements
 
 ### Requirement: Create business
-`POST /api/v1/workspaces` SHALL create the business + owner membership in one transaction.
+Creating a business SHALL make the caller its only owner, in one transaction.
 
 #### Scenario: Created
-- **WHEN** logged in, `{"name": "Al Noor Mobiles"}`
-- **THEN** `201` with id, name, role `owner`; one owner membership
+- **WHEN** a logged-in user posts a valid name
+- **THEN** `201`; one owner membership; timezone `Asia/Dubai`
 
-#### Scenario: Bad name
-- **WHEN** name empty or over max length
-- **THEN** `422`; nothing created
+#### Scenario: Double click
+- **WHEN** the same request arrives twice within 60 s
+- **THEN** one business exists
 
-#### Scenario: No login
-- **WHEN** no valid token
-- **THEN** `401`; nothing created
+### Requirement: Business settings
+The owner SHALL be able to change the business name and timezone.
 
-#### Scenario: Double submit
-- **WHEN** same user submits twice quickly
-- **THEN** one business
+#### Scenario: Change timezone
+- **WHEN** the owner saves a valid timezone
+- **THEN** it is used at once for active hours, reports and birthday sends
 
-### Requirement: Business isolation
-Users SHALL access only businesses they are members of.
+#### Scenario: Salesperson
+- **WHEN** a salesperson saves business settings
+- **THEN** `403`
+
+### Requirement: Isolation
+A user SHALL reach only businesses they are an active member of.
 
 #### Scenario: Other business
-- **WHEN** owner of A calls a business endpoint with B's id, not a member
+- **WHEN** a member of A calls any endpoint with B's id
 - **THEN** `404`; no B data

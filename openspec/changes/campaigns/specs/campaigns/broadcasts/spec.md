@@ -2,82 +2,76 @@
 
 ## Purpose
 
-Send one approved WhatsApp template to many opted-in contacts, now or scheduled, with results.
+One template sent to many WhatsApp customers who agreed.
 
 ## ADDED Requirements
 
-### Requirement: Create campaign
-A campaign SHALL have a WhatsApp account, an approved template, an audience and a variable mapping; it starts as `draft`.
+### Requirement: Platforms
+Campaigns SHALL be WhatsApp only; Instagram and Messenger SHALL be shown greyed out with the reason.
+
+#### Scenario: Instagram
+- **WHEN** the user hovers over Instagram
+- **THEN** the reason from design is shown and it can't be selected
+
+### Requirement: Audience
+A campaign SHALL go to a tag or all WhatsApp contacts, and only to people who agreed to offers.
+
+#### Scenario: Counts
+- **WHEN** a tag has 34 WhatsApp contacts, 21 agreed
+- **THEN** both numbers are shown and 21 receive it
+
+#### Scenario: STOP before sending
+- **WHEN** a person sends STOP after the campaign was scheduled
+- **THEN** they don't receive it
+
+#### Scenario: Nobody agreed
+- **WHEN** no selected contact agreed
+- **THEN** `422 empty_audience` with the message in design
+
+### Requirement: Draft and test
+An unfinished campaign SHALL be kept as a draft, and a test SHALL go to one person.
 
 #### Scenario: Draft
-- **WHEN** admin creates campaign with template `eid_offer`, audience tag `phones`, `{{1}}` → contact `name` fallback `there`
-- **THEN** `201` status `draft`; `audience_count` returned
+- **WHEN** the user leaves at step 2
+- **THEN** the draft can be continued later
 
-#### Scenario: Template not approved
-- **WHEN** template status not `approved`
-- **THEN** `422 template_not_approved`
+#### Scenario: Test send
+- **WHEN** a test is sent
+- **THEN** only the chosen person gets it; the campaign stays a draft
 
-### Requirement: Opt-in only
-Recipients SHALL be limited to WhatsApp contacts with recorded opt-in and a phone number; others are excluded and counted.
-
-#### Scenario: Excluded
-- **WHEN** audience has 100 contacts, 10 without opt-in, 5 without phone
-- **THEN** 85 recipients; `excluded: {"no_opt_in": 10, "no_phone": 5}`
-
-#### Scenario: Opted out
-- **WHEN** contact opted out after campaign was scheduled
-- **THEN** skipped at send time, status `skipped`
-
-### Requirement: Test send
-`POST .../campaigns/{id}/test` SHALL send the rendered template to one chosen contact only.
-
-#### Scenario: Test
-- **WHEN** admin test-sends to own contact
-- **THEN** one message sent; campaign stays `draft`; test result shown
-
-### Requirement: Send now or schedule
-A draft campaign SHALL be sent now or scheduled for a future time (business timezone); scheduled campaigns can be cancelled before they start.
-
-#### Scenario: Scheduled
-- **WHEN** scheduled for 2026-12-24 10:00 Asia/Dubai
-- **THEN** status `scheduled`; sending starts within 1 min of that time
+### Requirement: Send, schedule, cancel, stop
+A campaign SHALL be sent now or scheduled; it SHALL be editable and cancellable until sending starts and stoppable after.
 
 #### Scenario: Cancel
-- **WHEN** cancelled before start
-- **THEN** status `cancelled`; nothing sent
+- **WHEN** a scheduled campaign is cancelled
+- **THEN** it becomes a draft and nothing is sent
 
-#### Scenario: Past time
-- **WHEN** scheduled time in the past
-- **THEN** `422`
+#### Scenario: Edit too late
+- **WHEN** sending has started and someone edits
+- **THEN** `409 already_started`
 
-### Requirement: Messaging limit
-Sending SHALL respect the WhatsApp messaging limit and stop safely when Meta reports limits or quality problems.
+#### Scenario: Stop
+- **WHEN** Stop is pressed after 12 of 21
+- **THEN** the remaining 9 are not sent; the message says so
 
-#### Scenario: Over limit
-- **WHEN** recipients exceed the account's remaining daily limit
-- **THEN** UI warns before sending; recipients over the limit wait and continue in the next window
+#### Scenario: Restart
+- **WHEN** the worker restarts while sending
+- **THEN** sending continues and nobody gets it twice
 
-#### Scenario: Template paused
-- **WHEN** Meta pauses the template mid-send
-- **THEN** campaign `paused`; remaining recipients not sent; admin notified in UI
+### Requirement: Results and reuse
+Each campaign SHALL show sent, delivered, read, replied and failed, and SHALL allow duplicate and retry failed.
 
-### Requirement: Results
-Each recipient SHALL have a status (`pending`, `sent`, `delivered`, `read`, `replied`, `failed`, `skipped`); the campaign shows totals.
+#### Scenario: Retry failed
+- **WHEN** 3 of 21 failed and Retry is pressed
+- **THEN** only those 3 are sent again
 
-#### Scenario: Totals
-- **WHEN** 85 sent, 80 delivered, 40 read, 6 replied, 5 failed
-- **THEN** results show these counts; failed rows show Meta error
+#### Scenario: Duplicate
+- **WHEN** an old campaign is duplicated
+- **THEN** a new draft has the same template and audience
 
-### Requirement: Permission
-Only admins and users with R6 SHALL create, test, schedule or send campaigns.
+### Requirement: Isolation
+Campaigns SHALL use only their own business's contacts, tags and templates.
 
-#### Scenario: R6 off
-- **WHEN** salesperson with R6 off sends
-- **THEN** `403 permission_denied`
-
-### Requirement: Business isolation
-Audiences SHALL include only the campaign business's contacts.
-
-#### Scenario: Other business contacts
-- **WHEN** campaign in A uses a tag id from B
-- **THEN** `422`; no B contacts included
+#### Scenario: Foreign tag
+- **WHEN** a campaign in A uses a tag of B
+- **THEN** `404`

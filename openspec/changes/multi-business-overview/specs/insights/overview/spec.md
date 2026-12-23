@@ -2,39 +2,46 @@
 
 ## Purpose
 
-One card per business the user belongs to, showing what needs attention.
+Simple dashboard for one business.
 
 ## ADDED Requirements
 
-### Requirement: Overview cards
-`GET /api/v1/overview` SHALL return one card per membership of the caller with `unread_chats`, `handover_waiting`, `new_leads_today`.
+### Requirement: Four numbers
+The page SHALL show new leads, converted, AI replies and handovers for Today, 7 days or 30 days in the business timezone.
 
-#### Scenario: Two businesses
-- **WHEN** user is a member of A and B
-- **THEN** `200` with 2 cards, each with its own counts
+#### Scenario: Today
+- **WHEN** 2 people messaged for the first time today and 1 yesterday (Dubai time)
+- **THEN** New leads for Today is 2
 
-#### Scenario: Counts correct
-- **WHEN** A has 3 conversations with unread messages, 1 handed-over chat waiting, 2 contacts created today (business timezone)
-- **THEN** card A = `unread_chats 3`, `handover_waiting 1`, `new_leads_today 2`
+#### Scenario: 7 days
+- **WHEN** the user selects 7 days
+- **THEN** New leads is 3
 
-#### Scenario: Today uses business timezone
-- **WHEN** a contact is created at 2026-12-21 22:30 UTC and the business timezone is Asia/Dubai
-- **THEN** it counts for 2026-12-22, not 2026-12-21
+### Requirement: Needs attention now
+The page SHALL show live counts of unread chats and chats waiting for a person, whatever period is chosen.
 
-#### Scenario: No login
-- **WHEN** no valid token
-- **THEN** `401`
+#### Scenario: Open
+- **WHEN** the user presses Open next to "3 chats waiting for a person"
+- **THEN** the inbox shows those 3 chats
 
-### Requirement: Overview isolation
-Cards SHALL include only businesses the caller is a member of.
+#### Scenario: Live
+- **WHEN** a handover is resolved
+- **THEN** the number drops without a reload
 
-#### Scenario: Not a member
-- **WHEN** user is a member of A only and B exists with chats
-- **THEN** response has card A only; no B name or counts
+### Requirement: Access
+The owner SHALL always see the page; a salesperson only with "View dashboard".
 
-### Requirement: Open business from card
-Clicking a card SHALL switch to that business and open its inbox.
+#### Scenario: Off
+- **WHEN** a salesperson without it opens the page
+- **THEN** `403`; the menu doesn't show it
 
-#### Scenario: Card click
-- **WHEN** user clicks card B on `/overview`
-- **THEN** current business = B, `memberships.last_used_at` for B updated, inbox of B shown
+#### Scenario: On for one
+- **WHEN** the owner turns it on for one of five
+- **THEN** only that person sees the page
+
+### Requirement: Isolation
+Counts SHALL include only the current business.
+
+#### Scenario: Other business
+- **WHEN** a member of A asks for B's overview
+- **THEN** `404`

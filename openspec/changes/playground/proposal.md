@@ -1,34 +1,30 @@
 # Proposal: playground
 
-> Docs: [Playground](../../../docs/product/features/playground.md) · [Playbook](../../../docs/product/features/playbook.md) · [AI agents](../../../docs/product/features/ai-agents.md) · [Connectors](../../../docs/product/features/connectors.md) · [Roles R7](../../../docs/product/roles.md) · [0002](../../../docs/decisions/0002-agent-framework.md) · [Spec plan #8](../../../docs/plan/spec-plan.md)
+> Docs: [Playground](../../../docs/product/features/playground.md) · [Playbook](../../../docs/product/features/playbook.md) · [AI agents](../../../docs/product/features/ai-agents.md) · [0011](../../../docs/decisions/0011-llm-structured-outputs.md)
 
 ## Why
 
-Sales playbook = core product. Businesses set up + train their one sales agent here by chatting with a builder agent, then test before customers see it.
+The business shapes its AI by talking, not by writing prompts.
 
 ## What Changes
 
-- `/playground` page: builder chat · test chat · draft/published bar · playbook panel.
-- Builder agent: reads business message → edits agent config (JSONB) via tools. `[CONFIRMED]`
-- Test chat: simulate a customer against the config; no real channel send. `[CONFIRMED]` (test behaviour)
-- Playbook in config: stages, generic sales rules (admin toggles), file rules ("send brochure first").
-- `[PROPOSED]` Draft vs published config versions; publish; restore old version.
+- Chat with the current agent, as a customer would.
+- **Report** on any AI reply: write what was wrong → the builder agent fixes the prompt.
+- Prompt in sections; locked rules can't be changed.
+- Changes apply at once; no Publish step.
+- "Save this version", easy revert; unsaved versions deleted after 30 days.
 
-**Out:** agent runtime/reply pipeline, LLM port, AI switches, handover logic (`ai-agent-runtime`). Instructions/files/products CRUD (`agent-connectors`). Tags (`tagging`).
+**Out:** drafts and publishing, editing the raw prompt by hand.
 
 ## Capabilities
 
 ### New Capabilities
-- `playground/builder-agent`: chat that edits draft config.
-- `playground/test-chat`: simulated customer conversation.
-- `playground/publishing`: draft → published versions, restore.
-- `playground/playbook`: stages, sales rules, file rules in config.
+- `playground/test-chat`, `playground/builder-agent`, `playground/versions`
 
 ### Modified Capabilities
 - None.
 
 ## Impact
 
-- Tables: `agent_config_versions`, `playground_sessions`, `playground_messages`.
-- Uses: `agents`, `AgentRuntime`, `LLM` (`ai-agent-runtime`); `instructions`, `files`, `products` (`agent-connectors`).
-- Permission R7 gates writes. Owner: TBD. Depends on `ai-agent-runtime`, `agent-connectors`.
+- Tables: `agent_versions`, `playground_messages`. Writes `agents.sections`.
+- Depends on `ai-agent-runtime`, `agent-connectors`.

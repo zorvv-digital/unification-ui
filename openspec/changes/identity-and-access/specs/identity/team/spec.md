@@ -2,54 +2,58 @@
 
 ## Purpose
 
-Admin creates sales accounts (invite by email), lists and removes members.
+The owner invites and manages the sales team.
 
 ## ADDED Requirements
 
-### Requirement: Invite salesperson
-Users with `members.manage` SHALL invite a person by name + email with role `sales` and R1–R9 settings.
+### Requirement: Invite by email
+The owner SHALL invite a person by email; the invite SHALL expire after 7 days and be resendable and cancellable.
 
-#### Scenario: Invite new email
-- **WHEN** admin invites `sara@x.ae` (no account)
-- **THEN** `201`; invite pending; email sent; listed as "Invited"
+#### Scenario: Invite
+- **WHEN** the owner invites `sara@x.ae`
+- **THEN** a pending invite is listed and an email is sent through Brevo
 
-#### Scenario: Invite existing account
-- **WHEN** invited email already has an account
-- **THEN** email sent; on accept, membership added to that same account
+#### Scenario: Seats full
+- **WHEN** the business is at its member limit
+- **THEN** `403 limit_reached` with the message in design; no email
 
-#### Scenario: Already member
-- **WHEN** email is an active member
-- **THEN** `409 already_member`
+#### Scenario: Resend
+- **WHEN** the owner resends
+- **THEN** a new link works for 7 days; the old link stops working
 
-#### Scenario: Salesperson tries to invite
-- **WHEN** caller lacks `members.manage`
-- **THEN** `403 forbidden`
+#### Scenario: Cancelled or expired
+- **WHEN** the person opens a cancelled or expired link
+- **THEN** "This invitation is no longer valid. Ask your admin for a new one."
 
-### Requirement: Accept invite
-Invite link SHALL let the person set a password or use Google (same email), then join.
+### Requirement: Accept with Google
+An invite SHALL be accepted only by a Google sign-in with the invited email.
 
-#### Scenario: Accept with password
-- **WHEN** new person opens link, sets password ≥8
-- **THEN** membership created with invite's role + rules; lands in that business
+#### Scenario: Accepted
+- **WHEN** the person signs in with the invited Google account
+- **THEN** they join with the permissions set in the invite
 
-#### Scenario: Expired invite
-- **WHEN** invite expired or revoked
-- **THEN** "Invite expired, ask your admin"; no membership
+#### Scenario: Wrong account
+- **WHEN** they sign in with another email
+- **THEN** `409 email_mismatch`; the message names both emails; not joined
 
-### Requirement: Manage members
-Admin SHALL list members, edit rules, resend/revoke invites, remove members.
+### Requirement: Remove and restore
+Removing SHALL revoke access, unassign the person's chats and keep the record; restoring SHALL bring back permissions but not chats.
 
-#### Scenario: Remove member
-- **WHEN** admin removes S
-- **THEN** membership inactive; S's next request to that business `404`; S's assigned chats unassigned
+#### Scenario: Remove
+- **WHEN** the owner removes Ahmed, who has 12 chats
+- **THEN** the confirm says 12 chats become unassigned; after it, Ahmed's next request gets `404`
 
-#### Scenario: Cannot remove last owner
-- **WHEN** removing the only owner
-- **THEN** `409 last_owner`
+#### Scenario: Restore
+- **WHEN** the owner restores Ahmed
+- **THEN** old permissions return; the 12 chats stay as they are
+
+#### Scenario: Owner
+- **WHEN** someone tries to remove the owner
+- **THEN** refused
 
 ### Requirement: Team isolation
-Member and invite endpoints SHALL only touch the caller's business.
+Team endpoints SHALL touch only the caller's business.
 
-#### Scenario: Other business member
-- **WHEN** admin of A calls `DELETE /api/v1/workspaces/{A}/members/{id}` with a membership id from B
-- **THEN** `404`; B untouched
+#### Scenario: Member of another business
+- **WHEN** A's owner removes a membership id from B
+- **THEN** `404`; B unchanged

@@ -1,40 +1,18 @@
 # Tasks: playground
 
-Owner **TBD** (assign later). Format: `owner · hours · depends · tests first`.
+Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
-## 1. Data + schema
+## 1. Backend
 
-- [ ] 1.1 Pydantic config schema v1 + JSON Schema + default config + sales-rule catalogue. — TBD · 3h · ai-agent-runtime agents table · schema valid/invalid tests
-- [ ] 1.2 Migration: `agent_config_versions`, `playground_sessions`, `playground_messages` (+ partial uniques). — TBD · 2h · 1.1 · migration test (one draft/one published)
+- [ ] 1.1 Migration, default sections, first version — TBD · 2h · ai-agent-runtime 2.1 · new business has version 1
+- [ ] 1.2 Versions: create on change, save, revert, cleanup job — TBD · 3h · 1.1 · Save, Revert, 30 days, Current kept
+- [ ] 1.3 Test chat with a recording sender — TBD · 3h · 1.1, ai-agent-runtime 2.3 · Reply, Nothing sent, AI off still works, No permission, Other business
+- [ ] 1.4 Write the builder prompt and schema, apply changes — TBD · 4h · 1.2 · Shorter replies, Locked rule, Fact goes to Knowledge, Bad output
+- [ ] 1.5 Report endpoint with chat context, one at a time per business — TBD · 2h · 1.3, 1.4 · Report, Two at once, Builder down
 
-## 2. Versions
+## 2. Web
 
-- [ ] 2.1 Draft service: get/create draft, PATCH with revision, discard. — TBD · 3h · 1.2 · First draft, Concurrent edit, Discard tests
-- [ ] 2.2 Publish + versions list/get/restore. — TBD · 3h · 2.1 · Publish, Nothing to publish, Restore, Draft not live tests
-- [ ] 2.3 `compile_prompt(config)` (locked rules last; broken file rules skipped). — TBD · 2h · 1.1 · prompt snapshot tests
-
-## 3. Builder
-
-- [ ] 3.1 Builder tools (`get_config`, `apply_changes`, `list_files`, `list_instructions`) with allowed paths. — TBD · 3h · 2.1, agent-connectors · tool unit tests, Invalid change
-- [ ] 3.2 Builder endpoint + session history + clear; builder system prompt v1. — TBD · 3h · 3.1, ai-agent-runtime runtime · Change tone, Add file rule, Unknown file, Question only (fake LLM)
-
-## 4. Test chat
-
-- [ ] 4.1 `SimulatedChannel` + test-session endpoints. — TBD · 3h · 2.2, ai-agent-runtime · Test draft, File send, Handover simulated, Reset, Channel simulation
-- [ ] 4.2 Usage recording + allowance check + rate limit. — TBD · 2h · 4.1, plans-and-usage · Usage, plan_limit, 429 tests
-
-## 5. Permissions + isolation
-
-- [ ] 5.1 R7 checks on all writes; workspace isolation on all endpoints. — TBD · 2h · 3.2, 4.1 · No R7, every Other business scenario
-
-## 6. Web
-
-- [ ] 6.1 `/playground` layout (3 columns / mobile tabs), top bar, publish/history/discard. — TBD · 3h · 2.2 · Vitest components
-- [ ] 6.2 Builder chat UI (change chips, typing, errors). — TBD · 3h · 3.2, 6.1 · Vitest
-- [ ] 6.3 Test chat UI (target toggle, channel picker, cards). — TBD · 3h · 4.1, 6.1 · Vitest
-- [ ] 6.4 Playbook panel (stages, rules toggles, file rules, broken warning). — TBD · 3h · 2.1, 6.1 · Vitest
-- [ ] 6.5 Playwright: edit via builder → test → publish. — TBD · 2h · 6.2–6.4 · e2e
-
-## 7. Jobs
-
-- [ ] 7.1 Daily cleanup of test sessions > 30 days. — TBD · 1h · 1.2 · job test
+- [ ] 2.1 Playground chat with cards for files and handover — TBD · 3h · 1.3 · states
+- [ ] 2.2 Report form, update note, undo — TBD · 3h · 1.5 · success, locked rule, failure
+- [ ] 2.3 Versions panel — TBD · 3h · 1.2 · save, revert confirm
+- [ ] 2.4 E2E: chat, report, reply changes, revert — TBD · 2h · 2.2, 2.3 · Playwright, fake LLM

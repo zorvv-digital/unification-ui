@@ -1,37 +1,35 @@
 # Proposal: ai-agent-runtime
 
-> Docs: [AI agents](../../../docs/product/features/ai-agents.md) · [AI controls](../../../docs/product/features/ai-controls.md) · [Handover](../../../docs/product/features/handover.md) · [Playbook](../../../docs/product/features/playbook.md) · [Roles](../../../docs/product/roles.md) · [0002](../../../docs/decisions/0002-agent-framework.md) · [0003](../../../docs/decisions/0003-llm-provider.md) · [Ports](../../../docs/architecture/ports.md) · [Meta compliance](../../../docs/integrations/meta/compliance.md) · [Spec plan](../../../docs/plan/spec-plan.md)
+> Docs: [AI agents](../../../docs/product/features/ai-agents.md) · [AI controls](../../../docs/product/features/ai-controls.md) · [Handover](../../../docs/product/features/handover.md) · [Switch rules](../../../docs/research/ai-switch-rules.md) · [Prompt research](../../../docs/research/sales-agent-prompt.md) · [0002](../../../docs/decisions/0002-agent-framework.md) · [0003](../../../docs/decisions/0003-llm-provider.md) · [0011](../../../docs/decisions/0011-llm-structured-outputs.md)
 
 ## Why
 
-The core product: an AI salesperson that replies to customers on every channel, follows the business's playbook, hands over to humans, and can be switched off.
+The core product: an AI salesperson that answers customers, follows the business's playbook and brings in a person when needed.
 
 ## What Changes
 
-- One agent per business; config in `agents.config` (JSONB).
-- LLM provider + model per business in DB (`llm_settings`), behind the `LLM` port.
-- Agno behind the `AgentRuntime` port.
-- Reply pipeline: inbound customer message → job → gate checks → build context → run agent with tools → send reply → record run.
-- AI switches: account, platform, chat.
-- AI active hours (time windows).
-- Handover: AI decides via `handover` tool; marker + reason; context injection on later turns; resolve action.
-- Fixed compliance guard rails (business-only, path to human).
+- One agent per business, run with Agno from sections stored in the database; LLM provider per business.
+- Reply pipeline through the job queue: gates → wait → re-check → reply.
+- AI switches (business, platform, chat), active hours + away message, reply delay, human-first timer.
+- The chat always shows why the AI didn't reply.
+- Handover tool with reason + message, Resolve.
+- "Reply with AI" draft button.
+- Images read; voice notes go to a speech-to-text port with no provider yet.
+- Failed chats flagged; admin Retry.
+- AI use recorded; developer-only debug log.
 
-**Out:** builder agent, test chat, publishing, config edit UI (`playground`). Connector tools content (`agent-connectors`). Tag classifier (`tagging`). Conversations/messages/send (`unified-inbox`). Usage limits (`plans-and-usage`). Platform admin UI (`platform-admin`).
+**Out:** order confirmation, Shopify, credit limits (v2), extra safety LLM call, advanced analytics, locks/overrides on switches.
 
 ## Capabilities
 
 ### New Capabilities
-- `ai/agent-runtime`: agent config, LLM settings, reply pipeline, runs.
-- `ai/ai-controls`: account/platform/chat switches, active hours.
-- `ai/handover`: handover tool, marker, context injection, resolve.
+- `ai/agent-runtime`, `ai/ai-controls`, `ai/handover`
 
 ### Modified Capabilities
 - None.
 
 ## Impact
 
-- Tables: `agents`, `llm_settings`, `ai_switches`, `active_hours`, `handovers`, `agent_runs`.
-- Ports: `LLM`, `AgentRuntime`, `Tools` (registry).
-- Deps `[PROPOSED]`: `agno`, `openai`, `google-genai`, `cryptography` (Fernet).
-- Depends on: `setup-foundation`, `identity-and-access`, `unified-inbox`.
+- Tables: `agents`, `llm_settings`, `ai_settings`, `ai_platform_switches`, `handovers`, `ai_runs`, `ai_debug_log`.
+- Ports: `LLM`, `AgentRuntime`, `SpeechToText`.
+- Depends on `identity-and-access`, `unified-inbox`. Used by `agent-connectors`, `playground`, `tagging`.

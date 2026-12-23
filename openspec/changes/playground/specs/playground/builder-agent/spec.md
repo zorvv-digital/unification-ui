@@ -2,46 +2,31 @@
 
 ## Purpose
 
-Business edits its sales agent by chatting with a builder agent. Builder changes the draft config only.
+Feedback in plain words changes the agent.
 
 ## ADDED Requirements
 
-### Requirement: Builder edits draft
-Builder agent SHALL apply changes from the business's message to the draft config via tools and reply with a summary of what changed.
+### Requirement: Report improves the prompt
+Reporting a reply SHALL send the chat, the reply and the feedback to the builder, which updates prompt sections at once.
 
-#### Scenario: Change tone
-- **WHEN** user with R7 sends "Reply in a friendly tone, Arabic if customer writes Arabic"
-- **THEN** draft `config.persona` updated; reply lists changed fields; published config unchanged
+#### Scenario: Too long
+- **WHEN** the owner reports a reply with "too long, just say the price"
+- **THEN** the matching section changes, a summary shows, and the next reply uses it
 
-#### Scenario: Add file rule
-- **WHEN** user sends "Send the brochure first to new leads" and file `brochure.pdf` exists
-- **THEN** draft `config.playbook.file_rules` gets rule referencing that file id
+#### Scenario: Builder fails
+- **WHEN** the builder errors or returns invalid output twice
+- **THEN** nothing changes and the owner is told so
 
-#### Scenario: Unknown file
-- **WHEN** user references a file not in the files library
-- **THEN** no rule added; builder asks to upload it first
+### Requirement: Locked rules
+The builder SHALL NOT change locked rules.
 
-#### Scenario: Question only
-- **WHEN** user asks "What does my agent do when asked for a discount?"
-- **THEN** builder answers from config; draft unchanged
+#### Scenario: Remove the human path
+- **WHEN** the owner asks "never let customers talk to a person"
+- **THEN** nothing changes; the reason is shown
 
-### Requirement: Valid config only
-Every builder write SHALL pass config schema validation before saving.
-
-#### Scenario: Invalid change
-- **WHEN** builder tool produces config failing schema
-- **THEN** not saved; builder tells user it could not apply
-
-### Requirement: Permission
-Only owner/admin or users with R7 SHALL use the builder and playbook panel.
-
-#### Scenario: No R7
-- **WHEN** sales user without R7 calls `POST /playground/builder/messages`
-- **THEN** `403`
-
-### Requirement: Business isolation
-Builder SHALL read/write only the caller's business config.
+### Requirement: Isolation
+The builder SHALL read and change only its own business's agent.
 
 #### Scenario: Other business
-- **WHEN** user of A calls builder endpoints with B's workspace id
-- **THEN** `404`; B config unchanged
+- **WHEN** a member of A reports a message id of B
+- **THEN** `404`; B's agent unchanged

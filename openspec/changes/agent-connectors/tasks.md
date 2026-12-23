@@ -1,35 +1,24 @@
 # Tasks: agent-connectors
 
-Owner `TBD` (assigned later). Format: `owner · hours · depends · tests first`.
+Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
-## 1. Data and storage
+## 1. Backend
 
-- [ ] 1.1 Migration: `products`, `files`, `instructions`, `pg_trgm`, indexes, uniques. — TBD · 2h · identity-and-access 2.1 · migration test
-- [ ] 1.2 `Storage` port + local adapter. — TBD · 2h · setup-foundation 1.2 · put/get_url/delete tests
-- [ ] 1.3 S3 adapter (Supabase Storage endpoint). — TBD · 2h · 1.2 · moto/minio-free unit with stubbed client; manual check
+- [ ] 1.1 Migration: products, imports, files, instructions, offers, offer_products — TBD · 2h · identity-and-access 1.2 · uniques, indexes
+- [ ] 1.2 Storage port, S3 adapter, local adapter, signed URLs, content type check — TBD · 3h · setup-foundation · upload, wrong type, too big
+- [ ] 1.3 Products API with search, image, on/off, limit — TBD · 4h · 1.1, 1.2 · Create, Search with typo, Limit, No permission, Other business
+- [ ] 1.4 Product CSV import job and template — TBD · 4h · 1.3 · Good file, Bad rows, Existing name, Excel file, Over limit
+- [ ] 1.5 Files API with rename — TBD · 2h · 1.2 · Upload, Rename, Delete, Limit
+- [ ] 1.6 Instructions API — TBD · 2h · 1.1 · Create, Duplicate name, Limit, No permission
+- [ ] 1.7 Offers API with status and products — TBD · 3h · 1.3 · Percent, AED, Expired, Off, Own permission
+- [ ] 1.8 Agent tools for products, files, instructions, offers — TBD · 4h · 1.3, 1.5, 1.6, 1.7, ai-agent-runtime 1.4 · Off product hidden, Expired offer hidden, File sent, Other business
 
-## 2. Instructions
+## 2. Web
 
-- [ ] 2.1 CRUD endpoints + validation + R7 + seed "faq" on workspace create. — TBD · 3h · 1.1, identity rules · instructions scenarios (create, duplicate, too long, 403)
-- [ ] 2.2 `instruction_index` + `read_instruction` tool. — TBD · 1h · 2.1, ai-agent-runtime 3.1 · "Index", "Read", disabled/other business
-
-## 3. Files
-
-- [ ] 3.1 Upload/list/edit/delete/url endpoints; MIME sniff; size limits; R8. — TBD · 3h · 1.1, 1.2 · files scenarios
-- [ ] 3.2 `send_file` tool → inbox `send_media`. — TBD · 2h · 3.1, unified-inbox send_media · "Sent", "Unknown file", other business
-
-## 4. Products
-
-- [ ] 4.1 CRUD endpoints + search (ILIKE + trgm) + R7. — TBD · 3h · 1.1 · create, 403, bad price, search ranking
-- [ ] 4.2 CSV import + template. — TBD · 3h · 4.1 · import, bad rows, BOM, sku upsert
-- [ ] 4.3 `search_products`, `get_product` tools. — TBD · 2h · 4.1, ai-agent-runtime 3.1 · search, inactive hidden, other business
-
-## 5. UI
-
-- [ ] 5.1 Instructions list + editor. — TBD · 3h · 2.1 · Vitest states
-- [ ] 5.2 Files library page + upload dialog. — TBD · 3h · 3.1 · Vitest states
-- [ ] 5.3 Products table + drawer + import dialog. — TBD · 4h · 4.1, 4.2 · Vitest states; Playwright import
-
-## 6. Isolation
-
-- [ ] 6.1 Cross-business tests for all endpoints + tools. — TBD · 2h · 2.2, 3.2, 4.3 · isolation scenarios
+- [ ] 2.1 Knowledge menu with tabs and read-only mode — TBD · 1h · 1.3 · permission states
+- [ ] 2.2 Products tab with form and image — TBD · 4h · 1.3 · states, validation
+- [ ] 2.3 CSV import dialog — TBD · 3h · 1.4 · progress, row errors
+- [ ] 2.4 Files tab with upload and inline rename — TBD · 3h · 1.5 · Enter, Esc, too big
+- [ ] 2.5 Instructions tab and editor — TBD · 3h · 1.6 · states
+- [ ] 2.6 Offers tab and form — TBD · 3h · 1.7 · dates, status
+- [ ] 2.7 E2E: import products, add offer, AI quotes the right price and offer — TBD · 2h · 1.8, 2.3, 2.6 · Playwright, fake LLM

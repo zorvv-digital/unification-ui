@@ -1,30 +1,29 @@
 # Proposal: multi-business-overview
 
-> Docs: [Multi-business](../../../docs/product/features/multi-business.md) · [Reports](../../../docs/product/features/reports.md) · [Roles](../../../docs/product/roles.md) · [Spec plan](../../../docs/plan/spec-plan.md)
+> Docs: [Reports](../../../docs/product/features/reports.md) · [Multi-business](../../../docs/product/features/multi-business.md) · [Roles](../../../docs/product/roles.md)
+
+The folder name is historical: the page with cards for all businesses was dropped (2026-12-24). This change is the **Overview dashboard of one business**.
 
 ## Why
 
-`[CONFIRMED]` User sees all businesses under them. Step 2 of multi-business (step 1 = switcher, in identity-and-access). `[CONFIRMED]` v1 basic reports: leads, conversions, AI replies, handovers.
+The admin sees at a glance how the business is doing and which chats need someone now.
 
 ## What Changes
 
-- `/overview`: one card per business the user belongs to (unread chats, waiting after handover, new leads today).
-- `/reports`: basic counts for the current business, date range.
-- Read-only. No new tables. Counts come from other modules' `service.py`.
+- Overview page: new leads, converted, AI replies, handovers for Today / 7 days / 30 days.
+- "Needs attention now": unread chats and chats waiting for a person, each opens the filtered inbox.
+- Owner always; salespeople only with "View dashboard" (R10, off by default).
 
-**Out:** detailed analytics, charts beyond counts, exports, cross-business report totals, switcher (identity-and-access).
+**Out:** charts, analytics, export, numbers per salesperson, cards across businesses.
 
 ## Capabilities
 
 ### New Capabilities
-- `insights/overview`: per-business cards across memberships.
-- `insights/reports`: basic counts per business.
+- `insights/overview`
 
 ### Modified Capabilities
 - None.
 
 ## Impact
 
-- API: `GET /api/v1/overview`, `GET /api/v1/workspaces/{id}/reports`.
-- Web: `/overview`, `/reports`.
-- Depends on: identity-and-access, unified-inbox, contacts, ai-agent-runtime (count functions).
+- No tables. Depends on `identity-and-access`, `contacts`, `unified-inbox`, `ai-agent-runtime`.

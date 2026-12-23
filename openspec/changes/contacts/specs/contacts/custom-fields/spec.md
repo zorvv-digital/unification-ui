@@ -2,42 +2,29 @@
 
 ## Purpose
 
-Business-defined contact fields (e.g. birthday) used by campaigns and AI.
+Extra details per contact, the same set for the whole business.
 
 ## ADDED Requirements
 
-### Requirement: Field definitions
-Admin SHALL create, rename, delete fields of type `text`, `number`, `date`, `select`.
+### Requirement: Admin defines fields
+Only the owner SHALL create, rename and delete custom fields, max 10 besides birthday; every member SHALL be able to fill in values.
 
-#### Scenario: Create
-- **WHEN** `POST /contact-fields {"label":"Preferred brand","type":"select","options":["Apple","Samsung"]}`
-- **THEN** `201`; key `preferred_brand`
+#### Scenario: Created
+- **WHEN** the owner adds "City"
+- **THEN** it shows on every contact
 
-#### Scenario: Duplicate key
-- **WHEN** label produces an existing key
-- **THEN** `409 field_exists`
+#### Scenario: Eleventh field
+- **WHEN** 10 fields exist and the owner adds one
+- **THEN** `403 limit_reached` with the message in design
 
-### Requirement: Birthday seeded
-Every new business SHALL get a `birthday` date field that cannot be deleted.
+#### Scenario: Salesperson
+- **WHEN** a salesperson tries to add a field
+- **THEN** `403`; the UI shows no "add field"
 
-#### Scenario: Seeded
-- **WHEN** business created
-- **THEN** field `birthday` (date, system) exists
+#### Scenario: Rename
+- **WHEN** "City" is renamed to "Emirate"
+- **THEN** existing values stay
 
-#### Scenario: Delete system field
-- **WHEN** admin deletes `birthday`
-- **THEN** `409 system_field`
-
-### Requirement: Values validated
-Field values SHALL match the field type.
-
-#### Scenario: Bad date
-- **WHEN** `PATCH /contacts/{id} {"fields":{"birthday":"31-02"}}`
-- **THEN** `422`; nothing saved
-
-### Requirement: Business isolation
-Field definitions SHALL be per business.
-
-#### Scenario: Other business field
-- **WHEN** A edits B's field id
+#### Scenario: Other business
+- **WHEN** A's owner edits a field of B
 - **THEN** `404`

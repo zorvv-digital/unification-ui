@@ -1,7 +1,7 @@
 ---
 title: Open questions
 decision: open
-updated: 2026-12-21
+updated: 2026-12-24
 ---
 
 # Open questions
@@ -10,5 +10,56 @@ updated: 2026-12-21
 
 Unknowns and proposals waiting for the project owner. When one is answered, record it as `[CONFIRMED]` in the right doc and remove it from this list.
 
-1. Spec 1 review: decisions D10–D14, the folder layout and the "values to confirm" ([design](../openspec/changes/setup-foundation/design.md)).
-2. Where the new features go in the spec plan, and the new spec 14 `platform-admin` ([spec plan](plan/spec-plan.md)).
+1. Project setup: five choices D10–D14 ([design](../openspec/changes/setup-foundation/design.md)); recommendation: Node 24 instead of the drafted Node 22 (support ends April 2027), the rest as drafted.
+2. Meta connection: Channels page layout and "Connection lost" warning shown 2026-12-24, not answered yet.
+3. Unified inbox: on Instagram/Messenger between 24 hours and 7 days, is the "Reply with AI" draft button off too? ([inbox](product/features/unified-inbox.md)) The spec keeps it off until decided.
+4. Audit log, monitoring and Meta's data deletion callback were never discussed, so they have no spec. Meta requires the deletion callback.
+5. Contact details for "Contact us" messages (blocked account, limit reached).
+
+## Small choices made while writing the specs `[PROPOSED]`
+
+Developers can start with these; the PM can change any of them.
+
+| Spec | Choice | Proposed |
+|---|---|---|
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) V1 | CSV row with the name of an existing product | updates that product |
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) V2 | Images in the CSV | not in v1; added in the app |
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) V3 | "Edit knowledge" replaces R8 and the instructions part of R7 | yes (also in identity-and-access V1) |
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) V4 | Both offer dates required | start defaults to today, end required |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) V1 | Default reply delay / human-first time | 5–10 s / 1 min |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) V2 | "Reply with AI" button works when automatic AI is off | yes, a person asked for it |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) V3 | Retry speed | 10 chats per minute, changeable in config |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) V4 | Away message default text | "Hi! I'm the AI assistant. I can reply again at 9:00." |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) V5 | Debug log kept | 14 days |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) V6 | "Reply with AI" between 24 h and 7 days on Instagram/Messenger | open, decided with Meta |
+| [campaigns](../openspec/changes/campaigns/design.md) V1 | Several WhatsApp numbers connected | step 1 asks which number to send from; hidden with one number |
+| [campaigns](../openspec/changes/campaigns/design.md) V2 | "Replied" counts | first customer message within 72 h after the campaign |
+| [campaigns](../openspec/changes/campaigns/design.md) V3 | Template languages | English and Arabic |
+| [campaigns](../openspec/changes/campaigns/design.md) V4 | Birthday on 29 Feb | sent on 28 Feb in other years |
+| [campaigns](../openspec/changes/campaigns/design.md) V5 | Button types | open a link, call, or quick reply |
+| [campaigns](../openspec/changes/campaigns/design.md) V6 | Delete a draft campaign | yes, with a confirm |
+| [contacts](../openspec/changes/contacts/design.md) V1 | "Delete contacts" default for salespeople | off |
+| [contacts](../openspec/changes/contacts/design.md) V2 | Arabic opt-out words next to STOP | also إيقاف |
+| [contacts](../openspec/changes/contacts/design.md) V3 | Export file | CSV with the columns of the page + custom fields |
+| [contacts](../openspec/changes/contacts/design.md) V4 | Custom field type in v1 | text only, keeps it simple |
+| [identity-and-access](../openspec/changes/identity-and-access/design.md) V1 | R8 "upload files" and the "instructions" part of R7 overlap with the newer "Edit knowledge" | "Edit knowledge" replaces them; R7 keeps playground + playbook |
+| [identity-and-access](../openspec/changes/identity-and-access/design.md) V2 | "Delete contacts" default | off |
+| [identity-and-access](../openspec/changes/identity-and-access/design.md) V3 | Pending invites count as seats | yes, so 20 can't be exceeded when all accept |
+| [identity-and-access](../openspec/changes/identity-and-access/design.md) V4 | Business created only after Terms ticked for Google signups too | yes |
+| [multi-business-overview](../openspec/changes/multi-business-overview/design.md) V1 | First page after login | Inbox, not Overview |
+| [platform-admin](../openspec/changes/platform-admin/design.md) V1 | Can the team of a blocked business still open old chats? | No: only the blocked message is shown |
+| [platform-admin](../openspec/changes/platform-admin/design.md) V2 | Contact shown in "Contact us" | one support email or WhatsApp number, to be given by the PM |
+| [platform-ops](../openspec/changes/platform-ops/design.md) V1 | Show the start of the customer's message on the alert | yes, first 100 characters; it is visible on a locked phone |
+| [platform-ops](../openspec/changes/platform-ops/design.md) V2 | Audit log, monitoring, Meta data deletion callback | discuss before writing a spec |
+| [playground](../openspec/changes/playground/design.md) V1 | Playground chat | each person has their own |
+| [playground](../openspec/changes/playground/design.md) V2 | "Undo" next to an update | same as revert to the previous version |
+| [tagging](../openspec/changes/tagging/design.md) V1 | Default tags | Electronics, Fashion, Home |
+| [tagging](../openspec/changes/tagging/design.md) V2 | Colours | 8 presets, no free colour picker |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) V1 | Who manages quick replies | admin only; everyone uses them |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) V2 | `[OPEN]` "Reply with AI" from 24 hours to 7 days on Instagram/Messenger | not decided; off until decided, because Meta's pages don't say whether an AI draft counts as manual |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) V3 | Replying in an unassigned chat | assigns it to the person who replied |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) V4 | Files people can send | text, image, PDF |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) V5 | Unread | per person |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) V6 | Blue ticks to the customer when we open a chat | not sent |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) V7 | "Mark as converted" can be undone | yes |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) V8 | Longer first window (up to 7 days) when the chat starts from a Meta ad | not used in v1 |

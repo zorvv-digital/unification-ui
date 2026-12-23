@@ -2,88 +2,54 @@
 
 ## Purpose
 
-Return to the app: login, current user, last-used business, switcher, password reset, logout.
+Return to the app and to the right business.
 
 ## ADDED Requirements
 
-### Requirement: Login methods
-`/login` SHALL offer Google and email+password via Supabase.
+### Requirement: Login
+`/login` SHALL accept Google and email + password and SHALL open the last-used business.
 
-#### Scenario: Email login
-- **WHEN** correct email + password
-- **THEN** session created; routed per "Landing after login"
+#### Scenario: Last-used business
+- **WHEN** a member of A and B, last using B, logs in
+- **THEN** B opens
 
 #### Scenario: Wrong password
-- **WHEN** wrong password or unknown email
-- **THEN** one generic error "Email or password is incorrect"; no session
-
-#### Scenario: Google login
-- **WHEN** Google completed for an existing account
-- **THEN** session created; routed per "Landing after login"
-
-### Requirement: Current user
-`GET /api/v1/me` SHALL return the user and every active business they belong to, with role and effective permissions.
-
-#### Scenario: Member of two
-- **WHEN** user with memberships in A and B calls `/me`
-- **THEN** `200`; `workspaces` has A and B with role, permissions, `last_used_at`
-
-#### Scenario: Only own memberships
-- **WHEN** user calls `/me`
-- **THEN** businesses without an active membership for the user never listed
-
-#### Scenario: No token
-- **WHEN** no valid token
-- **THEN** `401`
-
-### Requirement: Landing after login
-After login the app SHALL open the last-used business.
+- **WHEN** email or password is wrong
+- **THEN** "Email or password is incorrect."; no session
 
 #### Scenario: No business
-- **WHEN** `workspaces` empty
-- **THEN** `/signup/business`
-
-#### Scenario: One business
-- **WHEN** one business
-- **THEN** its inbox
-
-#### Scenario: Several
-- **WHEN** several businesses
-- **THEN** latest `last_used_at` (all null → oldest membership)
+- **WHEN** the person has no active business
+- **THEN** `/signup/business` opens
 
 ### Requirement: Business switcher
-Top bar SHALL list the user's businesses; choosing one SHALL open it and record it as last used.
+The top bar SHALL list only the user's active businesses and switch between them.
 
 #### Scenario: Switch
-- **WHEN** user picks B
-- **THEN** B's inbox opens; B's `last_used_at` = now
+- **WHEN** the user picks B
+- **THEN** B opens and becomes last used
 
-#### Scenario: Switch to non-member
-- **WHEN** `PUT /api/v1/me/current-workspace` with a business the user isn't a member of
-- **THEN** `404`; nothing changed
+#### Scenario: Not a member
+- **WHEN** `PUT /me/current-workspace` names a business the user isn't in
+- **THEN** `404`; nothing changes
 
-### Requirement: Stay logged in
-Session SHALL last until the user logs out.
+### Requirement: Session
+A session SHALL last until logout, and logout SHALL end only the current device's session.
 
-#### Scenario: Return after days
-- **WHEN** user returns after 30 days without logging out
-- **THEN** still logged in (token refreshed silently)
+#### Scenario: Return after 30 days
+- **WHEN** the user returns after 30 days
+- **THEN** still logged in
 
-#### Scenario: Logout
-- **WHEN** user clicks Log out
-- **THEN** session ended on this device; `/login`
+#### Scenario: Logout on one device
+- **WHEN** the user logs out on the phone
+- **THEN** the laptop stays logged in
 
 ### Requirement: Password reset
-Forgot password SHALL use Supabase reset email returning to `/reset-password`.
+Reset SHALL use the Supabase email and return to `/reset-password`.
 
-#### Scenario: Request
-- **WHEN** email submitted on `/forgot-password`
-- **THEN** same confirmation whether or not the account exists
-
-#### Scenario: Set new password
-- **WHEN** valid link opened, new password ≥8 submitted
-- **THEN** password updated; logged in; landing rules apply
+#### Scenario: Unknown email
+- **WHEN** an unknown email is submitted
+- **THEN** the same confirmation is shown as for a known one
 
 #### Scenario: Expired link
-- **WHEN** link expired or used
-- **THEN** error + "Send a new link"
+- **WHEN** the link is expired or used
+- **THEN** an error with "Send a new link"

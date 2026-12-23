@@ -2,39 +2,43 @@
 
 ## Purpose
 
-The AI decides when a human must take over; the chat is marked with a reason; the AI stays on but defers business decisions.
+The AI brings in a person at the right moment and stays polite until they come.
 
 ## ADDED Requirements
 
 ### Requirement: Handover tool
-The agent SHALL hand over by calling `handover(reason_code, note)`; this creates an open handover for the conversation.
+The agent SHALL hand over by calling a tool with a reason type and a message.
 
-#### Scenario: Handover created
-- **WHEN** agent calls `handover("ready_to_buy", "Wants 2 units, asks for discount")`
-- **THEN** open `handovers` row; SSE `handover.created`; marker visible in inbox list
+#### Scenario: Asks for a person
+- **WHEN** the customer writes "can I talk to someone?"
+- **THEN** an immediate handover; the list shows the marker and reason; the team is alerted
 
-#### Scenario: Already open
-- **WHEN** an open handover exists and agent calls handover again
-- **THEN** no new row; note appended
+#### Scenario: Stuck
+- **WHEN** the AI can't find the answer
+- **THEN** it first offers to connect the customer with the team
 
-### Requirement: Context injection
-While a handover is open, every run SHALL include a handover note in the agent's context; AI stays on.
+#### Scenario: Missing message
+- **WHEN** the tool is called without a message
+- **THEN** the schema rejects it
 
-#### Scenario: Small talk after handover
-- **WHEN** handover open, customer says "hi, thanks"
-- **THEN** agent may reply briefly
+### Requirement: While handed over
+A handover SHALL NOT switch the AI off; the agent SHALL answer safe questions and leave business decisions to the team.
 
-#### Scenario: Business question after handover
-- **WHEN** handover open, customer asks for a price change or order decision
-- **THEN** agent replies that a team member will respond; no commitment
+#### Scenario: Says hi two days later
+- **WHEN** the customer writes "hi" in a handed-over chat
+- **THEN** the AI may reply; the handover stays open
+
+#### Scenario: Asks for a discount
+- **WHEN** the customer asks for a better price
+- **THEN** the AI says the team will reply soon
 
 ### Requirement: Resolve
-A team member who can reply in the chat SHALL resolve the handover; marker disappears and context note stops.
+Resolve SHALL end the handover and return the chat to normal.
 
 #### Scenario: Resolved
-- **WHEN** user calls resolve
-- **THEN** `resolved_at`, `resolved_by` set; SSE `handover.resolved`
+- **WHEN** a team member clicks Resolve
+- **THEN** the marker disappears and the AI replies normally if its switches are on
 
 #### Scenario: Other business
-- **WHEN** user of A resolves a handover in B
+- **WHEN** a member of A resolves a chat of B
 - **THEN** `404`

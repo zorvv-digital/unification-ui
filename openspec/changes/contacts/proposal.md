@@ -1,37 +1,31 @@
 # Proposal: contacts
 
-> Docs: [Contacts](../../../docs/product/features/contacts.md) · [0007](../../../docs/decisions/0007-contact-identity.md) · [Data model](../../../docs/architecture/data-model.md) · [Roles](../../../docs/product/roles.md) · [Compliance](../../../docs/integrations/meta/compliance.md) · [Campaigns](../../../docs/product/features/campaigns.md)
+> Docs: [Contacts](../../../docs/product/features/contacts.md) · [Campaigns](../../../docs/product/features/campaigns.md) · [Roles](../../../docs/product/roles.md) · [0007](../../../docs/decisions/0007-contact-identity.md)
 
 ## Why
 
-Inbox, campaigns, tags and AI need one record per customer per channel, with custom fields (birthday) and opt-in status for WhatsApp marketing.
+Inbox, tags, campaigns and the AI need one record per customer per channel.
 
 ## What Changes
 
-- `contacts`: one row per channel identity (WhatsApp BSUID/wa_id, IGSID, PSID); phone optional; no cross-channel linking.
-- `resolve_identity` service used by webhook processing.
-- Custom field definitions per business; `birthday` seeded.
-- Opt-in status + history (WhatsApp marketing).
-- Contacts page: list grouped by platform, search, filter, detail edit.
-- CSV import (WhatsApp contacts) with mandatory opt-in checkbox; error report.
-- CSV export (R5). Phone masking (R4 off).
-- Coexistence phonebook sync upsert.
+- Contacts created automatically from channel messages; our own ID.
+- Contacts page (table, search, filters) + details panel on the right.
+- "+ New contact": WhatsApp only, one at a time.
+- Birthday built in + up to 10 custom fields, defined by the admin.
+- "Agreed to offers" yes/no on WhatsApp contacts; STOP → No.
+- Delete = hide contact + chat; both return when the customer messages again.
 
-**Out:** conversations/messages (unified-inbox), tags (tagging), campaign audiences (campaigns), cross-channel merge (never, 0007).
+**Out:** CSV import (dropped 2026-12-23), linking a person across channels (0007), permanent erase.
 
 ## Capabilities
 
 ### New Capabilities
-- `contacts/records`: identity resolution, list, view, edit, delete.
-- `contacts/custom-fields`: field definitions + values.
-- `contacts/consent`: opt-in / opt-out.
-- `contacts/import-export`: CSV import + export.
+- `contacts/records`, `contacts/custom-fields`, `contacts/consent`
 
 ### Modified Capabilities
 - None.
 
 ## Impact
 
-- Tables: `contacts`, `contact_field_definitions`, `contact_consent_events`, `contact_imports`.
-- Deps `[PROPOSED]`: `phonenumbers` (api).
-- Depends on `setup-foundation`, `identity-and-access`, `meta-channel-connection` (calls `resolve_identity`).
+- Tables: `contacts`, `contact_fields`, `contact_consent_events`. Dep `[PROPOSED]`: `phonenumbers`.
+- Depends on `identity-and-access`, `meta-channel-connection`.
