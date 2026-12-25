@@ -42,14 +42,14 @@ Owner: **Duet**, except 6.3. Format: `owner · estimate · depends on · tests f
 
 ## 9. Docker and running both ways
 
-- [ ] 9.1 Add Dockerfiles for api and web, and a root `docker-compose.yml` (postgres, api, web). Verify `docker compose up` gives a working home page showing health "ok". — Duet · 3h · 6.2 · tests: manual check, recorded in the README
+- [x] 9.1 Add Dockerfiles for api and web, and a root `docker-compose.yml` (postgres, api, web). Verify `docker compose up` gives a working home page showing health "ok". — Duet · 3h · 6.2 · tests: manual check, recorded in the README
 - [x] 9.2 Write `apps/api/README.md` and `apps/web/README.md` with both ways to run (Docker and direct) and how to run the tests. Verify a teammate can follow them on a clean machine. — Duet · 1h · 9.1 · tests: none
 
 ## 10. CI
 
 - [x] 10.1 Add `.github/workflows/ci.yml`: the api job (ruff, pytest against a Postgres service) and the web job (lint, type-check, Vitest, build). Verify a pull request shows both jobs green. — Duet · 2h · 3.1, 6.1 · tests: the existing suites
-- [ ] 10.2 Add one Playwright end-to-end test (home page shows health "ok" with the full stack running) and run it in CI. Verify it passes in CI. — Duet · 2h · 9.1, 10.1 · tests: this e2e test
+- [x] 10.2 Add one Playwright end-to-end test (home page shows health "ok" with the full stack running) and run it in CI. Verify it passes in CI. — Duet · 2h · 9.1, 10.1 · tests: this e2e test
 
 ## 11. Docs and wrap-up
 
-- [ ] 11.1 Update `docs/architecture/system.md` and `ports.md` dev status to `done`, and check that the folder layout in the docs matches the code. Verify the docs link check passes. — Duet · 1h · all · tests: none
+- [x] 11.1 Update `docs/architecture/system.md` and `ports.md` dev status to `done`, and check that the folder layout in the docs matches the code. Verify the docs link check passes. — Duet · 1h · all · tests: none

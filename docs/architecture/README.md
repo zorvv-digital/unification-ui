@@ -6,7 +6,7 @@
 
 | File | Contents | Decision | Dev |
 |---|---|---|---|
-| [system.md](system.md) | Processes and how they connect | proposed | not-started |
-| [ports.md](ports.md) | Ports and adapters: how vendors stay swappable | mixed | not-started |
+| [system.md](system.md) | Processes and how they connect | proposed | done |
+| [ports.md](ports.md) | Ports and adapters: how vendors stay swappable | mixed | done |
 | [modules.md](modules.md) | Backend modules and what each covers | proposed | not-started |
 | [data-model.md](data-model.md) | First sketch of the main tables | proposed | not-started |

@@ -1,7 +1,7 @@
 ---
 title: Milestone 1 build plan
 decision: mixed
-dev: not-started
+dev: in-progress
 updated: 2026-12-25
 ---
 

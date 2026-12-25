@@ -1,8 +1,8 @@
 ---
 title: Ports and adapters
 decision: mixed
-dev: not-started
-updated: 2026-12-17
+dev: done
+updated: 2026-12-25
 ---
 
 # Ports and adapters
@@ -10,6 +10,8 @@ updated: 2026-12-17
 > Up: [Architecture](README.md) · Related: [0002](../decisions/0002-agent-framework.md), [0003](../decisions/0003-llm-provider.md), [System](system.md)
 
 `[CONFIRMED]` Feature code only talks to **ports** (our own interfaces). Vendor details live only in **adapters**. Changing a vendor means writing a new adapter, not changing features.
+
+The interfaces are in `apps/api/app/ports/`. Queue and Realtime work; the others are filled in by the feature that needs them first.
 
 | Port | Job | First adapter | Decision |
 |---|---|---|---|
