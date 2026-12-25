@@ -40,14 +40,14 @@ async def get_me(session: AsyncSession, user: User) -> Me:
             name=user.name,
             email=user.email,
             email_verified=user.email_verified_at is not None,
-            is_platform_admin=False,
+            is_platform_admin=user.is_platform_admin,
         ),
         workspaces=[
             Me.Workspace(
                 id=workspace.id,
                 name=workspace.name,
                 role=membership.role,
-                status="active",
+                status=workspace.status,
                 timezone=workspace.timezone,
                 permissions=permissions_of(membership),
                 last_used_at=membership.last_used_at,

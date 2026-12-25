@@ -41,6 +41,7 @@ _ERRORS = {
     "recipient_invalid": "{channel} can't reach this person.",
     "rate_limited": "{channel} gets too many messages right now.",
     "channel_unavailable": "{channel} isn't available right now.",
+    "workspace_blocked": "the account is blocked.",
     "unknown": "something went wrong. Check the chat on the phone before you retry.",
 }
 

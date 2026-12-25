@@ -880,7 +880,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List Workspaces */
+    /**
+     * List Workspaces
+     * @description Newest first, 50 per page.
+     */
     get: operations["list_workspaces_api_v1_admin_workspaces_get"];
     put?: never;
     post?: never;

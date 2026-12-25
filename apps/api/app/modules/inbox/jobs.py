@@ -10,6 +10,7 @@ from app.core.files import stored
 from app.jobs.app import job
 from app.modules.channels.models import ChannelAccount, WebhookEvent
 from app.modules.contacts.models import Contact
+from app.modules.identity.models import Workspace
 from app.modules.inbox.incoming import (
     apply_status,
     delete_message,
@@ -120,6 +121,9 @@ async def send_message(message_id: str) -> None:
         )
         if account.status != "connected":
             return await _fail(session, message, "channel_disconnected")
+        workspace = await session.get_one(Workspace, message.workspace_id)
+        if workspace.status == "blocked" and message.sender_type != "person":
+            return await _fail(session, message, "workspace_blocked")
         if not may_send(state, message.sender_type):
             return await _fail(session, message, "window_closed")
 

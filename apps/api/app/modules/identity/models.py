@@ -17,11 +17,16 @@ class User(Base):
     name: Mapped[str]
     email_verified_at: Mapped[Time | None]
     terms_accepted_at: Mapped[Time | None]
+    # One of us. Set only by `python -m app.cli make-platform-admin`.
+    is_platform_admin: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
 
 
 class Workspace(Base):
     __tablename__ = "workspaces"
-    __table_args__ = (CheckConstraint("char_length(name) BETWEEN 1 AND 100", name="name"),)
+    __table_args__ = (
+        CheckConstraint("char_length(name) BETWEEN 1 AND 100", name="name"),
+        CheckConstraint("status IN ('active', 'blocked')", name="status"),
+    )
 
     id: Mapped[Id]
     name: Mapped[str]
@@ -32,6 +37,9 @@ class Workspace(Base):
     plan_id: Mapped[UUID] = mapped_column(
         ForeignKey("plans.id"), server_default=text("default_plan_id()")
     )
+    status: Mapped[str] = mapped_column(default="active", server_default="active")
+    blocked_at: Mapped[Time | None]
+    blocked_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
 
 
 class Membership(Base):

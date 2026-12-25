@@ -4,10 +4,10 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
 ## 1. Backend
 
-- [ ] 1.1 Migration, make-platform-admin script, access check — TBD · 2h · identity-and-access 1.5 · Platform admin, Normal user gets 404
-- [ ] 1.2 Block and unblock, check in get_membership and sending jobs — TBD · 4h · 1.1 · Block, Unblock, Message saved while blocked, Person in two businesses
-- [ ] 1.3 Businesses list with counts and search — TBD · 3h · 1.1, plans-and-usage 1.3 · Search, Counts, No chat data
-- [ ] 1.4 Change limits — TBD · 2h · 1.1, plans-and-usage 1.2 · Raised, Lowered below use, Bad number
+- [x] 1.1 Migration, make-platform-admin script, access check — TBD · 2h · identity-and-access 1.5 · Platform admin, Normal user gets 404
+- [x] 1.2 Block and unblock, check in get_membership and sending jobs — TBD · 4h · 1.1 · Block, Unblock, Message saved while blocked, Person in two businesses
+- [x] 1.3 Businesses list with counts and search — TBD · 3h · 1.1, plans-and-usage 1.3 · Search, Counts, No chat data
+- [x] 1.4 Change limits — TBD · 2h · 1.1, plans-and-usage 1.2 · Raised, Lowered below use, Bad number
 
 ## 2. Web
 

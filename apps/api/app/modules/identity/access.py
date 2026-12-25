@@ -125,6 +125,8 @@ async def find_access(session: AsyncSession, workspace_id: UUID, user: User) -> 
     if row is None:
         raise not_found()
     membership, workspace = row
+    if workspace.status == "blocked":
+        raise ApiError(403, "workspace_blocked", "Your account is blocked. Contact us.")
     return Access(user, workspace, membership)
 
 
