@@ -71,7 +71,7 @@ async def require_limit(
     the limit.
     """
     await session.execute(
-        select(Workspace.id).where(Workspace.id == workspace_id).with_for_update()
+        select(Workspace.id).where(Workspace.id == workspace_id).with_for_update(key_share=True)
     )
     limit = await get_limit(session, workspace_id, key)
     used = await _counters[key](session, workspace_id)

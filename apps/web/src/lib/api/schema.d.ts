@@ -4030,8 +4030,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         import_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -4071,8 +4071,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         product_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -4110,8 +4110,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         product_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -4155,8 +4155,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         product_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -4284,8 +4284,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         file_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -4323,8 +4323,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         file_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -4452,8 +4452,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         instruction_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -4491,8 +4491,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         instruction_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -4620,8 +4620,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         offer_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -4659,8 +4659,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         offer_id: string;
+        wid: string;
       };
       cookie?: never;
     };

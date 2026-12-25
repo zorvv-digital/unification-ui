@@ -35,6 +35,10 @@ Built like this. The PM can change any of them.
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | The message had no field for a location or a reaction | new field `location`; a reaction is its own message with the emoji in `text` and its target in `reply_to` |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Answer of claim, assign, release, converted, mark done | the changed chat, so the screen is right at once |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Filters `handed_over`, `ai`, `tag_id` | not there yet: they come with the AI and tags (milestone 3) |
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) | CSV import: an empty cell for a product that exists | keeps the old value; only filled cells change it |
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) | CSV import: biggest file | 10 MB |
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) | Two instructions with the same name | refused: "You already have an instruction with this name." |
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) | Offer for chosen products, when its last product is deleted | stays, for no product; it never becomes an offer for all |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) | Shape of the files, instructions and offers lists | `items`, `next_cursor` like every list; they fit on one page, so `next_cursor` is always `null` |
 | [platform-admin](../openspec/changes/platform-admin/design.md) | Shape of "value + used per key" | `{"members": {"used": 5, "limit": 20}, …}`, as in the businesses list |
 

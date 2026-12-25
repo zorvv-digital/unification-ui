@@ -4,13 +4,13 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
 ## 1. Backend
 
-- [ ] 1.1 Migration: products, imports, files, instructions, offers, offer_products — TBD · 2h · identity-and-access 1.2 · uniques, indexes
+- [x] 1.1 Migration: products, imports, files, instructions, offers, offer_products — TBD · 2h · identity-and-access 1.2 · uniques, indexes
 - [x] 1.2 Storage port, S3 adapter, local adapter, signed URLs, content type check — TBD · 3h · setup-foundation · upload, wrong type, too big
-- [ ] 1.3 Products API with search, image, on/off, limit — TBD · 4h · 1.1, 1.2 · Create, Search with typo, Limit, No permission, Other business
-- [ ] 1.4 Product CSV import job and template — TBD · 4h · 1.3 · Good file, Bad rows, Existing name, Excel file, Over limit
-- [ ] 1.5 Files API with rename — TBD · 2h · 1.2 · Upload, Rename, Delete, Limit
-- [ ] 1.6 Instructions API — TBD · 2h · 1.1 · Create, Duplicate name, Limit, No permission
-- [ ] 1.7 Offers API with status and products — TBD · 3h · 1.3 · Percent, AED, Expired, Off, Own permission
+- [x] 1.3 Products API with search, image, on/off, limit — TBD · 4h · 1.1, 1.2 · Create, Search with typo, Limit, No permission, Other business
+- [x] 1.4 Product CSV import job and template — TBD · 4h · 1.3 · Good file, Bad rows, Existing name, Excel file, Over limit
+- [x] 1.5 Files API with rename — TBD · 2h · 1.2 · Upload, Rename, Delete, Limit
+- [x] 1.6 Instructions API — TBD · 2h · 1.1 · Create, Duplicate name, Limit, No permission
+- [x] 1.7 Offers API with status and products — TBD · 3h · 1.3 · Percent, AED, Expired, Off, Own permission
 - [ ] 1.8 Agent tools for products, files, instructions, offers — TBD · 4h · 1.3, 1.5, 1.6, 1.7, ai-agent-runtime 1.4 · Off product hidden, Expired offer hidden, File sent, Other business
 
 ## 2. Web

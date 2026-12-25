@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     sse_heartbeat_seconds: float = 15
     invite_days: int = 7
     file_link_seconds: int = 15 * 60
+    csv_max_mb: int = 10
+    search_similarity: float = 0.4  # 0 to 1: how alike a word must be to be found with a typo
     same_workspace_seconds: int = (
         60  # a second "create business" within this time is a double click
     )

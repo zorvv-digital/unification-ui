@@ -183,7 +183,7 @@ async def invite(session: AsyncSession, access: Access, new: NewInvite) -> Invit
         )
     # Locks the business: two invites at once can't take the last seat or the same email.
     await session.execute(
-        select(Workspace.id).where(Workspace.id == workspace_id).with_for_update()
+        select(Workspace.id).where(Workspace.id == workspace_id).with_for_update(key_share=True)
     )
     permissions = STANDARD_PERMISSIONS if new.permissions is None else new.permissions
     waiting = await session.scalar(

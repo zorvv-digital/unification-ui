@@ -1,12 +1,15 @@
 """Files that people upload: PDF, JPG or PNG. The type comes from the content, not the name."""
 
 import mimetypes
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import PurePath
 from uuid import UUID, uuid4
 
 from fastapi import UploadFile
 
+from app.adapters.registry import get_storage
 from app.core.errors import ApiError, validation_error
 
 MB = 1024 * 1024
@@ -54,6 +57,19 @@ async def check_upload(file: UploadFile, *, images_only: bool = False) -> Checke
         raise _too_big(kind, file.size, limit)
     await file.seek(0)
     return CheckedFile(await file.read(), mime, file.filename or "file")
+
+
+@asynccontextmanager
+async def stored(workspace_id: UUID, data: bytes, mime: str) -> AsyncIterator[str]:
+    """Saves a file and gives its key; deletes it again when saving the row fails."""
+    storage = get_storage()
+    key = new_key(workspace_id, mime)
+    await storage.save(key, data, mime)
+    try:
+        yield key
+    except BaseException:
+        await storage.delete(key)
+        raise
 
 
 def new_key(workspace_id: UUID, mime: str) -> str:

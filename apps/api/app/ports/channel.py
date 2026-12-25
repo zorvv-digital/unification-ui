@@ -18,7 +18,7 @@ class Account:
 
 
 class Recipient(BaseModel):
-    """The customer. What the platform tells about a person. Which ids are filled in depends on the channel."""
+    """The customer, as the platform tells it. Which ids are filled in depends on the channel."""
 
     external_id: str | None = None
     """Instagram, Messenger: the person's id for this one account."""
