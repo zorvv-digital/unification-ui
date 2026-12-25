@@ -17,8 +17,8 @@ class Account:
     token: str | None = None
 
 
-class Customer(BaseModel):
-    """What the platform tells about a person. Which ids are filled in depends on the channel."""
+class Recipient(BaseModel):
+    """The customer. What the platform tells about a person. Which ids are filled in depends on the channel."""
 
     external_id: str | None = None
     """Instagram, Messenger: the person's id for this one account."""
@@ -42,13 +42,13 @@ class Location(BaseModel):
     longitude: float
 
 
-class IncomingMessage(BaseModel):
+class InboundMessage(BaseModel):
     """A message from a customer, or one the business sent from its phone app (`from_phone_app`)."""
 
     account_type: ChannelType
     account_external_id: str
     external_id: str
-    customer: Customer
+    customer: Recipient
     type: Literal[
         "text",
         "image",
@@ -84,35 +84,44 @@ class MessageDeleted(BaseModel):
     external_id: str
 
 
-class IncomingEvent(BaseModel):
+class InboundEvent(BaseModel):
     """What one stored webhook holds."""
 
-    messages: list[IncomingMessage] = []
+    messages: list[InboundMessage] = []
     statuses: list[StatusUpdate] = []
     deleted: list[MessageDeleted] = []
 
 
 @dataclass(frozen=True)
-class OutgoingFile:
+class OutboundFile:
     data: bytes
     mime: str
     filename: str | None
 
 
 @dataclass(frozen=True)
-class OutgoingMessage:
+class OutboundMessage:
     type: Literal["text", "image", "document"]
     text: str | None = None
-    file: OutgoingFile | None = None
+    file: OutboundFile | None = None
     reply_to_external_id: str | None = None
     human_agent: bool = False
     """Instagram, Messenger after 24 hours: Meta's tag that says a person wrote it."""
+
+
+@dataclass(frozen=True)
+class SendResult:
+    external_message_id: str
 
 
 class ChannelError(Exception):
     """The platform didn't take the message. `code` is saved with it."""
 
     code = "channel_error"
+
+
+class MetaError(ChannelError):
+    """Any other refusal."""
 
 
 class WindowClosed(ChannelError):
@@ -143,13 +152,18 @@ class Channel(ABC):
     """WhatsApp, Instagram and Messenger behind one interface."""
 
     @abstractmethod
-    async def send(self, account: Account, to: Customer, message: OutgoingMessage) -> str:
-        """Returns the platform's id of the message. Raises a `ChannelError`."""
+    async def send(
+        self, account: Account, recipient: Recipient, message: OutboundMessage
+    ) -> SendResult:
+        """Raises a `ChannelError`."""
 
     @abstractmethod
-    async def get_media(self, account: Account, ref: str) -> bytes:
-        """The file of a customer's message."""
+    async def mark_read(self, account: Account, external_message_id: str) -> None: ...
 
     @abstractmethod
-    def read_event(self, payload: dict[str, Any]) -> IncomingEvent:
+    async def get_media(self, account: Account, ref: str) -> tuple[bytes, str]:
+        """The file of a customer's message and its type."""
+
+    @abstractmethod
+    def read_event(self, payload: dict[str, Any]) -> InboundEvent:
         """Turns a stored webhook into our own shape."""
