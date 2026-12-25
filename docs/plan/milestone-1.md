@@ -20,7 +20,7 @@ updated: 2026-12-25
 
 | Spec | Tasks | Not now (why) |
 |---|---|---|
-| [setup-foundation](../../openspec/changes/setup-foundation/tasks.md) | all | |
+| [setup-foundation](../../openspec/changes/setup-foundation/tasks.md) | all (6.3 is the team's) | |
 | [identity-and-access](../../openspec/changes/identity-and-access/tasks.md) | 1.2–2.8 | 1.1 (person creates accounts) |
 | [plans-and-usage](../../openspec/changes/plans-and-usage/tasks.md) | all | |
 | [contacts](../../openspec/changes/contacts/tasks.md) | all | |
@@ -99,7 +99,7 @@ Build the real adapter from the spec too (tested without the internet), except M
 5. No new library or service that isn't named in a spec, except small test helpers; list those in the pull request.
 6. `[PROPOSED]` values: build as written, keep them in one config place. Why: the PM may change them.
 7. Something missing or unclear: pick the smallest safe option, add it to [open questions](../open-questions.md) as `[PROPOSED]`, go on. This replaces "stop and ask" in the other docs, for milestone 1 only.
-8. Ignore owner names in `tasks.md` and the Excel sheet for this milestone.
+8. Who does what: the table above and the "Owner" column in [tasks.xlsx](tasks.xlsx). `TBD` in `tasks.md` means nothing.
 
 **Prove it**
 
@@ -121,6 +121,8 @@ Build the real adapter from the spec too (tested without the internet), except M
 
 "Commit only when the PM asks" in [handoff](../process/handoff.md) and `ai-memory/` is for sessions with the PM, not for this build.
 
+Setting names: use the ones in [Accounts and keys](../process/accounts-and-keys.md), and list them in `.env.example`.
+
 **Tools**
 
 21. Versions: Node 24, Postgres 17, Python 3.13. Cloud machines may come with others: install these.
@@ -140,8 +142,10 @@ Build the real adapter from the spec too (tested without the internet), except M
 | What | Who |
 |---|---|
 | Connect Claude to the GitHub repo; protect `main` | PM |
-| Supabase, Google login, Brevo and storage accounts (identity 1.1) | team |
-| Design and build the new screens (table above) | team |
+| Supabase, Google login, Brevo and storage accounts (identity 1.1): [guide](../process/accounts-and-keys.md) | Ahmed |
+| Shared style, inbox screens | Akshaj |
+| Contacts, knowledge, admin screens | Libin |
+| Signup, login, team, settings screens, limit messages | Ahmed |
 | Try every screen on a computer and a phone with the [test checklist](milestone-1-test.md), report mistakes | team |
 | Read the login, permission and business-separation code | team |
 | Follow the setup guide on a clean computer | team |

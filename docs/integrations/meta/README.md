@@ -9,3 +9,4 @@
 | [setup.md](setup.md) | Our setup: Verde, Zorvv, approvals, what to audit | confirmed | not-started |
 | [how-it-works.md](how-it-works.md) | How a business connects each channel | proposed | not-started |
 | [compliance.md](compliance.md) | Meta rules the code must enforce | mixed | not-started |
+| [collect-list.md](collect-list.md) | What to collect from the Meta dashboard, with a message for Claude in the browser | proposed | |

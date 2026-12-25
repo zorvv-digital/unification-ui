@@ -32,7 +32,7 @@ updated: 2026-12-25
 | 2 | Meta connection | Real WhatsApp, Instagram and Messenger messages |
 | 3 | AI | AI replies, handover, playground, auto tags |
 | 4 | Campaigns and launch | Campaigns, birthday offer, overview, alerts, final testing |
-                                                                                                                                                                    q1
+
 `[PROPOSED]` If a week slips, cut in this order: the all-businesses view, then Messenger campaigns. Never cut Meta compliance.
 
 `[CONFIRMED]` (2026-12-24) Never cut Coexistence. Why: businesses must use the WhatsApp Business phone app and our app together.

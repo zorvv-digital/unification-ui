@@ -31,10 +31,24 @@ CHANGES = [
     ("platform-ops", "Notifications", "Ready"),
     ("platform-admin", "Platform admin", "Ready"),
 ]
-HEAD = ["ID", "Feature", "Group", "Task", "Owner", "Hours", "Depends on", "Tests first", "Spec", "Status"]
-WIDTH = [11, 20, 14, 60, 12, 8, 34, 46, 20, 13]
-PEOPLE = "Ashwin,Libin,Ahmed,Akshaj"
+HEAD = ["ID", "Feature", "Group", "Task", "Owner", "Hours", "Depends on", "Tests first", "Milestone", "Status", "How to do it", "Rules"]
+WIDTH = [11, 20, 14, 60, 12, 8, 34, 46, 11, 13, 20, 14]
+REPO = "https://github.com/zorvv-digital/unification-ui/blob/main/"
+CARDS = ROOT / "docs/plan/team-tasks.md"  # one card per team task, heading "### <ID> <title>"
+PEOPLE = "Ashwin,Libin,Ahmed,Akshaj,Duet"
 STATUS = "To do,In progress,In review,Done,Blocked"
+
+# milestone per change, then single tasks that differ (docs/plan/milestone-1.md, roadmap.md)
+MILESTONE = {"setup-foundation": 1, "identity-and-access": 1, "contacts": 1, "unified-inbox": 1, "agent-connectors": 1,
+             "plans-and-usage": 1, "platform-admin": 1, "meta-channel-connection": 2, "ai-agent-runtime": 3, "playground": 3,
+             "tagging": 3, "campaigns": 4, "multi-business-overview": 4, "platform-ops": 4}
+MILESTONE_TASK = {("meta-channel-connection", "2.1"): 1, ("meta-channel-connection", "9.1"): 1,  # 9.1: port + fake now, Meta in 2
+                  ("unified-inbox", "6.1"): 2, ("unified-inbox", "5.7"): 3, ("unified-inbox", "3.4"): 4,
+                  ("agent-connectors", "1.8"): 3, ("agent-connectors", "2.7"): 3}
+# milestone 1 tasks done by a person; the rest of milestone 1 is Duet's
+TEAM = {"Akshaj": {"setup-foundation": "6.3", "unified-inbox": "5.1 5.2 5.3 5.4 5.5 5.6 5.8 5.9"},
+        "Libin": {"contacts": "2.1 2.2 2.3 2.4", "agent-connectors": "2.1 2.2 2.3 2.4 2.5 2.6", "platform-admin": "2.1 2.2"},
+        "Ahmed": {"identity-and-access": "1.1 2.2 2.3 2.4 2.5 2.6 2.7", "plans-and-usage": "1.4"}}
 
 LINE = re.compile(r"^- \[([ x])\] (\d+\.\d+) (.+)$")
 
@@ -56,11 +70,19 @@ def parse(change):
     return rows
 
 
+def default_owner(change, tid, milestone):
+    if milestone != 1:
+        return None
+    return next((p for p, work in TEAM.items() if tid in work.get(change, "").split()), "Duet")
+
+
 def main():
     kept = {}
     if OUT.exists():
         for r in load_workbook(OUT)["Tasks"].iter_rows(min_row=2, values_only=True):
             kept[r[0]] = (r[4], r[9])
+    cards = {h.split()[0]: re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-")
+             for h in re.findall(r"^### (.+)$", CARDS.read_text(encoding="utf-8"), re.M)}
     wb = Workbook()
     ws = wb.active
     ws.title = "Tasks"
@@ -71,8 +93,16 @@ def main():
         for done, tid, group, text, hours, deps, tests in parse(change):
             key = f"{n:02d}-{tid}"
             owner, status = kept.get(key, (None, None))
-            ws.append([key, feature, group, text, owner, hours, deps, tests, ready,
-                       "Done" if done else status or "To do"])
+            milestone = MILESTONE_TASK.get((change, tid), MILESTONE[change])
+            ws.append([key, feature, group, text, owner or default_owner(change, tid, milestone), hours, deps, tests, milestone,
+                       "Done" if done else status or "To do",
+                       "Step by step" if key in cards else "Design", "Specs"])
+            for col, path in (("K", f"docs/plan/team-tasks.md#{cards[key]}" if key in cards
+                                      else f"openspec/changes/{change}/design.md"),
+                                     ("L", f"openspec/changes/{change}/specs")):
+                cell = ws[f"{col}{ws.max_row}"]
+                cell.hyperlink = (REPO if path.count(".md") else REPO.replace("/blob/", "/tree/")) + path
+                cell.font = Font(color="0563C1", underline="single")
     last = ws.max_row
     head_fill, head_font = PatternFill("solid", fgColor="1F3A5F"), Font(bold=True, color="FFFFFF")
     for sheet_row in ws.iter_rows(min_row=2):
@@ -81,14 +111,13 @@ def main():
     for i, w in enumerate(WIDTH, 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "E2"
-    ws.auto_filter.ref = f"A1:J{last}"
+    ws.auto_filter.ref = f"A1:L{last}"
     for col, options in (("E", PEOPLE), ("J", STATUS)):
         dv = DataValidation(type="list", formula1=f'"{options}"', allow_blank=True)
         ws.add_data_validation(dv)
         dv.add(f"{col}2:{col}{last}")
     for text, color in (("Done", "D5EBD8"), ("Blocked", "F6D5D5"), ("In progress", "FFF0C9")):
         ws.conditional_formatting.add(f"J2:J{last}", FormulaRule(formula=[f'$J2="{text}"'], fill=PatternFill("solid", bgColor=color)))
-    ws.conditional_formatting.add(f"I2:I{last}", FormulaRule(formula=['LEFT($I2,7)="Waiting"'], fill=PatternFill("solid", bgColor="FFF0C9")))
 
     s = wb.create_sheet("Summary", 0)
     s.append(["No.", "Feature", "Spec", "Tasks", "Hours", "Hours done", "No owner yet"])

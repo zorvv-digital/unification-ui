@@ -15,6 +15,9 @@ Unknowns and proposals waiting for the project owner. When one is answered, reco
 3. Unified inbox: on Instagram/Messenger between 24 hours and 7 days, is the "Reply with AI" draft button off too? ([inbox](product/features/unified-inbox.md)) The spec keeps it off until decided.
 4. Audit log and error monitoring were never discussed, so they have no spec.
 5. Contact details for "Contact us" messages (blocked account, limit reached).
+6. Where the team keeps shared keys: which password manager? ([accounts and keys](process/accounts-and-keys.md))
+7. Signup: the text of the Terms page, and who writes it. The checkbox needs something to link to.
+8. Name and logo shown on the login page. "Unified Platform" is a working name.
 
 ## Small choices made while writing the specs `[PROPOSED]`
 
@@ -22,6 +25,7 @@ Developers can start with these; the PM can change any of them.
 
 | Spec | Choice | Proposed |
 |---|---|---|
+| [Screens and APIs](plan/screens-and-apis.md#answers-to-likely-questions) | Menu, settings, permission switches shown, dates, money, delete texts, message types | as written there |
 | [Screens and APIs](plan/screens-and-apis.md) | Fields added so each screen gets what it shows: team names for assigning, chats per person, contacts per field, message shape, channel status, list shape | as written in the designs |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) V1 | CSV row with the name of an existing product | updates that product |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) V2 | Images in the CSV | not in v1; added in the app |

@@ -4,7 +4,7 @@
 
 **What we're building:** a SaaS for UAE businesses that brings WhatsApp, Instagram and Messenger conversations into one inbox. AI sales agents follow each business's own playbook to turn leads into customers. More: [product](product/README.md).
 
-**New to the project?** Read [the product explained](product/explained.md) first: 10 minutes, no knowledge needed.
+**New to the project?** Read [the product explained](product/explained.md) first: 10 minutes, no knowledge needed. Teammates then open [Team: start here](plan/team-start.md).
 
 **Continuing someone's session?** Read [process/handoff.md](process/handoff.md) first.
 
