@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.jobs.registry  # noqa: F401
+from app.adapters.local.files_router import router as local_files_router
 from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.errors import add_error_handlers
@@ -56,6 +57,8 @@ def create_app() -> FastAPI:
         app.include_router(router)
     if settings.auth_provider == "local":
         app.include_router(local_login_router)
+    if settings.storage == "local":
+        app.include_router(local_files_router)
     return app
 
 

@@ -9,6 +9,13 @@ REAL = {
     "email_sender": "brevo",
     "brevo_api_key": "key",
     "email_from": "hello@example.com",
+    "channel_provider": "meta",
+    "storage": "s3",
+    "s3_endpoint": "https://project.storage.supabase.co/storage/v1/s3",
+    "s3_region": "me-central-1",
+    "s3_access_key_id": "id",
+    "s3_secret_access_key": "secret",
+    "s3_bucket": "files",
 }
 
 
@@ -17,7 +24,14 @@ def test_real_services_run_in_production() -> None:
 
 
 @pytest.mark.parametrize(
-    "stand_in", [{"auth_provider": "local"}, {"email_sender": "log"}], ids=lambda s: str(s)
+    "stand_in",
+    [
+        {"auth_provider": "local"},
+        {"email_sender": "log"},
+        {"channel_provider": "fake"},
+        {"storage": "local"},
+    ],
+    ids=str,
 )
 def test_stand_ins_refuse_to_start_in_production(stand_in: dict) -> None:
     with pytest.raises(ValidationError, match="not allowed in production"):
