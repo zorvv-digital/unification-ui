@@ -1,6 +1,7 @@
 """Tests run on a real Postgres, in their own database (never on real data)."""
 
 import os
+import tempfile
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/unified_test"
@@ -13,6 +14,7 @@ os.environ.update(
     JOB_RETRY_WAIT_SECONDS="0",
     JOB_SHUTDOWN_TIMEOUT_SECONDS="1",
     SSE_HEARTBEAT_SECONDS="0.5",
+    LOCAL_STORAGE_FOLDER=tempfile.mkdtemp(prefix="unified_test_files_"),
 )
 
 import asyncio  # noqa: E402

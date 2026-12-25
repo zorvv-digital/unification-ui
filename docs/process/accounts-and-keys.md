@@ -44,7 +44,7 @@ What it is: the service that keeps the passwords and the login, our development 
 | Publishable key | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public |
 | Secret key | `SUPABASE_SECRET_KEY` | **secret** |
 | Database connection string | `DATABASE_URL` | **secret** |
-| Storage, S3 access: address, key id, secret | `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | **secret** |
+| Storage, S3 access: address, region, key id, secret | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | **secret** |
 | Bucket name | `S3_BUCKET` = `files` | |
 
 ## 2. Google login

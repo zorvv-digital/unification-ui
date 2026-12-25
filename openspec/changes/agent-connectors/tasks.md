@@ -5,7 +5,7 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 ## 1. Backend
 
 - [ ] 1.1 Migration: products, imports, files, instructions, offers, offer_products — TBD · 2h · identity-and-access 1.2 · uniques, indexes
-- [ ] 1.2 Storage port, S3 adapter, local adapter, signed URLs, content type check — TBD · 3h · setup-foundation · upload, wrong type, too big
+- [x] 1.2 Storage port, S3 adapter, local adapter, signed URLs, content type check — TBD · 3h · setup-foundation · upload, wrong type, too big
 - [ ] 1.3 Products API with search, image, on/off, limit — TBD · 4h · 1.1, 1.2 · Create, Search with typo, Limit, No permission, Other business
 - [ ] 1.4 Product CSV import job and template — TBD · 4h · 1.3 · Good file, Bad rows, Existing name, Excel file, Over limit
 - [ ] 1.5 Files API with rename — TBD · 2h · 1.2 · Upload, Rename, Delete, Limit

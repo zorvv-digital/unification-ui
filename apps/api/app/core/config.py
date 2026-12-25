@@ -22,6 +22,14 @@ class Settings(BaseSettings):
     email_sender: Literal["log", "brevo"] = "log"
     brevo_api_key: SecretStr = SecretStr("")
     email_from: str = ""
+    channel_provider: Literal["fake", "meta"] = "fake"
+    storage: Literal["local", "s3"] = "local"
+    local_storage_folder: str = ".data/files"
+    s3_endpoint: str = ""
+    s3_region: str = ""
+    s3_access_key_id: str = ""
+    s3_secret_access_key: SecretStr = SecretStr("")
+    s3_bucket: str = ""
 
     # Numbers the PM may change ([PROPOSED] in the specs) stay here, in one place.
     job_max_attempts: int = 3
@@ -33,6 +41,7 @@ class Settings(BaseSettings):
     job_stalled_check_seconds: int = 60
     sse_heartbeat_seconds: float = 15
     invite_days: int = 7
+    file_link_seconds: int = 15 * 60
     same_workspace_seconds: int = (
         60  # a second "create business" within this time is a double click
     )
@@ -40,10 +49,23 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def check_services(self) -> Self:
         """A stand-in never runs in production; a real service needs its keys."""
-        stand_ins = {"AUTH_PROVIDER": "local", "EMAIL_SENDER": "log"}
+        stand_ins = {
+            "AUTH_PROVIDER": "local",
+            "EMAIL_SENDER": "log",
+            "CHANNEL_PROVIDER": "fake",
+            "STORAGE": "local",
+        }
         needs = {
             "AUTH_PROVIDER": ["SUPABASE_URL"],
             "EMAIL_SENDER": ["BREVO_API_KEY", "EMAIL_FROM"],
+            "CHANNEL_PROVIDER": [],
+            "STORAGE": [
+                "S3_ENDPOINT",
+                "S3_REGION",
+                "S3_ACCESS_KEY_ID",
+                "S3_SECRET_ACCESS_KEY",
+                "S3_BUCKET",
+            ],
         }
         for name, stand_in in stand_ins.items():
             if getattr(self, name.lower()) == stand_in:

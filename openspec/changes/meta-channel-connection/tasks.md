@@ -9,7 +9,7 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 
 ## 2. Database
 
-- [ ] 2.1 Migration: `channel_accounts`, `meta_connect_sessions`, `webhook_events` + indexes. — TBD · 2h · identity-and-access 2.1 · migration test (partial unique on type+external_id)
+- [x] 2.1 Migration: `channel_accounts`, `meta_connect_sessions`, `webhook_events` + indexes. — TBD · 2h · identity-and-access 2.1 · migration test (partial unique on type+external_id)
 
 ## 3. Meta adapter core
 
