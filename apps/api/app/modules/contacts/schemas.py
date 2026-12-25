@@ -1,7 +1,8 @@
 from datetime import date, datetime
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 
 from app.core.schemas import Channel, Text
 
@@ -38,7 +39,7 @@ class NewContact(BaseModel):
 class ContactChange(BaseModel):
     name: Text(200) | None = None
     birthday: date | None = None
-    fields: dict[UUID, str | None] | None = None
+    fields: dict[UUID, Annotated[str, StringConstraints(max_length=500)] | None] | None = None
     """Only the changed ones; `null` empties a field."""
     agreed_to_offers: bool | None = None
 

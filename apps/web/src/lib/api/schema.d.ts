@@ -642,7 +642,10 @@ export interface paths {
     delete: operations["delete_contact_field_api_v1_workspaces__wid__contact_fields__field_id__delete"];
     options?: never;
     head?: never;
-    /** Change Contact Field */
+    /**
+     * Change Contact Field
+     * @description `position` starts at 1; the others move over.
+     */
     patch: operations["change_contact_field_api_v1_workspaces__wid__contact_fields__field_id__patch"];
     trace?: never;
   };
@@ -3564,8 +3567,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         contact_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3605,8 +3608,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         contact_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3644,8 +3647,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         contact_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3773,8 +3776,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         field_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3812,8 +3815,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         field_id: string;
+        wid: string;
       };
       cookie?: never;
     };

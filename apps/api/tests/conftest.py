@@ -36,7 +36,7 @@ from app.core.db import get_sessionmaker  # noqa: E402
 from app.jobs.app import run_workers, stop  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
 from tests.fakes import FakeEmail  # noqa: E402
-from tests.people import Person, person  # noqa: E402
+from tests.people import Person, add_member, person  # noqa: E402
 
 API_ROOT = Path(__file__).parent.parent
 
@@ -130,3 +130,33 @@ async def emails(monkeypatch: pytest.MonkeyPatch) -> FakeEmail:
     monkeypatch.setattr("app.modules.identity.jobs.get_email_sender", lambda: fake)
     monkeypatch.setattr("app.modules.local_login.router.get_email_sender", lambda: fake)
     return fake
+
+
+@pytest.fixture
+def omar(people: Callable[..., Person]) -> Person:
+    """The admin of business A."""
+    return people("Omar")
+
+
+@pytest.fixture
+async def a(omar: Person) -> str:
+    return await omar.new_workspace("A")
+
+
+@pytest.fixture
+def bilal(people: Callable[..., Person]) -> Person:
+    """The admin of business B."""
+    return people("Bilal")
+
+
+@pytest.fixture
+async def b(bilal: Person) -> str:
+    return await bilal.new_workspace("B")
+
+
+@pytest.fixture
+async def sara(people: Callable[..., Person], a: str) -> Person:
+    """A salesperson of A with the standard permissions."""
+    sara = people("Sara")
+    await add_member(a, sara)
+    return sara

@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     sse_heartbeat_seconds: float = 15
     invite_days: int = 7
     file_link_seconds: int = 15 * 60
+    opt_out_words: tuple[str, ...] = ("stop", "إيقاف")  # the whole message, any letter case
     csv_max_mb: int = 10
     search_similarity: float = 0.4  # 0 to 1: how alike a word must be to be found with a typo
     same_workspace_seconds: int = (
