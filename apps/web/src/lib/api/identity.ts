@@ -1,5 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+
 import { api, data, type Schemas } from "./client";
 import { useAction, useQuery } from "./query";
 
@@ -21,6 +24,34 @@ export function useMe() {
 /** One of the person's businesses; `undefined` while loading or when they aren't in it. */
 export function useWorkspace(wid: string): Workspace | undefined {
   return useMe().data?.workspaces.find((workspace) => workspace.id === wid);
+}
+
+/** Where a logged-in person starts: the last-used business, or making the first one. */
+export function homePath(me: Me): string {
+  const [last] = me.workspaces;
+  return last ? `/w/${last.id}/inbox` : "/signup/business";
+}
+
+export type Gate =
+  { state: "loading"; workspace?: undefined } | { state: "open" | "blocked"; workspace: Workspace };
+
+/**
+ * For the layout of `/w/{wid}`. Sends a logged-out person to `/login`, and a person who isn't in
+ * this business (any more) to another one. `blocked`: show only the blocked message.
+ */
+export function useWorkspaceGate(wid: string): Gate {
+  const router = useRouter();
+  const { data: me, error } = useMe();
+  const workspace = me?.workspaces.find(({ id }) => id === wid);
+  const loggedOut = error?.status === 401;
+  const elsewhere = loggedOut ? "/login" : me && !workspace ? homePath(me) : null;
+
+  useEffect(() => {
+    if (elsewhere) router.replace(elsewhere);
+  }, [router, elsewhere]);
+
+  if (elsewhere || !workspace) return { state: "loading" };
+  return { state: workspace.status === "blocked" ? "blocked" : "open", workspace };
 }
 
 /** Hide what the person isn't allowed to do. The backend checks it again. */

@@ -4,9 +4,17 @@ import { login } from "@/lib/auth/service";
 import { API_URL } from "@/lib/env";
 
 import { ApiError } from "./error";
+import { refresh } from "./query";
 import type { components, paths } from "./schema";
 
 export type Schemas = components["schemas"];
+
+const ME = "/api/v1/me";
+
+/** Logged out, removed from the business, or blocked: `useWorkspaceGate` then acts on the new `/me`. */
+function changesMyAccess({ status, code }: ApiError) {
+  return status === 401 || status === 404 || code === "workspace_blocked";
+}
 
 const bearer: Middleware = {
   async onRequest({ request }) {
@@ -14,9 +22,11 @@ const bearer: Middleware = {
     if (token) request.headers.set("Authorization", `Bearer ${token}`);
     return request;
   },
-  async onResponse({ response }) {
-    if (!response.ok) throw await ApiError.from(response);
-    return response;
+  async onResponse({ request, response }) {
+    if (response.ok) return response;
+    const error = await ApiError.from(response);
+    if (!request.url.endsWith(ME) && changesMyAccess(error)) void refresh(ME);
+    throw error;
   },
 };
 

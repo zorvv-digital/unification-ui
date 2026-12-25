@@ -1,8 +1,9 @@
 """All settings, read from environment variables (`.env` in development)."""
 
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,6 +13,15 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     database_url: str = "postgresql://postgres:postgres@localhost:5432/unified"
     web_url: str = "http://localhost:3000"
+    api_url: str = "http://localhost:8000"
+
+    # Outside services. The first choice of each is a stand-in that needs no account.
+    auth_provider: Literal["local", "supabase"] = "local"
+    local_login_key: str = "only-for-development-not-a-secret"
+    supabase_url: str = ""
+    email_sender: Literal["log", "brevo"] = "log"
+    brevo_api_key: SecretStr = SecretStr("")
+    email_from: str = ""
 
     # Numbers the PM may change ([PROPOSED] in the specs) stay here, in one place.
     job_max_attempts: int = 3
@@ -22,6 +32,32 @@ class Settings(BaseSettings):
     job_poll_seconds: float = 5  # new jobs start at once; retries and scheduled jobs wait for this
     job_stalled_check_seconds: int = 60
     sse_heartbeat_seconds: float = 15
+    invite_days: int = 7
+    same_workspace_seconds: int = (
+        60  # a second "create business" within this time is a double click
+    )
+
+    @model_validator(mode="after")
+    def check_services(self) -> Self:
+        """A stand-in never runs in production; a real service needs its keys."""
+        stand_ins = {"AUTH_PROVIDER": "local", "EMAIL_SENDER": "log"}
+        needs = {
+            "AUTH_PROVIDER": ["SUPABASE_URL"],
+            "EMAIL_SENDER": ["BREVO_API_KEY", "EMAIL_FROM"],
+        }
+        for name, stand_in in stand_ins.items():
+            if getattr(self, name.lower()) == stand_in:
+                if self.environment == "production":
+                    raise ValueError(f"{name}={stand_in} is a stand-in: not allowed in production")
+            else:
+                missing = [key for key in needs[name] if not str(self.secret(key))]
+                if missing:
+                    raise ValueError(f"{name} needs {', '.join(missing)}")
+        return self
+
+    def secret(self, name: str) -> str:
+        value = getattr(self, name.lower())
+        return value.get_secret_value() if isinstance(value, SecretStr) else value
 
     @property
     def sqlalchemy_url(self) -> str:

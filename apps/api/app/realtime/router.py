@@ -6,9 +6,9 @@ from uuid import UUID
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 
-from app.core.auth import User
 from app.core.config import get_settings
-from app.core.errors import not_found
+from app.core.db import get_sessionmaker
+from app.modules.identity.access import LoggedIn, get_access
 from app.realtime.hub import realtime
 
 router = APIRouter(tags=["live updates"])
@@ -33,9 +33,9 @@ async def _stream(workspace_id: UUID) -> AsyncIterator[str]:
     response_class=StreamingResponse,
     responses={200: {"content": {"text/event-stream": {}}}},
 )
-async def events(wid: UUID, user: User) -> StreamingResponse:
-    if wid not in user.workspace_ids:
-        raise not_found()
+async def events(wid: UUID, caller: LoggedIn) -> StreamingResponse:
+    async with get_sessionmaker()() as session:
+        await get_access(session, wid, caller.user)
     return StreamingResponse(
         _stream(wid),
         media_type="text/event-stream",

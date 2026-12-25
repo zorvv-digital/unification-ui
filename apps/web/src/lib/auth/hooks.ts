@@ -12,4 +12,4 @@ export const useContinueWithGoogle = () => useAction(login.continueWithGoogle);
 export const useSendResetEmail = () => useAction(login.sendResetEmail);
 export const useSetNewPassword = () => useAction(login.setNewPassword, ME);
 export const useResendVerification = () => useAction(login.resendVerification);
-export const useLogOut = () => useAction(login.logOut);
+export const useLogOut = () => useAction(login.logOut, ME);

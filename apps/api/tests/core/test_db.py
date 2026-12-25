@@ -18,3 +18,7 @@ def test_exactly_one_migration_head() -> None:
     from alembic.script import ScriptDirectory
 
     assert len(ScriptDirectory.from_config(alembic_config()).get_heads()) == 1
+
+
+def test_migrations_and_models_agree() -> None:
+    command.check(alembic_config())
