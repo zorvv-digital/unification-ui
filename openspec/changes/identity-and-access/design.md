@@ -103,7 +103,7 @@ Owner has all, plus owner-only: team, business settings, AI controls, tags, cont
 
 ## Errors and edge cases
 
-- `409 already_member`, `409 email_mismatch`, `410 invite_invalid`, `403 limit_reached`, `422 validation_error`.
+- `403 google_required` (accept after a password login), `409 owner_protected` `[PROPOSED]`, `409 already_member`, `409 email_mismatch`, `410 invite_invalid`, `403 limit_reached`, `422 validation_error`.
 - Invite to an email with a pending invite → resend it, no second row.
 - Invite to a removed member → `409 member_removed` + `member_id`; the web offers Restore `[PROPOSED]`.
 - Double-click on create business (same user + name ≤ 60 s) → returns the first one.

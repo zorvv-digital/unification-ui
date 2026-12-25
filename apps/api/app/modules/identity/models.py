@@ -28,6 +28,10 @@ class Workspace(Base):
     timezone: Mapped[str] = mapped_column(server_default="Asia/Dubai", default="Asia/Dubai")
     owner_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[CreatedAt]
+    # The database fills in the default plan, so nothing can create a business without one.
+    plan_id: Mapped[UUID] = mapped_column(
+        ForeignKey("plans.id"), server_default=text("default_plan_id()")
+    )
 
 
 class Membership(Base):
