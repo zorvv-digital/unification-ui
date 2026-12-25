@@ -65,6 +65,27 @@ See it running: in `archive/demo/saas-inbox` or `archive/demo/demo-unified-inbox
 | Live updates | One open connection per business. An event holds only ids; the hooks load the changed data again by themselves |
 | Phone and computer | Every screen works on both |
 
+## Answers to likely questions
+
+`[PROPOSED]` The PM can change any of these. Until then, build them like this.
+
+| Question | Answer |
+|---|---|
+| What is in the main menu? | Inbox · Contacts · Knowledge · Settings. On a phone: a bar at the bottom. AI, campaigns, overview and channels come in later milestones: don't show them |
+| What is in Settings? | Business · Team · Contact fields (admin only) and Quick replies (admin edits). A salesperson has nothing to change there in milestone 1, so they don't see Settings |
+| Which permission switches are on the Team page? | Only those that do something in milestone 1: See chats from before they joined · Reply to customers · Assign a chat to someone else · See customer phone numbers · Export contacts · Edit knowledge · Edit offers · Delete contacts. The others appear with their feature |
+| Empty inbox text? | Milestone 1: "No chats yet. They appear here when customers message you." There is no Channels page to point to yet |
+| Dates and times? | In the business's timezone. Today: 14:32. Yesterday: "Yesterday". Older: 24 Dec 2026 |
+| Money? | AED 3,199.00. No price: "–" |
+| Arabic text? | The app is in English; text from customers can be Arabic. Use `dir="auto"` on every text a person typed |
+| Dark mode? | No |
+| Save button or automatic? | Forms: a Save button. Switches: saved at once, with a short message |
+| Leaving a form with unsaved changes? | Ask: "Leave without saving?" |
+| Deleting something without a text in the design (product, instruction, offer, quick reply)? | "Delete '<name>'? This can't be undone." → Cancel · Delete |
+| Message types in a chat? | Image: small picture, click for large. PDF and other files: name + download. Voice: play button. Video: player. Sticker: picture. Location: link to the map. Reaction: small emoji on the message. Anything else: "This message type can't be shown" |
+| "Open chat" on a contact who never wrote? | Hide the button when `conversation_id` is `null` |
+| Birthday? | Day, month and year |
+
 ## Signup, login, team
 
 Design: [identity-and-access](../../openspec/changes/identity-and-access/design.md)

@@ -39,4 +39,4 @@ For any AI harness continuing this work. Read this file, then [AGENTS.md](../../
 - **Next with the PM:** milestone 1 goes to Claude Duet ([build plan](../plan/milestone-1.md)); then owners, the items in [open-questions](../open-questions.md).
 - The AI prompt and the handover reasons belong to the developer who builds `ai-agent-runtime`; don't ask the PM to review them.
 - When making milestones: assign tasks per company, Verde, Zorvv, Seven Sky ([roadmap](../plan/roadmap.md)). Seven Sky gives the UAE test number.
-- Task sheet: [tasks.xlsx](../plan/tasks.xlsx) (194 tasks), made by `scripts/export_tasks.py`. All features are marked "Ready". Owners not assigned yet.
+- Task sheet: [tasks.xlsx](../plan/tasks.xlsx) (195 tasks), made by `scripts/export_tasks.py`. All features are marked "Ready". Milestone 1 owners set 2026-12-25 ([team](../plan/team-start.md)); later milestones not yet.

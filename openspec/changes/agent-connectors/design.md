@@ -49,7 +49,7 @@ One item of each list `[PROPOSED]`:
 
 ```json
 { "id": "p1", "name": "iPhone 16", "price_aed": "3199.00", "description": "128 GB", "category": "Phones", "image_url": "https://…", "enabled": true }
-{ "id": "f1", "name": "Price list.pdf", "mime": "application/pdf", "size_bytes": 210344, "url": "https://…", "created_at": "2026-12-24T09:00:00Z" }
+{ "id": "f1", "name": "Price list", "mime": "application/pdf", "size_bytes": 210344, "url": "https://…", "created_at": "2026-12-24T09:00:00Z" }
 { "id": "i1", "name": "EMI questions", "description": "When a customer asks about paying monthly", "body": "…", "updated_at": "2026-12-24T09:00:00Z" }
 { "id": "o1", "title": "Eid offer", "description": "…", "discount_type": "percent", "discount_value": "10.00", "valid_from": "2027-03-01", "valid_to": "2027-03-15",
   "policy": null, "all_products": false, "product_ids": ["p1"], "enabled": true, "status": "scheduled" }
