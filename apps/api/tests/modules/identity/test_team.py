@@ -182,7 +182,9 @@ async def test_the_old_link_stops_before_the_new_email_is_out(
     assert (await people("Sara").post(f"/invites/{old}/accept")).status_code == 410
 
 
-async def test_cancelled(omar: Person, a: str, people: People, sends_emails: FakeEmail) -> None:
+async def test_cancelled_or_expired(
+    omar: Person, a: str, people: People, sends_emails: FakeEmail
+) -> None:
     token = await invited(omar, a, sends_emails, "sara@example.com")
     invite_id = (await team(omar, a))["invites"][0]["id"]
 

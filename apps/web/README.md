@@ -101,7 +101,7 @@ They are in `src/lib/api/<feature>.ts`; the login ones in `src/lib/auth/hooks.ts
 
 **Logging in while the login screens aren't there yet:** open http://localhost:8000/api/v1/local-login/as?email=omar@example.com, then make a business with `useCreateWorkspace`. More about the test login: [backend guide](../api/README.md#test-login-and-test-emails).
 
-**Chats to build with:** two commands play the customer, also for old chats and failed messages: [test customers](../api/README.md#test-customers).
+**Data to build with:** `uv run python -m app.dev demo` (in `apps/api`) makes a shop with a team, chats, contacts and products, and prints the links to open it as the admin or a salesperson. Two more commands play a customer, also for old chats and failed messages: [test customers](../api/README.md#test-customers).
 
 ## Types from the backend
 

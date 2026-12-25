@@ -1,5 +1,6 @@
 """Development commands that play the customer while Meta isn't connected.
 
+uv run python -m app.dev demo
 uv run python -m app.dev create-channels <business id>
 uv run python -m app.dev add-message <business id> whatsapp "Sara" --text "Hi" --days-ago 2
 """
@@ -12,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
 
+import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +22,7 @@ import app.jobs.registry  # noqa: F401
 from app.adapters.registry import get_storage
 from app.core.config import get_settings
 from app.core.db import get_engine, get_sessionmaker
+from app.demo import OMAR, SARA, make_demo
 from app.jobs.app import enqueue
 from app.modules.channels.models import ChannelAccount, WebhookEvent
 from app.modules.channels.service import add_test_channels
@@ -29,6 +32,7 @@ from app.ports.channel import InboundEvent, InboundMessage, Media, Recipient
 def read_command(words: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="python -m app.dev")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("demo", help="a shop with a team, chats and products")
     business = {"type": UUID, "help": "id of the business: in the web address after /w/"}
     channels = commands.add_parser("create-channels", help="connect one test channel of each kind")
     channels.add_argument("business", **business)
@@ -46,12 +50,31 @@ async def run(options: argparse.Namespace) -> None:
     if get_settings().environment == "production":
         raise SystemExit("These commands are only for development.")
     async with get_sessionmaker()() as session:
-        if options.command == "create-channels":
+        if options.command == "demo":
+            await _demo(session)
+        elif options.command == "create-channels":
             await add_test_channels(session, options.business)
             print("WhatsApp, Instagram and Messenger are connected (test channels).")
         else:
             await _add_message(session, options)
             print(f"{options.customer} wrote on {options.channel}.")
+
+
+async def _demo(session: AsyncSession) -> None:
+    api = f"{get_settings().api_url}/api/v1"
+
+    async def add_message(session: AsyncSession, message: argparse.Namespace) -> None:
+        await add_test_channels(session, message.business)
+        await _add_message(session, message)
+
+    async with httpx.AsyncClient(base_url=api) as client:
+        try:
+            made = await make_demo(client, session, add_message)
+        except httpx.ConnectError:
+            raise SystemExit("Start the API first: the demo uses it.") from None
+    print("The demo shop is ready." if made else "The demo shop is already there.")
+    for who, email in (("the admin", OMAR), ("a salesperson", SARA)):
+        print(f"Open it as {who}: {api}/local-login/as?email={email}")
 
 
 def _customer(channel: str, name: str) -> Recipient:

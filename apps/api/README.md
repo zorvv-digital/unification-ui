@@ -45,7 +45,9 @@ No account or key is needed: the settings in `.env.example` use stand-ins, which
 
 ## Test customers
 
-Meta isn't connected yet, so two commands play the customer. Take the business id from the web address, after `/w/`. The API must be running: it receives the message, and open screens update by themselves.
+Meta isn't connected yet, so these commands play the customer. Take the business id from the web address, after `/w/`. The API must be running: it receives the message, and open screens update by themselves.
+
+**Quickest start:** `uv run python -m app.dev demo` makes a shop with a team, chats, contacts and products, and prints the links to open it as the admin or as a salesperson.
 
 ```bash
 # 1. Once per business: a test WhatsApp, Instagram and Messenger
