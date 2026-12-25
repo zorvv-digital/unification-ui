@@ -69,6 +69,14 @@ Your replies get a "sent" tick but go nowhere.
 
 The real login and emails: set `AUTH_PROVIDER=supabase` and `EMAIL_SENDER=brevo` with their keys ([accounts and keys](../../docs/process/accounts-and-keys.md)).
 
+## Our admin panel
+
+Give one of us access. The person must have logged in once; nobody can do this from the app.
+
+```bash
+uv run python -m app.cli make-platform-admin <email>
+```
+
 ## Where things go
 
 | Folder | What |

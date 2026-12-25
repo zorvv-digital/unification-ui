@@ -35,6 +35,8 @@ Built like this. The PM can change any of them.
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | The message had no field for a location or a reaction | new field `location`; a reaction is its own message with the emoji in `text` and its target in `reply_to` |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Answer of claim, assign, release, converted, mark done | the changed chat, so the screen is right at once |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Filters `handed_over`, `ai`, `tag_id` | not there yet: they come with the AI and tags (milestone 3) |
+| [platform-admin](../openspec/changes/platform-admin/design.md) | Channel warning in the list | a lost connection always; a channel that was disconnected on purpose only if no other of its kind is connected |
+| [platform-admin](../openspec/changes/platform-admin/design.md) | A reply that a person queued just before the block | still leaves; replies of the AI and campaigns don't |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Deleted contact: hide the chat too | the chat has no `hidden_at` of its own; it is hidden while its contact is. Why: the two can never disagree |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Message that the customer deleted | we delete the text and the file; it stays in the chat as `unsupported` |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Reply that fails | "Waiting" comes back with the old time. Why: the customer still has no answer |
