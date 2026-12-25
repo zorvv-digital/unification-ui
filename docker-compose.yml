@@ -1,0 +1,44 @@
+# The whole app: http://localhost:3000. For development only: the password is public.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: unified
+    ports: ["5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d unified"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: apps/api
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/unified
+      WEB_URL: http://localhost:3000
+    ports: ["8000:8000"]
+    volumes: ["api-data:/app/.data"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build: apps/web
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  postgres:
+  api-data:

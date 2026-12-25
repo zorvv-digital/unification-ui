@@ -1,0 +1,46 @@
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+import app.jobs.registry  # noqa: F401
+from app.core.config import get_settings
+from app.core.db import get_engine
+from app.core.errors import add_error_handlers
+from app.core.logging import setup_logging
+from app.jobs.app import run_workers, stop
+from app.modules.health.router import router as health_router
+from app.realtime.router import router as realtime_router
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    setup_logging()
+    workers = asyncio.create_task(run_workers())
+    yield
+    await stop(workers)
+    await get_engine().dispose()
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title="Unified Platform API",
+        lifespan=lifespan,
+        openapi_url=None if settings.environment == "production" else "/openapi.json",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.web_url],
+        allow_methods=["*"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+    add_error_handlers(app)
+    app.include_router(health_router)
+    app.include_router(realtime_router)
+    return app
+
+
+app = create_app()

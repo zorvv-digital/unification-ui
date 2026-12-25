@@ -1,8 +1,8 @@
 ---
 title: System shape
 decision: proposed
-dev: not-started
-updated: 2026-12-17
+dev: done
+updated: 2026-12-25
 ---
 
 # System shape

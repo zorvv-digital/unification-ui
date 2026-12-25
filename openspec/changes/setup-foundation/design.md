@@ -49,7 +49,8 @@ apps/web/
   package.json  Dockerfile  .env.example
   src/app/                        Next.js routes (App Router)
   src/components/ui/              shadcn components
-  src/lib/api/                    schema.d.ts (generated) + client.ts
+  src/components/<feature>/       the team's screens, one folder per feature
+  src/lib/api/                    schema.d.ts (generated) + client.ts + <feature>.ts (its hooks)
   src/lib/realtime/               SSE client over `fetch` (Bearer header) with auto-reconnect + refetch
   public/manifest.webmanifest     PWA manifest + icons
   tests/ (Vitest)  e2e/ (Playwright)
@@ -62,6 +63,7 @@ Rule: a feature only touches `modules/<its feature>/`, its migrations and its ow
 ## Data model
 
 - Procrastinate's own tables (created by its migration, run through Alembic).
+- `job_errors` (`job_id`, `error`, `created_at`) `[PROPOSED]`. Why: Procrastinate keeps only the status of a failed job, not its error.
 - No business tables yet. Spec 2 adds `users` and `workspaces`.
 
 ## API endpoints
