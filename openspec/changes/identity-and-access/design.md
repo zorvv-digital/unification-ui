@@ -20,6 +20,7 @@ Behaviour here = `[CONFIRMED]` in docs unless marked. Column names, error codes,
 
 - Paths: `/api/v1/workspaces/{wid}/…`. Not a member → `404` (never reveals that the business exists).
 - Error body: `{ "error": "<code>", "message": "<text shown to the user>", "fields"?: {} }`. Messages follow [ux-messages](../../../docs/product/ux-messages.md): what happened + what to do next.
+- Lists: `{ "items": […], "next_cursor": "…"|null }` `[PROPOSED]`. Why: one shape, so the web needs one paging helper. Times: UTC ISO 8601; the web shows them in the business timezone.
 - Missing permission → `403 forbidden` + `permission`.
 - Permissions read per request, no cache. Why: a change by the admin works at once.
 
@@ -32,7 +33,7 @@ memberships  id · workspace_id FK · user_id FK · role ('owner'|'sales') · pe
              · status ('active'|'removed') · joined_at · last_used_at NULL · last_active_at NULL · removed_at NULL
              UNIQUE(workspace_id, user_id) · UNIQUE(workspace_id) WHERE role='owner'
 invites      id · workspace_id FK · email lowercased · permissions jsonb · token_hash UNIQUE
-             · status ('pending'|'accepted'|'cancelled') · invited_by · expires_at (+7 days) · created_at
+             · status ('pending'|'accepted'|'cancelled') · email_failed bool DEFAULT false · invited_by · expires_at (+7 days) · created_at
              UNIQUE(workspace_id, email) WHERE status='pending'
 ```
 
@@ -61,10 +62,11 @@ Owner has all, plus owner-only: team, business settings, AI controls, tags, cont
 | Method | Path | Who | Notes |
 |---|---|---|---|
 | POST | `/api/v1/workspaces` `{name, accepted_terms}` | logged in | `201 {id, name, role}`; creates owner membership in the same transaction |
-| GET | `/api/v1/me` | logged in | `{user, workspaces:[{id,name,role,status,timezone,permissions[],last_used_at}]}` |
+| GET | `/api/v1/me` | logged in | `{user:{id,name,email,email_verified,is_platform_admin}, workspaces:[{id,name,role,status,timezone,permissions[],last_used_at}]}` |
 | PUT | `/api/v1/me/current-workspace` `{workspace_id}` | member | sets `last_used_at` |
 | PATCH | `/workspaces/{wid}` `{name?, timezone?}` | owner | IANA timezone |
-| GET | `/workspaces/{wid}/members` | owner | `{members:[{id,name,email,status,last_active_at,permissions}], invites:[…], seats:{used,limit}}` |
+| GET | `/workspaces/{wid}/members` | owner | `{members:[{id,name,email,role,status,last_active_at,permissions,assigned_chats}], invites:[{id,email,status,expires_at,email_failed}], seats:{used,limit}}` `[PROPOSED]` fields: `assigned_chats` for the remove confirm (0 until unified-inbox 4.1), `email_failed` for "Email not sent. Resend" |
+| GET | `/workspaces/{wid}/members/names` | member | `{items:[{id,name}]}`, active only, no emails `[PROPOSED]`. Why: the inbox "assigned person" filter and assign menu need names, and `/members` is owner only |
 | POST | `/workspaces/{wid}/invites` `{email, permissions?}` | owner | `201`; sends the email |
 | POST | `/workspaces/{wid}/invites/{id}/resend` | owner | new token, 7 days again |
 | DELETE | `/workspaces/{wid}/invites/{id}` | owner | cancel |
@@ -103,7 +105,7 @@ Owner has all, plus owner-only: team, business settings, AI controls, tags, cont
 
 - `409 already_member`, `409 email_mismatch`, `410 invite_invalid`, `403 limit_reached`, `422 validation_error`.
 - Invite to an email with a pending invite → resend it, no second row.
-- Invite to a removed member → offer Restore instead.
+- Invite to a removed member → `409 member_removed` + `member_id`; the web offers Restore `[PROPOSED]`.
 - Double-click on create business (same user + name ≤ 60 s) → returns the first one.
 - Removed person still logged in → next request `404` → app reloads `/me` and opens another business or `/signup/business`.
 - The owner can't be removed.

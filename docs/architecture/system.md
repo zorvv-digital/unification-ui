@@ -15,11 +15,12 @@ updated: 2026-12-17
 Browser (PWA) ──► Caddy (HTTPS) ──► web: Next.js
                                 └─► api: FastAPI ◄── Meta webhooks
                                         │
-                     worker (jobs) ◄──► Postgres (data + queue + notifications)
+                                        │   (+ background jobs, live updates)
+                                        ├──► Postgres (data + job queue)
                                         │
                          ports ──► Meta APIs · LLM providers · connectors
 ```
 
-- Three processes: `web`, `api` and `worker`.
-- Postgres stores the data, the job queue and live-update notifications, so we don't need Redis.
+- `[CONFIRMED]` (2026-12-24) Two processes: `web` and `api`. One `api` server; background jobs and live updates run inside it.
+- Postgres stores the data and the job queue, so we don't need Redis.
 - Everything runs on one VPS with Docker Compose.

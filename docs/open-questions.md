@@ -10,10 +10,10 @@ updated: 2026-12-24
 
 Unknowns and proposals waiting for the project owner. When one is answered, record it as `[CONFIRMED]` in the right doc and remove it from this list.
 
-1. Project setup: five choices D10–D14 ([design](../openspec/changes/setup-foundation/design.md)); recommendation: Node 24 instead of the drafted Node 22 (support ends April 2027), the rest as drafted.
-2. Meta connection: Channels page layout and "Connection lost" warning shown 2026-12-24, not answered yet.
+1. Meta connection: using the phone app and our app on one number is a must (`[CONFIRMED]`), very likely works in the UAE ([research](research/meta-platform.md)), but Meta has no official country list. Needs an early test with a real UAE number; Seven Sky will be asked for it ([tasks per company](plan/roadmap.md)).
+2. Meta connection: which email address goes on the "Delete your data" page?
 3. Unified inbox: on Instagram/Messenger between 24 hours and 7 days, is the "Reply with AI" draft button off too? ([inbox](product/features/unified-inbox.md)) The spec keeps it off until decided.
-4. Audit log, monitoring and Meta's data deletion callback were never discussed, so they have no spec. Meta requires the deletion callback.
+4. Audit log and error monitoring were never discussed, so they have no spec.
 5. Contact details for "Contact us" messages (blocked account, limit reached).
 
 ## Small choices made while writing the specs `[PROPOSED]`
@@ -22,6 +22,7 @@ Developers can start with these; the PM can change any of them.
 
 | Spec | Choice | Proposed |
 |---|---|---|
+| [Screens and APIs](plan/screens-and-apis.md) | Fields added so each screen gets what it shows: team names for assigning, chats per person, contacts per field, message shape, channel status, list shape | as written in the designs |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) V1 | CSV row with the name of an existing product | updates that product |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) V2 | Images in the CSV | not in v1; added in the app |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) V3 | "Edit knowledge" replaces R8 and the instructions part of R7 | yes (also in identity-and-access V1) |
@@ -50,7 +51,7 @@ Developers can start with these; the PM can change any of them.
 | [platform-admin](../openspec/changes/platform-admin/design.md) V1 | Can the team of a blocked business still open old chats? | No: only the blocked message is shown |
 | [platform-admin](../openspec/changes/platform-admin/design.md) V2 | Contact shown in "Contact us" | one support email or WhatsApp number, to be given by the PM |
 | [platform-ops](../openspec/changes/platform-ops/design.md) V1 | Show the start of the customer's message on the alert | yes, first 100 characters; it is visible on a locked phone |
-| [platform-ops](../openspec/changes/platform-ops/design.md) V2 | Audit log, monitoring, Meta data deletion callback | discuss before writing a spec |
+| [platform-ops](../openspec/changes/platform-ops/design.md) V2 | Audit log, monitoring | discuss before writing a spec |
 | [playground](../openspec/changes/playground/design.md) V1 | Playground chat | each person has their own |
 | [playground](../openspec/changes/playground/design.md) V2 | "Undo" next to an update | same as revert to the previous version |
 | [tagging](../openspec/changes/tagging/design.md) V1 | Default tags | Electronics, Fashion, Home |

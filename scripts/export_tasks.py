@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/plan/tasks.xlsx"
 # build order, sheet name, readiness
 CHANGES = [
-    ("setup-foundation", "Project setup", "Waiting: 5 choices"),
+    ("setup-foundation", "Project setup", "Ready"),
     ("identity-and-access", "Login & team", "Ready"),
-    ("meta-channel-connection", "Meta connection", "Waiting: planning"),
+    ("meta-channel-connection", "Meta connection", "Ready"),
     ("contacts", "Contacts", "Ready"),
     ("unified-inbox", "Unified inbox", "Ready"),
     ("ai-agent-runtime", "AI agent & controls", "Ready"),

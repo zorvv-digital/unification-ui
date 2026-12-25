@@ -11,3 +11,5 @@
 | `demo/openspec-root/` | The OpenSpec specs and changes from the demo period (mock Gmail, connectors UI). |
 
 `[CONFIRMED]` The real product is being built from scratch. These demos stay in the repo only as a visual reference.
+
+`[CONFIRMED]` (PM, 2026-12-25) They are the **design inspiration** for the new screens: [what to look at](../docs/plan/screens-and-apis.md#look-and-feel).

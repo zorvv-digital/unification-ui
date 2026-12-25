@@ -34,9 +34,9 @@ If the connection drops, the browser SHALL reconnect automatically. After reconn
 - **WHEN** the stream disconnects, and a message arrives while it is disconnected
 - **THEN** the browser reconnects automatically, and after reconnecting, the message is visible without a manual page refresh
 
-### Requirement: Events published from the worker reach the browser
-Events published by the background worker process SHALL be delivered the same way as events published by the API process.
+### Requirement: Events published from background jobs reach the browser
+Events published by a background job SHALL be delivered the same way as events published by a web request.
 
-#### Scenario: Worker publishes
+#### Scenario: Job publishes
 - **WHEN** a background job publishes `message.created` for business A
 - **THEN** connected business A users receive it within 2 seconds

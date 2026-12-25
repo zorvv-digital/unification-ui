@@ -7,7 +7,7 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 - [ ] 1.1 Migration: conversations, messages, attachments, conversation_reads, quick_replies — TBD · 2h · contacts 1.1, meta-channel-connection · uniques, indexes
 - [ ] 1.2 process_event for text on three channels with hooks to contacts, tagging, AI — TBD · 4h · 1.1, contacts 1.2 · First message, Duplicate, Each channel
 - [ ] 1.3 Other message types, quotes, phone-app messages, deletes — TBD · 4h · 1.2 · fixture per type
-- [ ] 1.4 Storage port, adapter, fake, download_media job — TBD · 3h · 1.2 · stored, failed
+- [ ] 1.4 download_media job, using the Storage port from agent-connectors 1.2 — TBD · 3h · 1.2, agent-connectors 1.2 · stored, failed
 - [ ] 1.5 Status updates, forward only — TBD · 2h · 1.2 · Out of order
 
 ## 2. Read

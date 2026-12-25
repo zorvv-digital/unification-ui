@@ -55,7 +55,7 @@ A campaign SHALL be sent now or scheduled; it SHALL be editable and cancellable 
 - **THEN** the remaining 9 are not sent; the message says so
 
 #### Scenario: Restart
-- **WHEN** the worker restarts while sending
+- **WHEN** the backend restarts while sending
 - **THEN** sending continues and nobody gets it twice
 
 ### Requirement: Results and reuse

@@ -6,7 +6,7 @@ One file per decision.
 
 | # | Decision | Decision status |
 |---|---|---|
-| [0001](0001-tech-stack.md) | Tech stack: FastAPI, Postgres, Next.js, separate apps, Docker or direct, TDD + CI | confirmed |
+| [0001](0001-tech-stack.md) | Tech stack: FastAPI, Postgres, Next.js, separate apps, Docker or direct, TDD + CI | mixed |
 | [0002](0002-agent-framework.md) | Agent framework: Agno | confirmed |
 | [0003](0003-llm-provider.md) | LLM provider configurable per business, stored in the DB | confirmed |
 | [0004](0004-pricing-model.md) | Yearly pricing for now; code checks allowances | confirmed |

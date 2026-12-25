@@ -32,6 +32,10 @@ Import SHALL save the valid rows and list each invalid row with its reason.
 - **WHEN** a file has 197 valid rows and 3 with a wrong price
 - **THEN** 197 are saved and the 3 rows are listed with reasons
 
+#### Scenario: Over limit
+- **WHEN** a file adds 300 new products and the business has room for 120
+- **THEN** `403 limit_reached` before anything is saved; the message shows both numbers
+
 #### Scenario: Not a CSV
 - **WHEN** the file can't be read as CSV
 - **THEN** nothing is saved; the message says to use the template
