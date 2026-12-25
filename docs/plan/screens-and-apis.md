@@ -27,9 +27,11 @@ updated: 2026-12-25
 **Rules**
 1. Screens never call an address by hand and never invent a field. They use the hooks.
 2. CI fails when the generated types don't match the backend. Why: a changed field is noticed the same day.
-3. A change to a request or answer: one pull request changes the design, this page, the backend, the types and the hooks. Its title starts with **"API change:"** and it names the screens it touches.
-4. Something missing for a screen: write it in [open questions](../open-questions.md) and tell the other side. Don't work around it in the screen.
-5. The backend decides, the screen shows. Permissions, limits and the reply window are always checked in the backend. The screen hides or switches off what isn't allowed.
+3. After claim, assign, release, converted, mark done, block, unblock, restore: the answer is the changed chat, business or person `[PROPOSED]`. The hooks load the lists again by themselves.
+4. Permissions are a list of the keys that are on, everywhere. When a switch changes, send the whole new list `[PROPOSED]`.
+5. A change to a request or answer: one pull request changes the design, this page, the backend, the types and the hooks. Its title starts with **"API change:"** and it names the screens it touches.
+6. Something missing for a screen: write it in [open questions](../open-questions.md) and tell the other side. Don't work around it in the screen.
+7. The backend decides, the screen shows. Permissions, limits and the reply window are always checked in the backend. The screen hides or switches off what isn't allowed.
 
 ## Look and feel
 
@@ -82,7 +84,7 @@ See it running: in `archive/demo/saas-inbox` or `archive/demo/demo-unified-inbox
 | Save button or automatic? | Forms: a Save button. Switches: saved at once, with a short message |
 | Leaving a form with unsaved changes? | Ask: "Leave without saving?" |
 | Deleting something without a text in the design (product, instruction, offer, quick reply)? | "Delete '<name>'? This can't be undone." → Cancel · Delete |
-| Message types in a chat? | Image: small picture, click for large. PDF and other files: name + download. Voice: play button. Video: player. Sticker: picture. Location: link to the map. Reaction: small emoji on the message. Anything else: "This message type can't be shown" |
+| Message types in a chat? | Image: small picture, click for large. PDF and other files: name + download. Voice: play button. Video: player. Sticker: picture. Location: link to the map, from `location.latitude`, `location.longitude`. Reaction: small emoji on the message; it arrives as its own message, the emoji in `text`, the message it belongs to in `reply_to.id`. Anything else: "This message type can't be shown" |
 | "Open chat" on a contact who never wrote? | Hide the button when `conversation_id` is `null` |
 | Birthday? | Day, month and year |
 

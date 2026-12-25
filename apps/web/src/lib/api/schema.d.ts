@@ -38,10 +38,1172 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Me */
+    get: operations["get_me_api_v1_me_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/current-workspace": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set Current Workspace
+     * @description Remember the business that opens after the next login.
+     */
+    put: operations["set_current_workspace_api_v1_me_current_workspace_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Workspace */
+    post: operations["create_workspace_api_v1_workspaces_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Change Workspace */
+    patch: operations["change_workspace_api_v1_workspaces__wid__patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/members": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Team */
+    get: operations["get_team_api_v1_workspaces__wid__members_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/members/names": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Member Names */
+    get: operations["get_member_names_api_v1_workspaces__wid__members_names_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/members/{member_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove Member
+     * @description Can be undone. The person's chats become unassigned.
+     */
+    delete: operations["remove_member_api_v1_workspaces__wid__members__member_id__delete"];
+    options?: never;
+    head?: never;
+    /** Change Permissions */
+    patch: operations["change_permissions_api_v1_workspaces__wid__members__member_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/members/{member_id}/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Restore Member */
+    post: operations["restore_member_api_v1_workspaces__wid__members__member_id__restore_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/invites": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Invite */
+    post: operations["invite_api_v1_workspaces__wid__invites_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/invites/{invite_id}/resend": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resend Invite
+     * @description A new link for 7 days; the old one stops working.
+     */
+    post: operations["resend_invite_api_v1_workspaces__wid__invites__invite_id__resend_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/invites/{invite_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Cancel Invite */
+    delete: operations["cancel_invite_api_v1_workspaces__wid__invites__invite_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/invites/{token}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preview Invite
+     * @description Works without login.
+     */
+    get: operations["preview_invite_api_v1_invites__token__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/invites/{token}/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Accept Invite */
+    post: operations["accept_invite_api_v1_invites__token__accept_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Conversations
+     * @description Newest message first, 50 per page. A filter that is left out or false is off.
+     */
+    get: operations["list_conversations_api_v1_workspaces__wid__conversations_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Conversation */
+    get: operations["get_conversation_api_v1_workspaces__wid__conversations__conversation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/messages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Messages
+     * @description Newest first, 50 per page.
+     */
+    get: operations["list_messages_api_v1_workspaces__wid__conversations__conversation_id__messages_get"];
+    put?: never;
+    /**
+     * Send Message
+     * @description Saved and queued; ticks and failures follow as live updates.
+     */
+    post: operations["send_message_api_v1_workspaces__wid__conversations__conversation_id__messages_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mark Read */
+    post: operations["mark_read_api_v1_workspaces__wid__conversations__conversation_id__read_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/messages/{message_id}/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retry Message
+     * @description Only for `status: failed`.
+     */
+    post: operations["retry_message_api_v1_workspaces__wid__messages__message_id__retry_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/notes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add Note
+     * @description Only the team sees it; it is never sent to the customer.
+     */
+    post: operations["add_note_api_v1_workspaces__wid__conversations__conversation_id__notes_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/typing": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Typing
+     * @description A person is typing.
+     */
+    post: operations["typing_api_v1_workspaces__wid__conversations__conversation_id__typing_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload
+     * @description JPG, PNG up to 5 MB, PDF up to 25 MB. Send the `upload_id` with the message.
+     */
+    post: operations["upload_api_v1_workspaces__wid__uploads_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/waiting/done": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mark Done
+     * @description Hides the waiting badge until the customer writes again.
+     */
+    post: operations["mark_done_api_v1_workspaces__wid__conversations__conversation_id__waiting_done_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/converted": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Set Converted */
+    put: operations["set_converted_api_v1_workspaces__wid__conversations__conversation_id__converted_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/claim": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Claim
+     * @description `409 already_assigned` when someone else was faster.
+     */
+    post: operations["claim_api_v1_workspaces__wid__conversations__conversation_id__claim_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/assignee": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Assign */
+    put: operations["assign_api_v1_workspaces__wid__conversations__conversation_id__assignee_put"];
+    post?: never;
+    /** Release */
+    delete: operations["release_api_v1_workspaces__wid__conversations__conversation_id__assignee_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/quick-replies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Quick Replies */
+    get: operations["list_quick_replies_api_v1_workspaces__wid__quick_replies_get"];
+    put?: never;
+    /** Add Quick Reply */
+    post: operations["add_quick_reply_api_v1_workspaces__wid__quick_replies_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/quick-replies/{quick_reply_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Quick Reply */
+    delete: operations["delete_quick_reply_api_v1_workspaces__wid__quick_replies__quick_reply_id__delete"];
+    options?: never;
+    head?: never;
+    /** Change Quick Reply */
+    patch: operations["change_quick_reply_api_v1_workspaces__wid__quick_replies__quick_reply_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/contacts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Contacts
+     * @description Newest message first, 50 per page.
+     */
+    get: operations["list_contacts_api_v1_workspaces__wid__contacts_get"];
+    put?: never;
+    /**
+     * Add Contact
+     * @description WhatsApp only. `409 contact_exists` holds the `contact_id` of the existing one.
+     */
+    post: operations["add_contact_api_v1_workspaces__wid__contacts_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/contacts/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export Contacts
+     * @description Same filters as the list.
+     */
+    get: operations["export_contacts_api_v1_workspaces__wid__contacts_export_csv_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/contacts/{contact_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Contact */
+    get: operations["get_contact_api_v1_workspaces__wid__contacts__contact_id__get"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete Contact
+     * @description Hides the contact and the chat; both come back when the customer writes again.
+     */
+    delete: operations["delete_contact_api_v1_workspaces__wid__contacts__contact_id__delete"];
+    options?: never;
+    head?: never;
+    /** Change Contact */
+    patch: operations["change_contact_api_v1_workspaces__wid__contacts__contact_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/contact-fields": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Contact Fields */
+    get: operations["list_contact_fields_api_v1_workspaces__wid__contact_fields_get"];
+    put?: never;
+    /** Add Contact Field */
+    post: operations["add_contact_field_api_v1_workspaces__wid__contact_fields_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/contact-fields/{field_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete Contact Field
+     * @description Also removes its value from every contact.
+     */
+    delete: operations["delete_contact_field_api_v1_workspaces__wid__contact_fields__field_id__delete"];
+    options?: never;
+    head?: never;
+    /** Change Contact Field */
+    patch: operations["change_contact_field_api_v1_workspaces__wid__contact_fields__field_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Products
+     * @description By name, 50 per page.
+     */
+    get: operations["list_products_api_v1_workspaces__wid__products_get"];
+    put?: never;
+    /** Add Product */
+    post: operations["add_product_api_v1_workspaces__wid__products_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/products/import-template.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Import Template */
+    get: operations["get_import_template_api_v1_workspaces__wid__products_import_template_csv_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/products/import": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Import Products */
+    post: operations["import_products_api_v1_workspaces__wid__products_import_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/products/imports/{import_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Import
+     * @description Ask again every 2 seconds while it is `running`.
+     */
+    get: operations["get_import_api_v1_workspaces__wid__products_imports__import_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/products/{product_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Product */
+    delete: operations["delete_product_api_v1_workspaces__wid__products__product_id__delete"];
+    options?: never;
+    head?: never;
+    /** Change Product */
+    patch: operations["change_product_api_v1_workspaces__wid__products__product_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/products/{product_id}/image": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Set Product Image
+     * @description JPG or PNG up to 5 MB. Replaces the old picture.
+     */
+    post: operations["set_product_image_api_v1_workspaces__wid__products__product_id__image_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/files": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Files */
+    get: operations["list_files_api_v1_workspaces__wid__files_get"];
+    put?: never;
+    /**
+     * Upload File
+     * @description PDF up to 25 MB, JPG or PNG up to 5 MB.
+     */
+    post: operations["upload_file_api_v1_workspaces__wid__files_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/files/{file_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete File */
+    delete: operations["delete_file_api_v1_workspaces__wid__files__file_id__delete"];
+    options?: never;
+    head?: never;
+    /** Rename File */
+    patch: operations["rename_file_api_v1_workspaces__wid__files__file_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/instructions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Instructions */
+    get: operations["list_instructions_api_v1_workspaces__wid__instructions_get"];
+    put?: never;
+    /** Add Instruction */
+    post: operations["add_instruction_api_v1_workspaces__wid__instructions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/instructions/{instruction_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Instruction */
+    delete: operations["delete_instruction_api_v1_workspaces__wid__instructions__instruction_id__delete"];
+    options?: never;
+    head?: never;
+    /** Change Instruction */
+    patch: operations["change_instruction_api_v1_workspaces__wid__instructions__instruction_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/offers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Offers */
+    get: operations["list_offers_api_v1_workspaces__wid__offers_get"];
+    put?: never;
+    /** Add Offer */
+    post: operations["add_offer_api_v1_workspaces__wid__offers_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/offers/{offer_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Offer */
+    delete: operations["delete_offer_api_v1_workspaces__wid__offers__offer_id__delete"];
+    options?: never;
+    head?: never;
+    /** Change Offer */
+    patch: operations["change_offer_api_v1_workspaces__wid__offers__offer_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/admin/workspaces": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Workspaces */
+    get: operations["list_workspaces_api_v1_admin_workspaces_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/workspaces/{workspace_id}/limits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Limits */
+    get: operations["get_limits_api_v1_admin_workspaces__workspace_id__limits_get"];
+    /** Change Limits */
+    put: operations["change_limits_api_v1_admin_workspaces__workspace_id__limits_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/workspaces/{workspace_id}/block": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Block */
+    post: operations["block_api_v1_admin_workspaces__workspace_id__block_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/workspaces/{workspace_id}/unblock": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Unblock */
+    post: operations["unblock_api_v1_admin_workspaces__workspace_id__unblock_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AdminWorkspace */
+    AdminWorkspace: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Owner Email */
+      owner_email: string;
+      members: components["schemas"]["Usage"];
+      /** Ai Replies This Month */
+      ai_replies_this_month: number;
+      channels: components["schemas"]["Channels"];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "blocked";
+    };
+    /** Assignee */
+    Assignee: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+    };
+    /** Attachment */
+    Attachment: {
+      /** Name */
+      name: string | null;
+      /** Mime */
+      mime: string;
+      /** Size Bytes */
+      size_bytes: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending" | "stored" | "failed";
+      /** Url */
+      url: string | null;
+    };
+    /** Body_import_products_api_v1_workspaces__wid__products_import_post */
+    Body_import_products_api_v1_workspaces__wid__products_import_post: {
+      /**
+       * File
+       * Format: binary
+       */
+      file: string;
+    };
+    /** Body_set_product_image_api_v1_workspaces__wid__products__product_id__image_post */
+    Body_set_product_image_api_v1_workspaces__wid__products__product_id__image_post: {
+      /**
+       * File
+       * Format: binary
+       */
+      file: string;
+    };
+    /** Body_upload_api_v1_workspaces__wid__uploads_post */
+    Body_upload_api_v1_workspaces__wid__uploads_post: {
+      /**
+       * File
+       * Format: binary
+       */
+      file: string;
+    };
+    /** Body_upload_file_api_v1_workspaces__wid__files_post */
+    Body_upload_file_api_v1_workspaces__wid__files_post: {
+      /**
+       * File
+       * Format: binary
+       */
+      file: string;
+    };
+    /** Channels */
+    Channels: {
+      /** Connected */
+      connected: number;
+      /** Disconnected */
+      disconnected: ("whatsapp" | "instagram" | "messenger")[];
+    };
+    /** Contact */
+    Contact: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Channel
+       * @enum {string}
+       */
+      channel: "whatsapp" | "instagram" | "messenger";
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string | null;
+      /** Birthday */
+      birthday: string | null;
+      /** Agreed To Offers */
+      agreed_to_offers: boolean;
+      /** Tags */
+      tags: components["schemas"]["Tag"][];
+      /** Fields */
+      fields: {
+        [key: string]: string;
+      };
+      /** Last Message At */
+      last_message_at: string | null;
+      /** Conversation Id */
+      conversation_id: string | null;
+    };
+    /** ContactChange */
+    ContactChange: {
+      /** Name */
+      name?: string | null;
+      /** Birthday */
+      birthday?: string | null;
+      /** Fields */
+      fields?: {
+        [key: string]: string | null;
+      } | null;
+      /** Agreed To Offers */
+      agreed_to_offers?: boolean | null;
+    };
+    /** ContactField */
+    ContactField: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Label */
+      label: string;
+      /** Position */
+      position: number;
+      /** Contacts With Value */
+      contacts_with_value: number;
+    };
+    /** ContactFieldChange */
+    ContactFieldChange: {
+      /** Label */
+      label?: string | null;
+      /** Position */
+      position?: number | null;
+    };
+    /** ContactFields */
+    ContactFields: {
+      /** Items */
+      items: components["schemas"]["ContactField"][];
+      /** Used */
+      used: number;
+      /** Limit */
+      limit: number;
+    };
+    /** Conversation */
+    Conversation: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Channel
+       * @enum {string}
+       */
+      channel: "whatsapp" | "instagram" | "messenger";
+      /**
+       * Channel Status
+       * @enum {string}
+       */
+      channel_status: "connected" | "disconnected";
+      contact: components["schemas"]["ConversationContact"];
+      last_message: components["schemas"]["LastMessage"] | null;
+      /** Unread */
+      unread: number;
+      /** Waiting Since */
+      waiting_since: string | null;
+      assigned_to: components["schemas"]["Assignee"] | null;
+      /** Converted */
+      converted: boolean;
+      /** Tags */
+      tags: components["schemas"]["Tag"][];
+      reply: components["schemas"]["Reply"];
+      /** Ai */
+      ai?: null;
+    };
+    /** ConversationContact */
+    ConversationContact: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string | null;
+    };
+    /** Converted */
+    Converted: {
+      /** Converted */
+      converted: boolean;
+    };
+    /** CurrentWorkspace */
+    CurrentWorkspace: {
+      /**
+       * Workspace Id
+       * Format: uuid
+       */
+      workspace_id: string;
+    };
+    /** Error */
+    Error: {
+      /** Code */
+      code: string;
+      /** Message */
+      message: string;
+    };
+    /** ErrorBody */
+    ErrorBody: {
+      /** Error */
+      error: string;
+      /** Message */
+      message: string;
+      /** Fields */
+      fields?: {
+        [key: string]: string;
+      } | null;
+    };
+    /** File */
+    File: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Mime */
+      mime: string;
+      /** Size Bytes */
+      size_bytes: number;
+      /** Url */
+      url: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** FileChange */
+    FileChange: {
+      /** Name */
+      name: string;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -60,6 +1222,721 @@ export interface components {
        */
       database: "ok" | "unreachable";
     };
+    /** ImportStarted */
+    ImportStarted: {
+      /**
+       * Import Id
+       * Format: uuid
+       */
+      import_id: string;
+    };
+    /** Instruction */
+    Instruction: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Description */
+      description: string;
+      /** Body */
+      body: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** InstructionChange */
+    InstructionChange: {
+      /** Name */
+      name?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Body */
+      body?: string | null;
+    };
+    /** Invite */
+    Invite: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Email */
+      email: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending" | "accepted" | "cancelled";
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Email Failed */
+      email_failed: boolean;
+    };
+    /** InvitePreview */
+    InvitePreview: {
+      /** Workspace Name */
+      workspace_name: string;
+      /** Email */
+      email: string;
+    };
+    /** JoinedWorkspace */
+    JoinedWorkspace: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "owner" | "sales";
+    };
+    /** LastMessage */
+    LastMessage: {
+      /** Text */
+      text: string;
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: "in" | "out" | "note";
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
+    };
+    /** Limits */
+    Limits: {
+      members: components["schemas"]["Usage"];
+      products: components["schemas"]["Usage"];
+      files: components["schemas"]["Usage"];
+      instructions: components["schemas"]["Usage"];
+      tags: components["schemas"]["Usage"];
+      contact_fields: components["schemas"]["Usage"];
+    };
+    /**
+     * LimitsChange
+     * @description Only the changed ones.
+     */
+    LimitsChange: {
+      /** Members */
+      members?: number | null;
+      /** Products */
+      products?: number | null;
+      /** Files */
+      files?: number | null;
+      /** Instructions */
+      instructions?: number | null;
+      /** Tags */
+      tags?: number | null;
+      /** Contact Fields */
+      contact_fields?: number | null;
+    };
+    /** Location */
+    Location: {
+      /** Latitude */
+      latitude: number;
+      /** Longitude */
+      longitude: number;
+    };
+    /** Me */
+    Me: {
+      user: components["schemas"]["User"];
+      /** Workspaces */
+      workspaces: components["schemas"]["Workspace"][];
+    };
+    /** Member */
+    Member: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Email */
+      email: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "owner" | "sales";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "removed";
+      /** Last Active At */
+      last_active_at: string | null;
+      /** Permissions */
+      permissions: (
+        | "chats.view_history"
+        | "chats.reply"
+        | "chats.assign_others"
+        | "contacts.view_phone"
+        | "contacts.export"
+        | "campaigns.manage"
+        | "agent.edit"
+        | "files.upload"
+        | "channels.manage"
+        | "dashboard.view"
+        | "knowledge.edit"
+        | "offers.edit"
+        | "contacts.delete"
+      )[];
+      /** Assigned Chats */
+      assigned_chats: number;
+    };
+    /** MemberName */
+    MemberName: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+    };
+    /** MemberNames */
+    MemberNames: {
+      /** Items */
+      items: components["schemas"]["MemberName"][];
+    };
+    /** Message */
+    Message: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Conversation Id
+       * Format: uuid
+       */
+      conversation_id: string;
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: "in" | "out" | "note";
+      sender: components["schemas"]["Sender"];
+      /**
+       * Type
+       * @enum {string}
+       */
+      type:
+        | "text"
+        | "image"
+        | "video"
+        | "audio"
+        | "document"
+        | "sticker"
+        | "location"
+        | "reaction"
+        | "template"
+        | "unsupported";
+      /** Text */
+      text: string | null;
+      reply_to: components["schemas"]["Quote"] | null;
+      attachment: components["schemas"]["Attachment"] | null;
+      location: components["schemas"]["Location"] | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "received" | "queued" | "sent" | "delivered" | "read" | "failed";
+      error: components["schemas"]["Error"] | null;
+      /** Client Id */
+      client_id: string | null;
+      /**
+       * Sent At
+       * Format: date-time
+       */
+      sent_at: string;
+    };
+    /** NewAssignee */
+    NewAssignee: {
+      /**
+       * Member Id
+       * Format: uuid
+       */
+      member_id: string;
+    };
+    /** NewContact */
+    NewContact: {
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string;
+      /**
+       * Agreed To Offers
+       * @default false
+       */
+      agreed_to_offers: boolean;
+    };
+    /** NewContactField */
+    NewContactField: {
+      /** Label */
+      label: string;
+    };
+    /** NewInstruction */
+    NewInstruction: {
+      /** Name */
+      name: string;
+      /** Description */
+      description: string;
+      /** Body */
+      body: string;
+    };
+    /** NewInvite */
+    NewInvite: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /** Permissions */
+      permissions?:
+        | (
+            | "chats.view_history"
+            | "chats.reply"
+            | "chats.assign_others"
+            | "contacts.view_phone"
+            | "contacts.export"
+            | "campaigns.manage"
+            | "agent.edit"
+            | "files.upload"
+            | "channels.manage"
+            | "dashboard.view"
+            | "knowledge.edit"
+            | "offers.edit"
+            | "contacts.delete"
+          )[]
+        | null;
+    };
+    /** NewMessage */
+    NewMessage: {
+      /**
+       * Type
+       * @enum {string}
+       */
+      type: "text" | "image" | "document";
+      /** Text */
+      text?: string | null;
+      /** Upload Id */
+      upload_id?: string | null;
+      /** Reply To Id */
+      reply_to_id?: string | null;
+      /** Client Id */
+      client_id: string;
+    };
+    /** NewNote */
+    NewNote: {
+      /** Text */
+      text: string;
+    };
+    /** NewOffer */
+    NewOffer: {
+      /** Title */
+      title: string;
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /**
+       * Discount Type
+       * @enum {string}
+       */
+      discount_type: "percent" | "aed";
+      /** Discount Value */
+      discount_value: number | string;
+      /** Valid From */
+      valid_from?: string | null;
+      /**
+       * Valid To
+       * Format: date
+       */
+      valid_to: string;
+      /** Policy */
+      policy?: string | null;
+      /**
+       * All Products
+       * @default true
+       */
+      all_products: boolean;
+      /**
+       * Product Ids
+       * @default []
+       */
+      product_ids: string[];
+      /**
+       * Enabled
+       * @default true
+       */
+      enabled: boolean;
+    };
+    /** NewProduct */
+    NewProduct: {
+      /** Name */
+      name: string;
+      /** Price Aed */
+      price_aed?: number | string | null;
+      /** Description */
+      description?: string | null;
+      /** Category */
+      category?: string | null;
+      /**
+       * Enabled
+       * @default true
+       */
+      enabled: boolean;
+    };
+    /** NewQuickReply */
+    NewQuickReply: {
+      /** Title */
+      title: string;
+      /** Body */
+      body: string;
+    };
+    /** NewWorkspace */
+    NewWorkspace: {
+      /** Name */
+      name: string;
+      /** Accepted Terms */
+      accepted_terms: boolean;
+    };
+    /** Offer */
+    Offer: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      /**
+       * Discount Type
+       * @enum {string}
+       */
+      discount_type: "percent" | "aed";
+      /** Discount Value */
+      discount_value: string;
+      /**
+       * Valid From
+       * Format: date
+       */
+      valid_from: string;
+      /**
+       * Valid To
+       * Format: date
+       */
+      valid_to: string;
+      /** Policy */
+      policy: string | null;
+      /** All Products */
+      all_products: boolean;
+      /** Product Ids */
+      product_ids: string[];
+      /** Enabled */
+      enabled: boolean;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "scheduled" | "expired" | "off";
+    };
+    /** OfferChange */
+    OfferChange: {
+      /** Title */
+      title?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Discount Type */
+      discount_type?: ("percent" | "aed") | null;
+      /** Discount Value */
+      discount_value?: number | string | null;
+      /** Valid From */
+      valid_from?: string | null;
+      /** Valid To */
+      valid_to?: string | null;
+      /** Policy */
+      policy?: string | null;
+      /** All Products */
+      all_products?: boolean | null;
+      /** Product Ids */
+      product_ids?: string[] | null;
+      /** Enabled */
+      enabled?: boolean | null;
+    };
+    /** Page[AdminWorkspace] */
+    Page_AdminWorkspace_: {
+      /** Items */
+      items: components["schemas"]["AdminWorkspace"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[Contact] */
+    Page_Contact_: {
+      /** Items */
+      items: components["schemas"]["Contact"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[Conversation] */
+    Page_Conversation_: {
+      /** Items */
+      items: components["schemas"]["Conversation"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[File] */
+    Page_File_: {
+      /** Items */
+      items: components["schemas"]["File"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[Instruction] */
+    Page_Instruction_: {
+      /** Items */
+      items: components["schemas"]["Instruction"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[Message] */
+    Page_Message_: {
+      /** Items */
+      items: components["schemas"]["Message"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[Offer] */
+    Page_Offer_: {
+      /** Items */
+      items: components["schemas"]["Offer"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[Product] */
+    Page_Product_: {
+      /** Items */
+      items: components["schemas"]["Product"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** PermissionsChange */
+    PermissionsChange: {
+      /** Permissions */
+      permissions: (
+        | "chats.view_history"
+        | "chats.reply"
+        | "chats.assign_others"
+        | "contacts.view_phone"
+        | "contacts.export"
+        | "campaigns.manage"
+        | "agent.edit"
+        | "files.upload"
+        | "channels.manage"
+        | "dashboard.view"
+        | "knowledge.edit"
+        | "offers.edit"
+        | "contacts.delete"
+      )[];
+    };
+    /** Product */
+    Product: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Price Aed */
+      price_aed: string | null;
+      /** Description */
+      description: string | null;
+      /** Category */
+      category: string | null;
+      /** Image Url */
+      image_url: string | null;
+      /** Enabled */
+      enabled: boolean;
+    };
+    /**
+     * ProductChange
+     * @description Only the changed ones; `null` empties a field.
+     */
+    ProductChange: {
+      /** Name */
+      name?: string | null;
+      /** Price Aed */
+      price_aed?: number | string | null;
+      /** Description */
+      description?: string | null;
+      /** Category */
+      category?: string | null;
+      /** Enabled */
+      enabled?: boolean | null;
+    };
+    /** ProductImport */
+    ProductImport: {
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "running" | "done" | "failed";
+      /** Created */
+      created: number;
+      /** Updated */
+      updated: number;
+      /** Failed */
+      failed: number;
+      /** Errors */
+      errors: components["schemas"]["RowError"][];
+    };
+    /** QuickReplies */
+    QuickReplies: {
+      /** Items */
+      items: components["schemas"]["QuickReply"][];
+    };
+    /** QuickReply */
+    QuickReply: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+      /** Body */
+      body: string;
+    };
+    /** QuickReplyChange */
+    QuickReplyChange: {
+      /** Title */
+      title?: string | null;
+      /** Body */
+      body?: string | null;
+    };
+    /** Quote */
+    Quote: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Text */
+      text: string | null;
+    };
+    /** Reply */
+    Reply: {
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "open" | "person_only" | "closed" | "template_only";
+      /** Until */
+      until: string | null;
+    };
+    /** RowError */
+    RowError: {
+      /** Row */
+      row: number;
+      /** Reason */
+      reason: string;
+    };
+    /** Seats */
+    Seats: {
+      /** Used */
+      used: number;
+      /** Limit */
+      limit: number;
+    };
+    /** Sender */
+    Sender: {
+      /**
+       * Type
+       * @enum {string}
+       */
+      type: "customer" | "person" | "ai" | "campaign" | "phone_app" | "system";
+      /** Id */
+      id: string | null;
+      /** Name */
+      name: string | null;
+    };
+    /** Tag */
+    Tag: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Ai */
+      ai: boolean;
+    };
+    /** Team */
+    Team: {
+      /** Members */
+      members: components["schemas"]["Member"][];
+      /** Invites */
+      invites: components["schemas"]["Invite"][];
+      seats: components["schemas"]["Seats"];
+    };
+    /** Upload */
+    Upload: {
+      /**
+       * Upload Id
+       * Format: uuid
+       */
+      upload_id: string;
+      /** Name */
+      name: string;
+      /** Mime */
+      mime: string;
+      /** Size Bytes */
+      size_bytes: number;
+    };
+    /** Usage */
+    Usage: {
+      /** Used */
+      used: number;
+      /** Limit */
+      limit: number;
+    };
+    /** User */
+    User: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Email */
+      email: string;
+      /** Email Verified */
+      email_verified: boolean;
+      /** Is Platform Admin */
+      is_platform_admin: boolean;
+    };
     /** ValidationError */
     ValidationError: {
       /** Location */
@@ -72,6 +1949,65 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /** Workspace */
+    Workspace: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "owner" | "sales";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "blocked";
+      /** Timezone */
+      timezone: string;
+      /** Permissions */
+      permissions: (
+        | "chats.view_history"
+        | "chats.reply"
+        | "chats.assign_others"
+        | "contacts.view_phone"
+        | "contacts.export"
+        | "campaigns.manage"
+        | "agent.edit"
+        | "files.upload"
+        | "channels.manage"
+        | "dashboard.view"
+        | "knowledge.edit"
+        | "offers.edit"
+        | "contacts.delete"
+      )[];
+      /** Last Used At */
+      last_used_at: string | null;
+    };
+    /** WorkspaceSettings */
+    WorkspaceSettings: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Timezone */
+      timezone: string;
+    };
+    /** WorkspaceSettingsChange */
+    WorkspaceSettingsChange: {
+      /** Name */
+      name?: string | null;
+      /** Timezone */
+      timezone?: string | null;
     };
   };
   responses: never;
@@ -138,6 +2074,2833 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_me_api_v1_me_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Me"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  set_current_workspace_api_v1_me_current_workspace_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CurrentWorkspace"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  create_workspace_api_v1_workspaces_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewWorkspace"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JoinedWorkspace"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_workspace_api_v1_workspaces__wid__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WorkspaceSettingsChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkspaceSettings"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_team_api_v1_workspaces__wid__members_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Team"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_member_names_api_v1_workspaces__wid__members_names_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberNames"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  remove_member_api_v1_workspaces__wid__members__member_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        member_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_permissions_api_v1_workspaces__wid__members__member_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        member_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PermissionsChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Member"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  restore_member_api_v1_workspaces__wid__members__member_id__restore_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        member_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Member"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  invite_api_v1_workspaces__wid__invites_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewInvite"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Invite"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  resend_invite_api_v1_workspaces__wid__invites__invite_id__resend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        invite_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Invite"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  cancel_invite_api_v1_workspaces__wid__invites__invite_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        invite_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  preview_invite_api_v1_invites__token__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvitePreview"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  accept_invite_api_v1_invites__token__accept_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JoinedWorkspace"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_conversations_api_v1_workspaces__wid__conversations_get: {
+    parameters: {
+      query?: {
+        channel?: ("whatsapp" | "instagram" | "messenger") | null;
+        /** @description Member id */
+        assigned?: string | null;
+        unread?: boolean | null;
+        /** @description Waiting for our reply */
+        waiting?: boolean | null;
+        /** @description WhatsApp, 24 hours passed */
+        wa_closed?: boolean | null;
+        /** @description Day of the last message, business timezone */
+        from?: string | null;
+        /** @description Last day, included */
+        to?: string | null;
+        /** @description Part of a name or a message */
+        q?: string | null;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_Conversation_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_conversation_api_v1_workspaces__wid__conversations__conversation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Conversation"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_messages_api_v1_workspaces__wid__conversations__conversation_id__messages_get: {
+    parameters: {
+      query?: {
+        /** @description `next_cursor` of the last answer */
+        before?: string | null;
+      };
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_Message_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  send_message_api_v1_workspaces__wid__conversations__conversation_id__messages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewMessage"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Message"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  mark_read_api_v1_workspaces__wid__conversations__conversation_id__read_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  retry_message_api_v1_workspaces__wid__messages__message_id__retry_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        message_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Message"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  add_note_api_v1_workspaces__wid__conversations__conversation_id__notes_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewNote"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Message"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  typing_api_v1_workspaces__wid__conversations__conversation_id__typing_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  upload_api_v1_workspaces__wid__uploads_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_api_v1_workspaces__wid__uploads_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Upload"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  mark_done_api_v1_workspaces__wid__conversations__conversation_id__waiting_done_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Conversation"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  set_converted_api_v1_workspaces__wid__conversations__conversation_id__converted_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Converted"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Conversation"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  claim_api_v1_workspaces__wid__conversations__conversation_id__claim_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Conversation"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  assign_api_v1_workspaces__wid__conversations__conversation_id__assignee_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewAssignee"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Conversation"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  release_api_v1_workspaces__wid__conversations__conversation_id__assignee_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        conversation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Conversation"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_quick_replies_api_v1_workspaces__wid__quick_replies_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuickReplies"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  add_quick_reply_api_v1_workspaces__wid__quick_replies_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewQuickReply"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuickReply"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  delete_quick_reply_api_v1_workspaces__wid__quick_replies__quick_reply_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        quick_reply_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_quick_reply_api_v1_workspaces__wid__quick_replies__quick_reply_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        quick_reply_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["QuickReplyChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuickReply"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_contacts_api_v1_workspaces__wid__contacts_get: {
+    parameters: {
+      query?: {
+        /** @description Part of the name or phone number */
+        q?: string | null;
+        channel?: ("whatsapp" | "instagram" | "messenger") | null;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_Contact_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  add_contact_api_v1_workspaces__wid__contacts_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewContact"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Contact"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  export_contacts_api_v1_workspaces__wid__contacts_export_csv_get: {
+    parameters: {
+      query?: {
+        /** @description Part of the name or phone number */
+        q?: string | null;
+        channel?: ("whatsapp" | "instagram" | "messenger") | null;
+      };
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description CSV file */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_contact_api_v1_workspaces__wid__contacts__contact_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        contact_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Contact"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  delete_contact_api_v1_workspaces__wid__contacts__contact_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        contact_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_contact_api_v1_workspaces__wid__contacts__contact_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        contact_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ContactChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Contact"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_contact_fields_api_v1_workspaces__wid__contact_fields_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ContactFields"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  add_contact_field_api_v1_workspaces__wid__contact_fields_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewContactField"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ContactField"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  delete_contact_field_api_v1_workspaces__wid__contact_fields__field_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        field_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_contact_field_api_v1_workspaces__wid__contact_fields__field_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        field_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ContactFieldChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ContactField"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_products_api_v1_workspaces__wid__products_get: {
+    parameters: {
+      query?: {
+        /** @description Name or category; small typos are fine */
+        q?: string | null;
+        category?: string | null;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_Product_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  add_product_api_v1_workspaces__wid__products_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewProduct"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Product"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_import_template_api_v1_workspaces__wid__products_import_template_csv_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description CSV file */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  import_products_api_v1_workspaces__wid__products_import_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_import_products_api_v1_workspaces__wid__products_import_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImportStarted"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_import_api_v1_workspaces__wid__products_imports__import_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        import_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductImport"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  delete_product_api_v1_workspaces__wid__products__product_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_product_api_v1_workspaces__wid__products__product_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProductChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Product"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  set_product_image_api_v1_workspaces__wid__products__product_id__image_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_set_product_image_api_v1_workspaces__wid__products__product_id__image_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Product"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_files_api_v1_workspaces__wid__files_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_File_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  upload_file_api_v1_workspaces__wid__files_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_file_api_v1_workspaces__wid__files_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["File"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  delete_file_api_v1_workspaces__wid__files__file_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        file_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  rename_file_api_v1_workspaces__wid__files__file_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        file_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FileChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["File"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_instructions_api_v1_workspaces__wid__instructions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_Instruction_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  add_instruction_api_v1_workspaces__wid__instructions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewInstruction"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Instruction"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  delete_instruction_api_v1_workspaces__wid__instructions__instruction_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        instruction_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_instruction_api_v1_workspaces__wid__instructions__instruction_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        instruction_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InstructionChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Instruction"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_offers_api_v1_workspaces__wid__offers_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_Offer_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  add_offer_api_v1_workspaces__wid__offers_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewOffer"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Offer"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  delete_offer_api_v1_workspaces__wid__offers__offer_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        offer_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_offer_api_v1_workspaces__wid__offers__offer_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+        offer_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OfferChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Offer"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_workspaces_api_v1_admin_workspaces_get: {
+    parameters: {
+      query?: {
+        /** @description Business name or owner email */
+        q?: string | null;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_AdminWorkspace_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_limits_api_v1_admin_workspaces__workspace_id__limits_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Limits"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_limits_api_v1_admin_workspaces__workspace_id__limits_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LimitsChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Limits"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  block_api_v1_admin_workspaces__workspace_id__block_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminWorkspace"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  unblock_api_v1_admin_workspaces__workspace_id__unblock_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminWorkspace"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
         };
       };
     };

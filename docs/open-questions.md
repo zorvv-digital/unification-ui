@@ -1,7 +1,7 @@
 ---
 title: Open questions
 decision: open
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Open questions
@@ -18,6 +18,21 @@ Unknowns and proposals waiting for the project owner. When one is answered, reco
 6. Where the team keeps shared keys: which password manager? ([accounts and keys](process/accounts-and-keys.md))
 7. Signup: the text of the Terms page, and who writes it. The checkbox needs something to link to.
 8. Name and logo shown on the login page. "Unified Platform" is a working name.
+
+## Small choices made while building milestone 1 `[PROPOSED]`
+
+Built like this. The PM can change any of them.
+
+| Feature | Question | Built as |
+|---|---|---|
+| [setup-foundation](../openspec/changes/setup-foundation/design.md) | Where the error of a failed job is kept; Procrastinate has no place for it | own table `job_errors` |
+| [identity-and-access](../openspec/changes/identity-and-access/design.md) | Shape of `permissions` in the team list, invites and `PATCH /members/{id}` | a list of the keys that are on, as in `/me`; a change sends the whole list |
+| [identity-and-access](../openspec/changes/identity-and-access/design.md) | Answer of "accept invite" | `{id, name, role}` of the business, so the app can open it |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | The message had no field for a location or a reaction | new field `location`; a reaction is its own message with the emoji in `text` and its target in `reply_to` |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Answer of claim, assign, release, converted, mark done | the changed chat, so the screen is right at once |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Filters `handed_over`, `ai`, `tag_id` | not there yet: they come with the AI and tags (milestone 3) |
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) | Shape of the files, instructions and offers lists | `items`, `next_cursor` like every list; they fit on one page, so `next_cursor` is always `null` |
+| [platform-admin](../openspec/changes/platform-admin/design.md) | Shape of "value + used per key" | `{"members": {"used": 5, "limit": 20}, …}`, as in the businesses list |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 
