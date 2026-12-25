@@ -74,7 +74,7 @@ function Contacts({ wid }: { wid: string }) {
 
 | Screen | Shows | Does |
 |---|---|---|
-| Every page | `useMe`, `useWorkspace(wid)`, `can(workspace, "contacts.export")` | |
+| Every page | `useMe`, `useWorkspaceGate(wid)`, `useWorkspace(wid)`, `can(workspace, "contacts.export")` | |
 | Top bar | `useMe` | `useSwitchWorkspace`, `useLogOut`, `useResendVerification`; `<ConnectionBadge workspaceId>` |
 | `/signup` | | `useSignUp`, `useContinueWithGoogle`, then `useCreateWorkspace` |
 | `/signup/business` | | `useCreateWorkspace` |
@@ -97,7 +97,9 @@ function Contacts({ wid }: { wid: string }) {
 
 They are in `src/lib/api/<feature>.ts`; the login ones in `src/lib/auth/hooks.ts`.
 
-To see an error while the login is an example: the password `wrong`, or signing up as `taken@example.com`.
+**Layout of `/w/{wid}`:** `useWorkspaceGate(wid)` sends people who are logged out or not in this business to the right page, and says when the business is blocked. After a login: `router.push(homePath(me))`.
+
+**Logging in while the login screens aren't there yet:** open http://localhost:8000/api/v1/local-login/as?email=omar@example.com, then make a business with `useCreateWorkspace`. More about the test login: [backend guide](../api/README.md#test-login-and-test-emails).
 
 ## Types from the backend
 

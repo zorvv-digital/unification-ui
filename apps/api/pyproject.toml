@@ -6,9 +6,11 @@ requires-python = "==3.13.*"
 dependencies = [
     "alembic>=1.20,<2",
     "fastapi[standard]>=0.168,<0.169",
+    "httpx>=0.29,<0.30",
     "procrastinate>=3.12,<3.13",
     "psycopg[binary,pool]>=3.3,<4",
     "pydantic-settings>=2.16,<3",
+    "pyjwt[crypto]>=2.15,<3",
     "sqlalchemy[asyncio]>=2.1,<2.2",
 ]
 
@@ -33,6 +35,7 @@ ignore = ["B024"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ASYNC109", "ASYNC110"]
+"migrations/versions/*" = ["E501"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.File"]

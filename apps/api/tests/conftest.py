@@ -16,8 +16,9 @@ os.environ.update(
 )
 
 import asyncio  # noqa: E402
-from collections.abc import AsyncIterator, Iterator  # noqa: E402
+from collections.abc import AsyncIterator, Callable, Iterator  # noqa: E402
 from contextlib import asynccontextmanager  # noqa: E402
+from functools import partial  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import httpx  # noqa: E402
@@ -32,6 +33,8 @@ from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 from app.core.db import get_sessionmaker  # noqa: E402
 from app.jobs.app import run_workers, stop  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
+from tests.fakes import FakeEmail  # noqa: E402
+from tests.people import Person, person  # noqa: E402
 
 API_ROOT = Path(__file__).parent.parent
 
@@ -110,3 +113,18 @@ async def server() -> AsyncIterator[str]:
     server.should_exit = True
     await task
     fastapi_app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def people(client: httpx.AsyncClient) -> Callable[..., Person]:
+    """`omar = people("Omar")`: someone who is logged in."""
+    return partial(person, client)
+
+
+@pytest.fixture
+async def emails(monkeypatch: pytest.MonkeyPatch) -> FakeEmail:
+    """Collects our emails instead of sending them."""
+    fake = FakeEmail()
+    monkeypatch.setattr("app.modules.identity.jobs.get_email_sender", lambda: fake)
+    monkeypatch.setattr("app.modules.local_login.router.get_email_sender", lambda: fake)
+    return fake

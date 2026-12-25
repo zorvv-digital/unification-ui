@@ -29,8 +29,12 @@ jobs_app = procrastinate.App(
     periodic_defaults={"max_delay": 24 * 60 * 60},
 )
 
-# Q4: jobs that must not run twice, with what to do when one is cut off midway.
-_cut_off_handlers: dict[str, JobFunction] = {}
+# Q4: jobs that are never repeated after they were cut off midway: name -> what to do instead.
+_not_repeated: dict[str, JobFunction] = {}
+
+
+class GiveUp(Exception):
+    """Raise it in a job when trying again can't help."""
 
 
 class _Retry(BaseRetryStrategy):
@@ -40,12 +44,15 @@ class _Retry(BaseRetryStrategy):
         self.max_attempts = max_attempts
         self.repeatable = repeatable
 
+    def is_last(self, exception: BaseException, job: Job) -> bool:
+        return isinstance(exception, GiveUp) or job.attempts + 1 >= self.max_attempts
+
     def get_retry_decision(self, *, exception: BaseException, job: Job) -> RetryDecision | None:
         if isinstance(exception, asyncio.CancelledError):  # stopped by a shutdown, not a failure
             return RetryDecision(retry_in={"seconds": 0}) if self.repeatable else None
-        runs = job.attempts + 1  # `attempts` counts the earlier runs
-        if runs >= self.max_attempts:
+        if self.is_last(exception, job):
             return None
+        runs = job.attempts + 1  # `attempts` counts the earlier runs
         return RetryDecision(
             retry_in={"seconds": settings.job_retry_wait_seconds * 2 ** (runs - 1)}
         )
@@ -58,14 +65,17 @@ def job(
     max_attempts: int = settings.job_max_attempts,
     cron: str | None = None,
     timezone: str | None = None,
-    on_cut_off: JobFunction | None = None,
+    on_failed: JobFunction | None = None,
+    repeat_if_cut_off: bool = True,
 ) -> Callable[[JobFunction], JobFunction]:
     """Register a job. Put blocking or CPU-heavy work in `asyncio.to_thread`.
 
     `cron`: run it on a schedule, for example "0 9 * * *" with timezone "Asia/Dubai".
-    `on_cut_off`: for sends to customers. A run cut off by a crash or a shutdown isn't repeated;
-    this function gets the job's arguments instead, to mark the message as failed.
+    `on_failed`: called with the job's arguments when it failed for good.
+    `repeat_if_cut_off`: false for sends to customers. A run cut off by a crash or a shutdown
+    then counts as failed for good. Why: the customer could get the message twice.
     """
+    retry = _Retry(max_attempts, repeatable=repeat_if_cut_off)
 
     def register(function: JobFunction) -> JobFunction:
         @functools.wraps(function)
@@ -74,23 +84,25 @@ def job(
             try:
                 await function(**args)
             except asyncio.CancelledError:
-                if on_cut_off:
-                    await on_cut_off(**args)
+                if on_failed and not repeat_if_cut_off:
+                    await on_failed(**args)
                 raise
             except Exception as exc:
                 await _save_error(context.job, exc)
+                if on_failed and retry.is_last(exc, context.job):
+                    await on_failed(**args)
                 raise
 
         task = jobs_app.task(
             name=name,
             queue=queue,
-            retry=_Retry(max_attempts, repeatable=on_cut_off is None),
+            retry=retry,
             pass_context=True,
         )(run)
         if cron:
             jobs_app.periodic(cron=cron, tzinfo=timezone)(task)
-        if on_cut_off:
-            _cut_off_handlers[name] = on_cut_off
+        if on_failed and not repeat_if_cut_off:
+            _not_repeated[name] = on_failed
         return function
 
     return register
@@ -127,7 +139,7 @@ async def requeue_stalled_jobs() -> None:
     """Q2: a job cut off by a crash stays `doing`; nothing else restarts it."""
     manager = jobs_app.job_manager
     for stalled in await manager.get_stalled_jobs():
-        handler = _cut_off_handlers.get(stalled.task_name)
+        handler = _not_repeated.get(stalled.task_name)
         if handler:
             log.warning("Job %s (%s) was cut off; not repeated", stalled.id, stalled.task_name)
             await handler(**stalled.task_kwargs)

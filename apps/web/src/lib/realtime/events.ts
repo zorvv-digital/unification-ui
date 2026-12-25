@@ -10,6 +10,8 @@ type Options = {
   onStatus: (status: LiveStatus) => void;
   /** The stream is back after a break: load what is on screen again, so nothing is missed. */
   onReconnect: () => void;
+  /** Logged out, or not in this business any more. */
+  onRefused: () => void;
 };
 
 const RETRY_MS = [1000, 2000, 5000, 10000];
@@ -29,7 +31,13 @@ function parse(block: string): LiveEvent | null {
  * Keeps one stream per business open. Uses `fetch` and not `EventSource`: that one can't send
  * the login header, and a token in the address ends up in logs. Returns a function that closes it.
  */
-export function openEvents({ workspaceId, onEvent, onStatus, onReconnect }: Options): () => void {
+export function openEvents({
+  workspaceId,
+  onEvent,
+  onStatus,
+  onReconnect,
+  onRefused,
+}: Options): () => void {
   const closed = new AbortController();
   let wasOpen = false;
   let failures = 0;
@@ -46,6 +54,7 @@ export function openEvents({ workspaceId, onEvent, onStatus, onReconnect }: Opti
         signal: connection.signal,
         cache: "no-store",
       });
+      if (response.status >= 400 && response.status < 500) onRefused();
       if (!response.ok || !response.body) throw new Error(`Stream refused: ${response.status}`);
 
       failures = 0;

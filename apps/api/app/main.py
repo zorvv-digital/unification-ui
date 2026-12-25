@@ -17,6 +17,7 @@ from app.modules.health.router import router as health_router
 from app.modules.identity.router import router as identity_router
 from app.modules.inbox.router import router as inbox_router
 from app.modules.knowledge.router import router as knowledge_router
+from app.modules.local_login.router import router as local_login_router
 from app.realtime.router import router as realtime_router
 
 
@@ -53,6 +54,8 @@ def create_app() -> FastAPI:
         admin_router,
     ):
         app.include_router(router)
+    if settings.auth_provider == "local":
+        app.include_router(local_login_router)
     return app
 
 

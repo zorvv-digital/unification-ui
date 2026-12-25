@@ -8,7 +8,7 @@ from procrastinate import periodic
 from sqlalchemy import text
 
 from app.core.db import get_sessionmaker
-from app.jobs.app import enqueue, job, jobs_app, requeue_stalled_jobs
+from app.jobs.app import GiveUp, enqueue, job, jobs_app, requeue_stalled_jobs
 from tests.conftest import running_workers
 from tests.helpers import eventually
 
@@ -34,6 +34,12 @@ async def fails(times: int) -> None:
         raise ValueError(f"failure {len(calls)}")
 
 
+@job("test.gives_up", queue="fast", on_failed=lambda **_: _message_failed("gave up"))
+async def gives_up() -> None:
+    calls.append("run")
+    raise GiveUp("Window closed")
+
+
 @job("test.slow", queue="slow")
 async def slow() -> None:
     calls.append("slow started")
@@ -44,7 +50,7 @@ async def _message_failed(message_id: str) -> None:
     cut_off.append(message_id)
 
 
-@job("test.send", queue="fast", on_cut_off=_message_failed)
+@job("test.send", queue="fast", on_failed=_message_failed, repeat_if_cut_off=False)
 async def send(message_id: str) -> None:
     calls.append(message_id)
     await asyncio.sleep(60)
@@ -122,6 +128,17 @@ async def test_job_fails_permanently(workers: None) -> None:
     assert error == "ValueError: failure 3"
     await asyncio.sleep(0.3)
     assert len(calls) == 3
+
+
+async def test_job_that_gives_up_is_not_tried_again(workers: None) -> None:
+    job_id = await add("test.gives_up")
+
+    async def done() -> bool:
+        return await row(job_id) == ("failed", 1)
+
+    await eventually(done)
+    assert calls == ["run"]
+    assert cut_off == ["gave up"]
 
 
 async def test_scheduled_job_waits(workers: None) -> None:

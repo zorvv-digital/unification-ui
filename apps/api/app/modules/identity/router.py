@@ -2,9 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
+from app.core.db import Session
 from app.core.schemas import ERRORS
 from app.modules.example_ids import WORKSPACE
-from app.modules.identity import examples
+from app.modules.identity import examples, service
+from app.modules.identity.access import LoggedIn, Owner
 from app.modules.identity.schemas import (
     CurrentWorkspace,
     Invite,
@@ -25,25 +27,28 @@ router = APIRouter(prefix="/api/v1", tags=["login and team"], responses=ERRORS)
 
 
 @router.get("/me")
-async def get_me() -> Me:
-    return examples.ME
+async def get_me(session: Session, caller: LoggedIn) -> Me:
+    return await service.get_me(session, caller.user)
 
 
 @router.put("/me/current-workspace", status_code=204)
-async def set_current_workspace(body: CurrentWorkspace) -> None:
+async def set_current_workspace(session: Session, caller: LoggedIn, body: CurrentWorkspace) -> None:
     """Remember the business that opens after the next login."""
+    await service.set_current_workspace(session, caller.user, body.workspace_id)
 
 
 @router.post("/workspaces", status_code=201)
-async def create_workspace(body: NewWorkspace) -> JoinedWorkspace:
-    return JoinedWorkspace(id=WORKSPACE, name=body.name, role="owner")
+async def create_workspace(
+    session: Session, caller: LoggedIn, body: NewWorkspace
+) -> JoinedWorkspace:
+    return await service.create_workspace(session, caller.user, body)
 
 
 @router.patch("/workspaces/{wid}")
-async def change_workspace(wid: UUID, body: WorkspaceSettingsChange) -> WorkspaceSettings:
-    return WorkspaceSettings(
-        id=wid, name=body.name or "Al Noor Mobiles", timezone=body.timezone or "Asia/Dubai"
-    )
+async def change_workspace(
+    session: Session, owner: Owner, body: WorkspaceSettingsChange
+) -> WorkspaceSettings:
+    return await service.change_workspace(session, owner, body)
 
 
 @router.get("/workspaces/{wid}/members")

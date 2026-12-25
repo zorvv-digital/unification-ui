@@ -86,3 +86,19 @@ test("a silent connection is replaced", async () => {
 
   expect(streams.length).toBeGreaterThan(1);
 });
+
+test("a refused stream asks again who is logged in", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 404 }));
+  const loadMe = vi.fn(async () => "me");
+  function Me() {
+    return <p>{useQuery("/api/v1/me", loadMe).data}</p>;
+  }
+  render(
+    <>
+      <Me />
+      <ConnectionBadge workspaceId="w1" />
+    </>,
+  );
+  await settle();
+  expect(loadMe).toHaveBeenCalledTimes(2);
+});

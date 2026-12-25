@@ -33,6 +33,16 @@ uv run ruff check && uv run ruff format --check
 
 Tests use their own database, `unified_test`. It is emptied on every run; your own data is never touched. Another Postgres: set `TEST_DATABASE_URL` (the name must start with `unified_test`).
 
+## Test login and test emails
+
+No account or key is needed: the settings in `.env.example` use stand-ins, which refuse to start in production.
+
+- **Login:** accounts live in your own database. "Continue with Google" asks which test email to be.
+- **Skip the login screen:** open http://localhost:8000/api/v1/local-login/as?email=omar@example.com. It makes the account if needed and opens the web app as that person.
+- **Emails** (invite, reset password, verify) are written to the log of the API, with their link.
+
+The real login and emails: set `AUTH_PROVIDER=supabase` and `EMAIL_SENDER=brevo` with their keys ([accounts and keys](../../docs/process/accounts-and-keys.md)).
+
 ## Where things go
 
 | Folder | What |

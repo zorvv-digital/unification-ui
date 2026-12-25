@@ -18,6 +18,7 @@ export function useLiveUpdates(workspaceId: string): LiveStatus {
         // Events hold ids only. The features replace this with the calls that each event changes.
         onEvent: () => void refresh(`/api/v1/workspaces/${workspaceId}/`),
         onReconnect: () => void refresh(),
+        onRefused: () => void refresh("/api/v1/me"),
       }),
     [workspaceId],
   );
