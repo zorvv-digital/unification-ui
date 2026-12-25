@@ -1,7 +1,7 @@
 ---
 title: Offers
 decision: mixed
-dev: not-started
+dev: in-progress
 updated: 2026-12-23
 ---
 

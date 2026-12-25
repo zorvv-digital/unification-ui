@@ -93,7 +93,7 @@ async def test_last_used_business(people: People) -> None:
     assert await order() == [a, b]
 
 
-async def test_switch_to_a_business_of_someone_else(people: People) -> None:
+async def test_not_a_member(people: People) -> None:
     omar, bilal = people("Omar"), people("Bilal")
     a, b = await omar.new_workspace("A"), await bilal.new_workspace("B")
 
@@ -127,7 +127,7 @@ async def test_unknown_timezone(people: People) -> None:
     assert "timezone" in response.json()["fields"]
 
 
-async def test_salesperson_cant_change_the_settings(people: People) -> None:
+async def test_salesperson(people: People) -> None:
     omar, sara = people("Omar"), people("Sara")
     a = await omar.new_workspace()
     await add_member(a, sara)

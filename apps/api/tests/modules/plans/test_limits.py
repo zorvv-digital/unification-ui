@@ -20,7 +20,7 @@ from app.modules.plans.service import (
     require_limit,
     set_limits,
 )
-from tests.people import Person
+from tests.people import Person, add_member
 
 People = Callable[..., Person]
 
@@ -74,6 +74,20 @@ async def test_at_the_limit(session: AsyncSession, a: UUID, twenty_tags: None) -
     assert error.value.status == 403
     assert error.value.body["error"] == "limit_reached"
     assert (error.value.body["limit"], error.value.body["used"]) == (20, 20)
+
+
+async def test_member_21(people: People, session: AsyncSession) -> None:
+    omar = people("Omar")
+    a = await omar.new_workspace("A")
+    for number in range(19):
+        await add_member(a, people(f"M{number}"))
+
+    response = await omar.post(f"/workspaces/{a}/invites", {"email": "m21@example.com"})
+
+    assert (response.status_code, response.json()["error"]) == (403, "limit_reached")
+    assert response.json()["message"] == (
+        "You've reached 20 team members. Remove a member, or contact us to add more."
+    )
 
 
 async def test_message_has_the_business_own_number(

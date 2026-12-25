@@ -95,6 +95,14 @@ async def test_wrong_password(client: httpx.AsyncClient, change: dict) -> None:
     assert "access_token" not in response.json()
 
 
+async def test_new_google_user(client: httpx.AsyncClient, emails: FakeEmail) -> None:
+    login = await client.post(f"{BASE}/google", json={"email": SARA["email"]})
+
+    user = await me(client, login)
+    assert (user["email"], user["email_verified"]) == ("sara@example.com", True)
+    assert emails.sent == [], "nothing to verify"
+
+
 async def test_google_account_has_no_password(client: httpx.AsyncClient) -> None:
     await client.post(f"{BASE}/google", json={"email": SARA["email"]})
 

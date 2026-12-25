@@ -1,7 +1,7 @@
 ---
 title: Platform admin
 decision: confirmed
-dev: not-started
+dev: in-progress
 updated: 2026-12-24
 ---
 

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import httpx
 import pytest
 
 from app import dev
@@ -71,6 +72,27 @@ async def test_an_image(omar: Person, a: str, workers: None, tmp_path: Path) -> 
         return message["attachment"]["status"] == "stored"
 
     await eventually(stored)
+
+
+async def test_demo(
+    server: str, workers: None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    monkeypatch.setattr(get_settings(), "api_url", server)
+    await run("demo")
+    assert "/local-login/as?email=omar@example.com" in capsys.readouterr().out
+    async with httpx.AsyncClient(base_url=f"{server}/api/v1") as client:
+        login = await client.post("/local-login/google", json={"email": "sara@example.com"})
+        headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+        [shop] = (await client.get("/me", headers=headers)).json()["workspaces"]
+        path = f"/workspaces/{shop['id']}/conversations"
+
+        async def all_arrived() -> bool:
+            listed = (await client.get(path, headers=headers)).json()["items"]
+            return len(listed) == 7
+
+        await eventually(all_arrived)
+    await run("demo")
+    assert "already there" in capsys.readouterr().out
 
 
 async def test_without_channels(a: str) -> None:
