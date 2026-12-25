@@ -70,11 +70,11 @@ Owner has all, plus owner-only: team, business settings, AI controls, tags, cont
 | POST | `/workspaces/{wid}/invites` `{email, permissions?}` | owner | `201`; sends the email |
 | POST | `/workspaces/{wid}/invites/{id}/resend` | owner | new token, 7 days again |
 | DELETE | `/workspaces/{wid}/invites/{id}` | owner | cancel |
-| PATCH | `/workspaces/{wid}/members/{id}` `{permissions}` | owner | |
+| PATCH | `/workspaces/{wid}/members/{id}` `{permissions}` | owner | `permissions`, here and everywhere: list of the keys that are on. Send the whole list `[PROPOSED]` |
 | DELETE | `/workspaces/{wid}/members/{id}` | owner | soft delete; unassigns chats |
 | POST | `/workspaces/{wid}/members/{id}/restore` | owner | permissions back, chats not |
 | GET | `/api/v1/invites/{token}` | public | `{workspace_name, email}` |
-| POST | `/api/v1/invites/{token}/accept` | logged in | |
+| POST | `/api/v1/invites/{token}/accept` | logged in | `{id, name, role}` of the business `[PROPOSED]` |
 
 ## Screens and states
 

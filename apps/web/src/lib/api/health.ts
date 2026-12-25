@@ -3,9 +3,9 @@
 import { API_URL } from "@/lib/env";
 
 import { type Query, useQuery } from "./query";
-import type { components } from "./schema";
+import type { Schemas } from "./client";
 
-export type Health = components["schemas"]["Health"];
+export type Health = Schemas["Health"];
 
 /** Backend and database status. A broken database answers 503 with the same fields. */
 export function useHealth(): Query<Health> {

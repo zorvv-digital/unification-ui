@@ -1,14 +1,16 @@
 import createClient, { type Middleware } from "openapi-fetch";
 
-import { getAccessToken } from "@/lib/auth/token";
+import { login } from "@/lib/auth/service";
 import { API_URL } from "@/lib/env";
 
 import { ApiError } from "./error";
-import type { paths } from "./schema";
+import type { components, paths } from "./schema";
+
+export type Schemas = components["schemas"];
 
 const bearer: Middleware = {
   async onRequest({ request }) {
-    const token = await getAccessToken();
+    const token = await login.getAccessToken();
     if (token) request.headers.set("Authorization", `Bearer ${token}`);
     return request;
   },
@@ -25,3 +27,29 @@ export const api = createClient<paths>({
   fetch: (request) => globalThis.fetch(request),
 });
 api.use(bearer);
+
+/** The answer itself: `await data(api.GET("/api/v1/me"))`. */
+export async function data<T>(call: Promise<{ data?: T }>): Promise<T> {
+  return (await call).data as T;
+}
+
+/** Options that send one file as a form. */
+export function fileForm(file: File) {
+  return {
+    body: { file: file as unknown as string },
+    bodySerializer: () => {
+      const form = new FormData();
+      form.append("file", file);
+      return form;
+    },
+  };
+}
+
+/** Lets the browser save a file that the backend made. */
+export function saveFile(content: Blob, name: string) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(content);
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}

@@ -11,7 +11,12 @@ from app.core.db import get_engine
 from app.core.errors import add_error_handlers
 from app.core.logging import setup_logging
 from app.jobs.app import run_workers, stop
+from app.modules.admin.router import router as admin_router
+from app.modules.contacts.router import router as contacts_router
 from app.modules.health.router import router as health_router
+from app.modules.identity.router import router as identity_router
+from app.modules.inbox.router import router as inbox_router
+from app.modules.knowledge.router import router as knowledge_router
 from app.realtime.router import router as realtime_router
 
 
@@ -38,8 +43,16 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     add_error_handlers(app)
-    app.include_router(health_router)
-    app.include_router(realtime_router)
+    for router in (
+        health_router,
+        realtime_router,
+        identity_router,
+        inbox_router,
+        contacts_router,
+        knowledge_router,
+        admin_router,
+    ):
+        app.include_router(router)
     return app
 
 

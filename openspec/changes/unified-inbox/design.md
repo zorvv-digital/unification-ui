@@ -89,10 +89,11 @@ One message, in the list and in the `202` answer `[PROPOSED]`:
   "type": "image", "text": "This is the blue one", "reply_to": {"id": "x0", "text": "Is the blue one available?"},
   "attachment": {"name": "blue.jpg", "mime": "image/jpeg", "size_bytes": 48211, "status": "stored", "url": "https://…"},
   "status": "failed", "error": {"code": "channel_error", "message": "Not sent: Instagram didn't accept the image."},
-  "client_id": "b7…", "sent_at": "2026-12-22T10:05:00Z" }
+  "location": null, "client_id": "b7…", "sent_at": "2026-12-22T10:05:00Z" }
 ```
 
 - `reply_to`, `attachment`, `error`, `client_id`: `null` when there is none. `reply_to.text: null` → "Message not available".
+- `location`: `{"latitude", "longitude"}` for the type `location`, else `null`. A `reaction` is its own message: emoji in `text`, target in `reply_to`. Why: the screen must show both and had no field for them.
 - `client_id`: made by the browser. Why: a double click never sends twice, and the browser can match its own bubble to the saved one.
 - `channel_status`: `connected` · `disconnected`. Why: the chat must show "Instagram is disconnected" and switch the text box off.
 - `ai` comes from `ai-agent-runtime`; its chat switch, draft and Resolve endpoints live there.

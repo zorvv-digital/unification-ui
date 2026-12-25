@@ -28,7 +28,7 @@ Platform admins only.
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/api/v1/admin/workspaces?q=&cursor=` | search by business name or owner email |
-| GET | `/api/v1/admin/workspaces/{id}/limits` | value + used per key |
+| GET | `/api/v1/admin/workspaces/{id}/limits` | `{"members": {"used": 5, "limit": 20}, …}` per key `[PROPOSED]` |
 | PUT | `/api/v1/admin/workspaces/{id}/limits` `{"members": 40}` | whole numbers ≥ 0 |
 | POST | `/api/v1/admin/workspaces/{id}/block` · `/unblock` | |
 

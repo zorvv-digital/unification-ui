@@ -34,6 +34,71 @@ npm run e2e                        # in a real browser; needs the whole app runn
 | `src/lib/api/` | typed calls to the backend, one hook per call | Duet |
 | `src/lib/realtime/` | live updates | Duet |
 
+## Building a screen
+
+Every call to the backend has a ready hook. Never call an address by hand and never invent a field. What each screen shows: [Screens and their APIs](../../docs/plan/screens-and-apis.md).
+
+**Until a feature is finished, its hooks return example data.** Your screen code doesn't change when the real data comes. Any id works as `{wid}` until then; `useMe()` gives two example businesses.
+
+```tsx
+"use client";
+
+function Contacts({ wid }: { wid: string }) {
+  const [q, setQ] = useState("");
+  const contacts = useContacts(wid, { q });
+  const add = useAddContact(wid);
+
+  if (contacts.loading) return <Loading />;
+  if (contacts.error) return <ErrorText>{contacts.error.message}</ErrorText>;
+  if (contacts.items.length === 0) return <Empty />;
+  // contacts.items, contacts.hasMore, contacts.loadMore()
+
+  async function save(name: string, phone: string) {
+    const result = await add.run({ name, phone, agreed_to_offers: false });
+    if (result.ok) return; // the list is already loaded again
+    // result.error.message   the text to show
+    // result.error.fields    a text per form field
+    // result.error.code      for example "contact_exists"
+    // result.error.details   the rest, for example { contact_id: "…" }
+  }
+}
+```
+
+| Kind | Gives |
+|---|---|
+| One thing (`useTeam`) | `data`, `loading`, `error`, `reload()` |
+| A list (`useContacts`) | `items`, `loading`, `error`, `hasMore`, `loadMore()`, `loadingMore`, `reload()` |
+| Something a person does (`useAddContact`) | `run(…)`, `loading`, `error` |
+
+### Hooks per screen
+
+| Screen | Shows | Does |
+|---|---|---|
+| Every page | `useMe`, `useWorkspace(wid)`, `can(workspace, "contacts.export")` | |
+| Top bar | `useMe` | `useSwitchWorkspace`, `useLogOut`, `useResendVerification`; `<ConnectionBadge workspaceId>` |
+| `/signup` | | `useSignUp`, `useContinueWithGoogle`, then `useCreateWorkspace` |
+| `/signup/business` | | `useCreateWorkspace` |
+| `/login` | | `useLogIn`, `useContinueWithGoogle` |
+| `/forgot-password`, `/reset-password` | | `useSendResetEmail`, `useSetNewPassword` |
+| `/invite/{token}` | `useInvitePreview` | `useContinueWithGoogle`, `useAcceptInvite` |
+| Settings: Business | `useWorkspace` | `useChangeWorkspace` |
+| Settings: Team | `useTeam` | `useInvite`, `useResendInvite`, `useCancelInvite`, `useChangePermissions`, `useRemoveMember`, `useRestoreMember` |
+| Settings: Contact fields | `useContactFields` | `useAddContactField`, `useChangeContactField`, `useDeleteContactField` |
+| Settings: Quick replies | `useQuickReplies` | `useAddQuickReply`, `useChangeQuickReply`, `useDeleteQuickReply` |
+| Inbox: chat list | `useConversations(wid, filters)`, `useMemberNames` | |
+| Inbox: chat | `useConversation`, `useMessages`, `useQuickReplies` | `useMarkRead`, `useSendMessage`, `useUpload`, `useRetryMessage`, `useAddNote`, `useTyping`, `useDraft` (unsent text) |
+| Inbox: top of the chat | `useConversation`, `useMemberNames` | `useClaim`, `useAssign`, `useRelease`, `useSetConverted`, `useMarkDone` |
+| Contacts, and customer details in the inbox | `useContacts`, `useContact`, `useContactFields` | `useAddContact`, `useChangeContact`, `useDeleteContact`, `useExportContacts` |
+| Knowledge: Products | `useProducts`, `useProductImport` | `useAddProduct`, `useChangeProduct`, `useSetProductImage`, `useDeleteProduct`, `useImportTemplate`, `useImportProducts` |
+| Knowledge: Files | `useFiles` | `useUploadFile`, `useRenameFile`, `useDeleteFile` |
+| Knowledge: Instructions | `useInstructions` | `useAddInstruction`, `useChangeInstruction`, `useDeleteInstruction` |
+| Knowledge: Offers | `useOffers`, `useProducts` | `useAddOffer`, `useChangeOffer`, `useDeleteOffer` |
+| `/admin` | `useAdminWorkspaces`, `useLimits` | `useBlock`, `useUnblock`, `useChangeLimits` |
+
+They are in `src/lib/api/<feature>.ts`; the login ones in `src/lib/auth/hooks.ts`.
+
+To see an error while the login is an example: the password `wrong`, or signing up as `taken@example.com`.
+
 ## Types from the backend
 
 `src/lib/api/schema.d.ts` is generated, never edited. After a change in the backend, with the backend running: `npm run gen:api`. CI fails when it doesn't match.

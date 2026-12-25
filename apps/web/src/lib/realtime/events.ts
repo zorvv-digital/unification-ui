@@ -1,4 +1,4 @@
-import { getAccessToken } from "@/lib/auth/token";
+import { login } from "@/lib/auth/service";
 import { API_URL } from "@/lib/env";
 
 export type LiveEvent = { type: string; data: Record<string, string> };
@@ -40,7 +40,7 @@ export function openEvents({ workspaceId, onEvent, onStatus, onReconnect }: Opti
     closed.signal.addEventListener("abort", stop);
     let silence = setTimeout(stop, SILENCE_MS);
     try {
-      const token = await getAccessToken();
+      const token = await login.getAccessToken();
       const response = await fetch(`${API_URL}/api/v1/workspaces/${workspaceId}/events`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         signal: connection.signal,
