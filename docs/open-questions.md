@@ -35,6 +35,10 @@ Built like this. The PM can change any of them.
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | The message had no field for a location or a reaction | new field `location`; a reaction is its own message with the emoji in `text` and its target in `reply_to` |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Answer of claim, assign, release, converted, mark done | the changed chat, so the screen is right at once |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Filters `handed_over`, `ai`, `tag_id` | not there yet: they come with the AI and tags (milestone 3) |
+| [contacts](../openspec/changes/contacts/design.md) | Hidden phone number (no "See customer phone numbers") | country and last 2 digits stay: `+971•••••••43` |
+| [contacts](../openspec/changes/contacts/design.md) | Adding a number whose contact was deleted | brings that contact back, with the new name |
+| [contacts](../openspec/changes/contacts/design.md) | Export: a name that starts with `=`, `+`, `-` or `@` | gets a `'` in front. Why: customers choose their own name, and Excel would run it as a formula |
+| [contacts](../openspec/changes/contacts/design.md) | Longest value of a custom field | 500 characters |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) | CSV import: an empty cell for a product that exists | keeps the old value; only filled cells change it |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) | CSV import: biggest file | 10 MB |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) | Two instructions with the same name | refused: "You already have an instruction with this name." |

@@ -4,13 +4,13 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
 ## 1. Backend
 
-- [ ] 1.1 Migration: contacts, contact_fields, contact_consent_events — TBD · 2h · identity-and-access 1.2 · uniques, indexes
-- [ ] 1.2 resolve_contact: find, create, un-hide, phone match, race-safe — TBD · 4h · 1.1 · New customer, Known, No phone, Returns after delete, Hand-made contact, Parallel
-- [ ] 1.3 List, search, filters, details, R4 masking — TBD · 4h · 1.2 · Search, Filter, R4 off, Other business
-- [ ] 1.4 New contact, edit, delete — TBD · 3h · 1.3 · New, Exists, Bad phone, Delete with and without permission
-- [ ] 1.5 Agreed to offers, consent events, STOP — TBD · 2h · 1.2 · Default No, Person sets Yes, STOP, Not exact STOP
-- [ ] 1.6 Custom fields API, limit 10, remove-values job — TBD · 3h · 1.1 · Create, Eleventh, Rename keeps values, Delete, Salesperson
-- [ ] 1.7 Export CSV — TBD · 2h · 1.3 · allowed, denied, masked phone
+- [x] 1.1 Migration: contacts, contact_fields, contact_consent_events — TBD · 2h · identity-and-access 1.2 · uniques, indexes
+- [x] 1.2 resolve_contact: find, create, un-hide, phone match, race-safe — TBD · 4h · 1.1 · New customer, Known, No phone, Returns after delete, Hand-made contact, Parallel
+- [x] 1.3 List, search, filters, details, R4 masking — TBD · 4h · 1.2 · Search, Filter, R4 off, Other business
+- [x] 1.4 New contact, edit, delete — TBD · 3h · 1.3 · New, Exists, Bad phone, Delete with and without permission
+- [x] 1.5 Agreed to offers, consent events, STOP — TBD · 2h · 1.2 · Default No, Person sets Yes, STOP, Not exact STOP
+- [x] 1.6 Custom fields API, limit 10, remove-values job — TBD · 3h · 1.1 · Create, Eleventh, Rename keeps values, Delete, Salesperson
+- [x] 1.7 Export CSV — TBD · 2h · 1.3 · allowed, denied, masked phone
 
 ## 2. Web
 

@@ -1,10 +1,11 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Depends, Query, Response
 
+from app.core.db import Session
 from app.core.schemas import ERRORS, Channel, Page
-from app.modules.contacts import examples
+from app.modules.contacts import fields, service
 from app.modules.contacts.schemas import (
     Contact,
     ContactChange,
@@ -14,6 +15,7 @@ from app.modules.contacts.schemas import (
     NewContact,
     NewContactField,
 )
+from app.modules.identity.access import Access, Member, Owner, allowed_to
 
 router = APIRouter(prefix="/api/v1/workspaces/{wid}", tags=["contacts"], responses=ERRORS)
 
@@ -23,58 +25,79 @@ CSV = {200: {"content": {"text/csv": {"schema": {"type": "string"}}}, "descripti
 
 @router.get("/contacts")
 async def list_contacts(
-    wid: UUID, q: SearchText = None, channel: Channel | None = None, cursor: str | None = None
+    session: Session,
+    member: Member,
+    q: SearchText = None,
+    channel: Channel | None = None,
+    cursor: str | None = None,
 ) -> Page[Contact]:
     """Newest message first, 50 per page."""
-    items = [c for c in examples.CONTACTS if channel in (None, c.channel)]
-    return Page(items=[c for c in items if (q or "").lower() in c.name.lower()], next_cursor=None)
+    return await service.list_contacts(session, member, q, channel, cursor)
 
 
 @router.post("/contacts", status_code=201)
-async def add_contact(wid: UUID, body: NewContact) -> Contact:
+async def add_contact(
+    session: Session,
+    member: Annotated[Access, Depends(allowed_to("chats.reply"))],
+    body: NewContact,
+) -> Contact:
     """WhatsApp only. `409 contact_exists` holds the `contact_id` of the existing one."""
-    return examples.CONTACTS[3].model_copy(update=body.model_dump())
+    return await service.add_contact(session, member, body)
 
 
 @router.get("/contacts/export.csv", response_class=Response, responses=CSV)
 async def export_contacts(
-    wid: UUID, q: SearchText = None, channel: Channel | None = None
+    session: Session,
+    member: Annotated[Access, Depends(allowed_to("contacts.export"))],
+    q: SearchText = None,
+    channel: Channel | None = None,
 ) -> Response:
     """Same filters as the list."""
-    return Response("name,channel,phone\nSara,whatsapp,+971500000001\n", media_type="text/csv")
+    text = await service.export_contacts(session, member, q, channel)
+    return Response(text, media_type="text/csv")
 
 
 @router.get("/contacts/{contact_id}")
-async def get_contact(wid: UUID, contact_id: UUID) -> Contact:
-    return next((c for c in examples.CONTACTS if c.id == contact_id), examples.CONTACTS[0])
+async def get_contact(session: Session, member: Member, contact_id: UUID) -> Contact:
+    return await service.get_contact(session, member, contact_id)
 
 
 @router.patch("/contacts/{contact_id}")
-async def change_contact(wid: UUID, contact_id: UUID, body: ContactChange) -> Contact:
-    contact = await get_contact(wid, contact_id)
-    return contact.model_copy(update=body.model_dump(exclude_unset=True, exclude={"fields"}))
+async def change_contact(
+    session: Session, member: Member, contact_id: UUID, body: ContactChange
+) -> Contact:
+    return await service.change_contact(session, member, contact_id, body)
 
 
 @router.delete("/contacts/{contact_id}", status_code=204)
-async def delete_contact(wid: UUID, contact_id: UUID) -> None:
+async def delete_contact(
+    session: Session,
+    member: Annotated[Access, Depends(allowed_to("contacts.delete"))],
+    contact_id: UUID,
+) -> None:
     """Hides the contact and the chat; both come back when the customer writes again."""
+    await service.delete_contact(session, member, contact_id)
 
 
 @router.get("/contact-fields")
-async def list_contact_fields(wid: UUID) -> ContactFields:
-    return ContactFields(items=examples.FIELDS, used=len(examples.FIELDS), limit=10)
+async def list_contact_fields(session: Session, member: Member) -> ContactFields:
+    return await fields.list_fields(session, member.workspace.id)
 
 
 @router.post("/contact-fields", status_code=201)
-async def add_contact_field(wid: UUID, body: NewContactField) -> ContactField:
-    return examples.FIELDS[0].model_copy(update={"label": body.label, "contacts_with_value": 0})
+async def add_contact_field(session: Session, owner: Owner, body: NewContactField) -> ContactField:
+    return await fields.add_field(session, owner.workspace.id, body)
 
 
 @router.patch("/contact-fields/{field_id}")
-async def change_contact_field(wid: UUID, field_id: UUID, body: ContactFieldChange) -> ContactField:
-    return examples.FIELDS[0].model_copy(update=body.model_dump(exclude_unset=True))
+async def change_contact_field(
+    session: Session, owner: Owner, field_id: UUID, body: ContactFieldChange
+) -> ContactField:
+    """`position` starts at 1; the others move over."""
+    return await fields.change_field(session, owner.workspace.id, field_id, body)
 
 
 @router.delete("/contact-fields/{field_id}", status_code=204)
-async def delete_contact_field(wid: UUID, field_id: UUID) -> None:
+async def delete_contact_field(session: Session, owner: Owner, field_id: UUID) -> None:
     """Also removes its value from every contact."""
+    await fields.delete_field(session, owner.workspace.id, field_id)
