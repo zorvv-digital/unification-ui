@@ -128,6 +128,6 @@ async def remove_field_values(workspace_id: str, field_id: str) -> None:
         await session.execute(
             update(Contact)
             .where(Contact.workspace_id == UUID(workspace_id), Contact.fields.has_key(field_id))
-            .values(fields=Contact.fields - field_id)
+            .values(fields=Contact.fields.op("-")(field_id))
         )
         await session.commit()
