@@ -4,6 +4,8 @@
 
 **What we're building:** a SaaS for UAE businesses that brings WhatsApp, Instagram and Messenger conversations into one inbox. AI sales agents follow each business's own playbook to turn leads into customers. More: [product](product/README.md).
 
+**New to the project?** Read [the product explained](product/explained.md) first: 10 minutes, no knowledge needed.
+
 **Continuing someone's session?** Read [process/handoff.md](process/handoff.md) first.
 
 **Where things stand:** see the decision and dev status columns in each area's index. What the markers mean: [status markers](process/docs-conventions.md#status-two-markers).

@@ -4,7 +4,7 @@
 
 ## Why
 
-We (Verde/Zorv) must see all businesses, raise limits, and stop a business when needed.
+We (Verde/Zorvv) must see all businesses, raise limits, and stop a business when needed.
 
 ## What Changes
 

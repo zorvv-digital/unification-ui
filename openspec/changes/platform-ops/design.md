@@ -91,4 +91,4 @@ Payload: `{"kind","business","title","body","url"}`; `url` = `/w/{wid}/inbox/{co
 | # | Item | Proposed |
 |---|---|---|
 | V1 | Show the start of the customer's message on the alert | yes, first 100 characters; it is visible on a locked phone |
-| V2 | Audit log, monitoring, Meta data deletion callback | discuss before writing a spec |
+| V2 | Audit log, monitoring | discuss before writing a spec |

@@ -19,7 +19,7 @@ For any AI harness continuing this work. Read this file, then [AGENTS.md](../../
 - Markers: `[CONFIRMED]` = PM said it. `[PROPOSED]` = AI idea. `[OPEN]` = unknown → [open-questions.md](../open-questions.md).
 - Discuss real technical depth (data, API request/response JSON, DB tables, logic). No high-level fluff.
 - Specs are read by AI → **terse**: bullets, tables, JSON. No prose.
-- Commit only when the PM asks. Push via a feature branch, then merge to main.
+- Commit only when the PM asks. Push via a feature branch, then merge to main. (Claude Duet building milestone 1: [its own Git rules](../plan/milestone-1.md#rules-for-every-agent).)
 - **Name the feature** on every item and question.
 
 ## Workflow (`[CONFIRMED]` 2026-12-21)
@@ -35,6 +35,8 @@ For any AI harness continuing this work. Read this file, then [AGENTS.md](../../
 - v1 = ALL discussed features incl. Meta ([0012](../decisions/0012-v1-speed-and-language.md)). Keep everything SIMPLE.
 - Feature lists confirmed (docs/product/features): signup, login, business settings, team, playground, unified inbox, offers, AI agent & controls, contacts (partial). Research: [sales-agent-prompt](../research/sales-agent-prompt.md), [ai-switch-rules](../research/ai-switch-rules.md).
 - All features except Meta are planned and confirmed (2026-12-24). 12 specs rewritten from the confirmed docs, all pass `--strict`.
-- **Next with the PM:** Meta connection (Channels page was shown, not answered), project setup D10–D14, then the items in [open-questions](../open-questions.md).
+- (2026-12-25) The team designs all screens; Duet does backend, APIs and the hooks. Both use [Screens and their APIs](../plan/screens-and-apis.md). People new to the project start with [The product explained](../product/explained.md).
+- **Next with the PM:** milestone 1 goes to Claude Duet ([build plan](../plan/milestone-1.md)); then owners, the items in [open-questions](../open-questions.md).
 - The AI prompt and the handover reasons belong to the developer who builds `ai-agent-runtime`; don't ask the PM to review them.
-- Task sheet: [tasks.xlsx](../plan/tasks.xlsx) (190 tasks), made by `scripts/export_tasks.py`. Meta and setup rows are marked "Waiting". Owners not assigned yet.
+- When making milestones: assign tasks per company, Verde, Zorvv, Seven Sky ([roadmap](../plan/roadmap.md)). Seven Sky gives the UAE test number.
+- Task sheet: [tasks.xlsx](../plan/tasks.xlsx) (194 tasks), made by `scripts/export_tasks.py`. All features are marked "Ready". Owners not assigned yet.

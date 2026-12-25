@@ -24,11 +24,11 @@ The repo has no application code (the old demo is in `archive/`). Confirmed cons
 | D7 | Frontend API types **generated from FastAPI's OpenAPI** | `[CONFIRMED]` | Hand-written types |
 | D8 | **ruff** (Python), **ESLint + Prettier** (TypeScript) | `[CONFIRMED]` | — |
 | D9 | **CI on every pull request**: lint, tests, build | `[CONFIRMED]` | — |
-| D10 | **Node 22 LTS**, **Postgres 17**, Next.js latest stable at setup (App Router, TypeScript strict), all versions pinned | `[PROPOSED]` | — |
-| D11 | Generated types used through **openapi-fetch**, a small typed fetch wrapper | `[PROPOSED]` | Hand-written fetch |
-| D12 | Live updates: Postgres **LISTEN/NOTIFY** on one channel. Each event is small (business ID, type, IDs), and the browser re-fetches the details. NOTIFY payloads are limited to about 8 KB. | `[PROPOSED]` | Polling |
-| D13 | The API process holds one listening database connection and fans events out to open SSE streams for the matching business | `[PROPOSED]` | One DB connection per browser |
-| D14 | Test database: same Postgres container, separate `unified_test` database. CI uses a Postgres service container. | `[PROPOSED]` | testcontainers |
+| D10 | **Node 24 LTS**, **Postgres 17**, Next.js latest stable at setup (App Router, TypeScript strict), all versions pinned | `[CONFIRMED]` | — |
+| D11 | Generated types used through **openapi-fetch**, a small typed fetch wrapper | `[CONFIRMED]` | Hand-written fetch |
+| D12 | **One backend server, one process.** Live updates in memory: `publish()` → open SSE streams of the matching business. Event = business ID, type, IDs; browser re-fetches details. Why: only one server now; behind the Realtime port, so a shared channel can be added with a second server. | `[CONFIRMED]` | Postgres LISTEN/NOTIFY, Redis |
+| D13 | Background jobs (Procrastinate worker) run **inside the backend process**. Why: AI replies are created in jobs; from a separate process, in-memory live updates (D12) would not reach the browser. | `[CONFIRMED]` | Separate worker process that calls the backend over HTTP |
+| D14 | Test database: same Postgres container, separate `unified_test` database. CI uses a Postgres service container. | `[CONFIRMED]` | testcontainers |
 
 ## Folder layout `[PROPOSED]`
 
@@ -50,10 +50,10 @@ apps/web/
   src/app/                        Next.js routes (App Router)
   src/components/ui/              shadcn components
   src/lib/api/                    schema.d.ts (generated) + client.ts
-  src/lib/realtime/               EventSource wrapper with auto-reconnect + refetch
+  src/lib/realtime/               SSE client over `fetch` (Bearer header) with auto-reconnect + refetch
   public/manifest.webmanifest     PWA manifest + icons
   tests/ (Vitest)  e2e/ (Playwright)
-docker-compose.yml                postgres, api, worker, web
+docker-compose.yml                postgres, api, web
 .github/workflows/ci.yml
 ```
 
@@ -69,7 +69,7 @@ Rule: a feature only touches `modules/<its feature>/`, its migrations and its ow
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/health` | none | API + DB status ([spec](specs/platform/health/spec.md)) |
-| GET | `/events` | logged in | SSE stream for the user's current business ([spec](specs/platform/live-updates/spec.md)) |
+| GET | `/api/v1/workspaces/{wid}/events` | member | SSE stream for this business, Bearer token like every other call. Why not `EventSource`: it can't send the login header, and a token in the address ends up in logs ([spec](specs/platform/live-updates/spec.md)) |
 | GET | `/openapi.json` | none (dev) | Source for the generated frontend types |
 
 ## Screens and states
@@ -80,29 +80,34 @@ Rule: a feature only touches `modules/<its feature>/`, its migrations and its ow
 ## Background jobs
 
 - `example.echo`: a test-only job to prove enqueue, retry and schedule. Not registered in production.
-- Worker command: `procrastinate --app=app.jobs.app worker`. It runs as a separate process and container.
+- The Procrastinate worker starts and stops with the FastAPI app (lifespan). No separate process or container. Blocking or CPU-heavy job code runs in a thread, so it does not hold up web requests.
+- Timers are due times stored in Postgres, not countdowns. Overdue at startup → runs at once, after the feature's own re-checks.
+- Queue rules `[CONFIRMED]` (2026-12-24; checked in Procrastinate 3.12.0 source):
+  - Q1 Two workers in the same process: `fast` (incoming messages, sending, AI replies, alerts) and `slow` (campaigns, birthday, imports, tagging, cleanup). Several jobs at once in each; numbers set by a load test. Why: the default is one job at a time, so a campaign would hold up AI replies.
+  - Q2 Shutdown: set `shutdown_graceful_timeout` (default waits forever). Regular check with `get_stalled_jobs()` → re-queue. Why: a job cut off by a crash stays `doing`; nothing restarts it by itself.
+  - Q3 Raise periodic `max_delay` to 24 h. Why: the default skips a daily job if the backend was down more than 10 min after its time.
+  - Q4 A send cut off midway is not repeated automatically; marked failed, a person can retry. Why: Meta may already have accepted it → the customer would get it twice.
 
 ## Errors and edge cases
 
 - DB down at startup: the API still starts, and `/health` reports `degraded`.
 - SSE: a heartbeat comment every 15 s keeps proxies from closing the stream. On reconnect, the client re-fetches visible data.
-- NOTIFY payload too big: `publish()` rejects payloads over 7 KB with a clear error during development.
 
 ## Security
 
-- `/events` filters strictly by the logged-in user's current business. A test proves business B never receives business A's events.
+- The stream sends only events of `{wid}`, after the membership check; it closes when the person is removed or the business is blocked. A test proves business B never receives business A's events.
 - Until spec 2 exists, login is a replaceable dependency (`get_current_user`). Tests override it, and with no override it returns 401.
 - Secrets only come from environment variables (`.env`, which is never committed). `.env.example` lists the names only.
 - CORS allows only the configured web origin.
 
 ## Manual steps (done by a person)
 
-1. Install Docker Desktop, uv, Node 22 and Git.
+1. Install Docker Desktop, uv, Node 24 and Git.
 2. Copy `apps/api/.env.example` → `.env` and `apps/web/.env.example` → `.env.local`.
 3. On GitHub, protect `main` so it requires the CI check to pass before merging.
 4. Confirm both ways of running work, and record the commands in `apps/*/README.md`:
    - Docker: `docker compose up`
-   - Direct: `uv run fastapi dev` (api), `uv run procrastinate ... worker` (worker), `npm run dev` (web)
+   - Direct: `uv run fastapi dev` (api + jobs), `npm run dev` (web)
 
 ## AI-assistant steps
 
@@ -122,5 +127,5 @@ Rule: a feature only touches `modules/<its feature>/`, its migrations and its ow
 ## Risks / Trade-offs
 
 - [Web and API on different domains complicate login cookies] → Spec 2 must decide the cookie/token approach with this in mind.
-- [LISTEN/NOTIFY uses one long-lived DB connection per API process] → Fine for our scale. The Realtime port allows switching to Redis later.
+- [In-memory live updates work with one backend process only] → Run exactly one. Before adding a second server or process, add a shared channel behind the Realtime port.
 - [Procrastinate is less known than Celery] → Small API surface, and it sits behind the Queue port.

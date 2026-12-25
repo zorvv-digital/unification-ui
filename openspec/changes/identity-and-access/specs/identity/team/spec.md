@@ -36,6 +36,13 @@ An invite SHALL be accepted only by a Google sign-in with the invited email.
 - **WHEN** they sign in with another email
 - **THEN** `409 email_mismatch`; the message names both emails; not joined
 
+### Requirement: Names for the team
+Every member SHALL get the names of the active members, without emails or permissions.
+
+#### Scenario: Names for the team
+- **WHEN** a salesperson asks for the names
+- **THEN** active members' ids and names are returned, no emails; removed people are missing
+
 ### Requirement: Remove and restore
 Removing SHALL revoke access, unassign the person's chats and keep the record; restoring SHALL bring back permissions but not chats.
 

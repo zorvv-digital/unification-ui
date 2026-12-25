@@ -38,12 +38,23 @@ Base `/api/v1/workspaces/{wid}`. Read = member. Write = owner or the permission 
 | PATCH, DELETE | `/products/{id}` | |
 | POST | `/products/{id}/image` | JPG/PNG |
 | GET | `/products/import-template.csv` | |
-| POST | `/products/import` | `202 {import_id}` |
-| GET | `/products/imports/{id}` | counts + row errors |
+| POST | `/products/import` | `202 {import_id}`; over the limit → `403 limit_reached` at once |
+| GET | `/products/imports/{id}` | `{status, created, updated, failed, errors:[{row, reason}]}`; the web asks every 2 s while `running` `[PROPOSED]` |
 | GET, POST | `/files` | name defaults to the uploaded file's name |
 | PATCH, DELETE | `/files/{id}` | `{name}` |
 | GET, POST, PATCH, DELETE | `/instructions[/{id}]` | |
 | GET, POST, PATCH, DELETE | `/offers[/{id}]` | `status`: `active`, `scheduled`, `expired`, `off` |
+
+One item of each list `[PROPOSED]`:
+
+```json
+{ "id": "p1", "name": "iPhone 16", "price_aed": "3199.00", "description": "128 GB", "category": "Phones", "image_url": "https://…", "enabled": true }
+{ "id": "f1", "name": "Price list.pdf", "mime": "application/pdf", "size_bytes": 210344, "url": "https://…", "created_at": "2026-12-24T09:00:00Z" }
+{ "id": "i1", "name": "EMI questions", "description": "When a customer asks about paying monthly", "body": "…", "updated_at": "2026-12-24T09:00:00Z" }
+{ "id": "o1", "title": "Eid offer", "description": "…", "discount_type": "percent", "discount_value": "10.00", "valid_from": "2027-03-01", "valid_to": "2027-03-15",
+  "policy": null, "all_products": false, "product_ids": ["p1"], "enabled": true, "status": "scheduled" }
+```
+Money as text, not a number. Why: no rounding mistakes.
 
 CSV columns: `name` (required), `price`, `description`, `category`, `enabled`. Images are added in the app.
 
@@ -63,6 +74,8 @@ CSV columns: `name` (required), `price`, `description`, `category`, `enabled`. I
 
 ## Screens and states
 
+Path `/w/{wid}/knowledge/{products|files|instructions|offers}` `[PROPOSED]`.
+
 - **Products**: table image · name · price · category · on/off; search; "+ Add product"; "Import CSV" (template → upload → result). Empty: "Add your first product, or import a CSV file."
 - **Files**: name · type · size; Upload; click the name → it becomes an editable selected field → Enter saves, Esc cancels.
 - **Instructions**: name · description; editor with a hint: "The AI reads the description to decide when to open this."
@@ -74,7 +87,7 @@ CSV columns: `name` (required), `price`, `description`, `category`, `enabled`. I
 | Import done | "180 products added, 17 updated, 3 rows skipped." + list "Row 12: price isn't a number" |
 | Too big | "This image is 7 MB. Images can be up to 5 MB." |
 | Wrong type | "Upload a PDF, JPG or PNG." |
-| Limit | "You've reached 200 files. Delete one to add another." |
+| Limit | texts in [plans-and-usage](../plans-and-usage/design.md#screens-and-states) |
 | Delete file (confirm) | "Delete 'Price list.pdf'? The AI can't send it any more." |
 | Offer dates | "The end date must be after the start date." |
 
@@ -84,7 +97,7 @@ CSV columns: `name` (required), `price`, `description`, `category`, `enabled`. I
 
 ## Errors and edge cases
 
-- CSV: Excel files with BOM or `;` accepted; Arabic (UTF-8) works; > remaining limit → stops there and says how many were skipped.
+- CSV: Excel files with BOM or `;` accepted; Arabic (UTF-8) works. New products > space left → refused before importing, nothing saved: "This file adds 300 products, but you have room for 120. Shorten the file, or contact us to add more." Why: a half-imported list is hard to clean up.
 - No price → the AI says it doesn't have the price and offers the team.
 - Product off or deleted → invisible to the AI at once; its offers don't apply to it.
 - Offer expired or off → invisible to the AI, still listed for the business.

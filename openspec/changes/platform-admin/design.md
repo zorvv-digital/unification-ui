@@ -6,7 +6,7 @@ Behaviour = `[CONFIRMED]` in docs unless marked. Columns, paths = `[PROPOSED]` d
 
 ## Decisions
 
-- `[CONFIRMED]` Only the Verde/Zorv team opens it. No customer chats in it. Why: they are the business's private data.
+- `[CONFIRMED]` Only the Verde/Zorvv team opens it. No customer chats in it. Why: they are the business's private data.
 - `[CONFIRMED]` Block stops AI and campaigns, shows a message to the team, deletes nothing.
 - `[CONFIRMED]` AI replies this month shown because AI use is unlimited and we pay for it.
 - `[PROPOSED]` T1: access = `users.is_platform_admin`, set by a command line script only. Why: nobody can grant it from the app.
@@ -33,9 +33,11 @@ Platform admins only.
 | POST | `/api/v1/admin/workspaces/{id}/block` · `/unblock` | |
 
 ```json
-{ "id": "w1", "name": "Zorv Electronics", "owner_email": "owner@example.com", "members": {"used": 5, "limit": 20},
+{ "id": "w1", "name": "Zorvv Electronics", "owner_email": "owner@example.com", "members": {"used": 5, "limit": 20},
   "ai_replies_this_month": 12400, "channels": {"connected": 3, "disconnected": ["whatsapp"]}, "status": "active" }
 ```
+
+Blocked business, any `/workspaces/{wid}/…` call by its members: `403 workspace_blocked` `[PROPOSED]`. Why: the web must tell "blocked" from "not a member" (`404`).
 
 ## Screens and states
 
@@ -47,7 +49,7 @@ Platform admins only.
 |---|---|
 | Block (confirm) | "Block Verde Perfumes? AI and campaigns stop, and the team can't use the app. Nothing is deleted." |
 | Unblock | "Verde Perfumes is active again." |
-| Limits saved | "Zorv Electronics can now have 40 members." |
+| Limits saved | "Zorvv Electronics can now have 40 members." |
 
 ## Background jobs
 

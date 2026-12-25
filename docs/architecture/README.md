@@ -2,7 +2,7 @@
 
 > Up: [Start here](../README.md) · Related: [Decisions](../decisions/README.md)
 
-`[PROPOSED]` One FastAPI backend, one Next.js PWA, one background worker and Postgres, all on a single VPS. Every external vendor (LLM, agent framework, Meta, queue) sits behind our own interface, so any of them can be swapped later.
+`[PROPOSED]` One FastAPI backend, one Next.js PWA and Postgres (background jobs run inside the backend), all on a single VPS. Every external vendor (LLM, agent framework, Meta, queue) sits behind our own interface, so any of them can be swapped later.
 
 | File | Contents | Decision | Dev |
 |---|---|---|---|

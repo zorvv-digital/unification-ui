@@ -15,7 +15,7 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 
 - [ ] 3.1 `adapters/meta/client.py`: httpx client, version from env, retries (2 on 5xx/timeout), error mapping (190→TokenInvalid etc.), token redaction in logs. — TBD · 3h · 2.1 · respx tests per error code
 - [ ] 3.2 Token crypto helper (Fernet). — TBD · 1h · none · encrypt/decrypt + wrong-key test
-- [ ] 3.3 `signature.py`: `X-Hub-Signature-256` verify + `parse_signed_request`. — TBD · 1h · none · valid/invalid/missing tests
+- [ ] 3.3 `signature.py`: `X-Hub-Signature-256` verify + `parse_signed_request` (deauthorize callback). — TBD · 1h · none · valid/invalid/missing tests
 
 ## 4. Webhooks
 
@@ -23,13 +23,13 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 - [ ] 4.2 Normaliser WA (`messages`, `statuses`, echoes, history) → `InboundMessage`. — TBD · 3h · 4.1 · fixture tests per message type
 - [ ] 4.3 Normaliser IG + Messenger (`message`, echo, delivery, read, postback, reaction). — TBD · 3h · 4.1 · fixture tests
 - [ ] 4.4 `meta.process_webhook_event` job: route to account, call contacts/inbox (fakes until ready), unknown account, retries + error kept. Scenarios: Unknown account, Two businesses, Handler crash. — TBD · 3h · 4.2, 4.3 · 3 scenario tests + isolation
-- [ ] 4.5 `account_update` / quality events → channel fields + realtime `channel.updated`. — TBD · 2h · 4.4 · fixture tests
+- [ ] 4.5 `account_update` / quality events → channel fields, lost and reconnected, alert, realtime `channel.updated`. — TBD · 3h · 4.4, 8.3 · Phone app not used, Back again + fixture tests
 - [ ] 4.6 Replay CLI `uv run python -m app.adapters.meta.replay <event_id|--failed>`. — TBD · 1h · 4.4 · test replays failed row
 
 ## 5. Connect WhatsApp
 
-- [ ] 5.1 `GET /channels/meta/config` + `POST /channels/whatsapp/connect` (exchange, fetch number, D6, subscribe, register, insert/reuse). Scenarios: Connected, Expired code, Already used, No R9. — TBD · 4h · 3.1, 3.2 · 4 scenario tests (respx)
-- [ ] 5.2 Coexistence path + `meta.coexistence_sync` job + `history_import_status` updates. Scenario: Coexistence, History import. — TBD · 3h · 5.1, 4.4 · 2 scenario tests
+- [ ] 5.1 `GET /channels/meta/config` + `POST /channels/whatsapp/connect` (exchange, fetch number, D6, subscribe, register, insert/reuse). Includes webhook check. Scenarios: Connected, Expired code, Already used, No R9, Subscription missing once, Still missing. — TBD · 4h · 3.1, 3.2 · 4 scenario tests (respx)
+- [ ] 5.2 Coexistence path + `meta.coexistence_sync` job + `history_import_status` updates. Scenario: Coexistence, History import, Not shared. — TBD · 3h · 5.1, 4.4 · 2 scenario tests
 
 ## 6. Connect Instagram
 
@@ -44,6 +44,7 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 
 - [ ] 8.1 `GET /channels`, `DELETE /channels/{id}` (unsubscribe, wipe token, reuse on reconnect), deauthorize callback, `needs_reauth` on 190. Scenarios: List, Disconnect, Reconnect, Revoked, Other business channel. — TBD · 3h · 5.1 · 5 scenario tests
 - [ ] 8.2 Cleanup jobs (webhook events 30 d, sessions hourly). — TBD · 1h · 4.1 · 2 tests
+- [ ] 8.3 Webhook check helper + `meta.check_channels` daily job. — TBD · 2h · 3.1, 2.1 · Token stopped silently, subscription restored
 
 ## 9. Sending (Channel port)
 
@@ -51,11 +52,16 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 
 ## 10. Web
 
-- [ ] 10.1 FB JS SDK loader + `/settings/channels` cards (states, R9 read-only). — TBD · 3h · 5.1 · Vitest card states
+- [ ] 10.1 FB JS SDK loader + `/w/{wid}/settings/channels` page (states, reminders, R9 read-only). — TBD · 3h · 5.1 · Vitest card states
 - [ ] 10.2 WhatsApp modal (Coexistence question) + Embedded Signup message listener → connect API; history progress via realtime. — TBD · 3h · 10.1, 5.2 · Vitest listener parse
 - [ ] 10.3 Instagram redirect + result toast; Messenger popup + page picker. — TBD · 3h · 10.1, 6.1, 7.1 · Vitest picker
 - [ ] 10.4 Disconnect dialog + `needs_reauth` banner (channels page + inbox top). — TBD · 2h · 8.1 · Vitest + 1 Playwright happy path (mocked API)
 
-## 11. End-to-end (manual)
+## 11. Data deletion
 
-- [ ] 11.1 Connect real test WA (normal + Coexistence), IG, Page; send messages from phones; verify events + hand-off logs; save anonymised fixtures. — TBD · 3h · all · manual checklist
+- [ ] 11.1 Public `/data-deletion` page. — TBD · 1h · none · Open without login
+- [ ] 11.2 Delete-customer script with confirm. — TBD · 3h · contacts 1.2, unified-inbox 1.1 · Deleted, Not confirmed
+
+## 12. End-to-end (manual)
+
+- [ ] 12.1 Connect real test WA (normal: Meta test number; Coexistence: UAE number from Seven Sky), IG, Page; send messages from phones; verify events + hand-off logs; save anonymised fixtures. — TBD · 3h · all · manual checklist

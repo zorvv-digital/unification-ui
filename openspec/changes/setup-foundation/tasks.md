@@ -17,13 +17,14 @@ Owner of all tasks: **Libin**. Format: `owner · estimate · depends on · tests
 
 ## 4. Background jobs
 
-- [ ] 4.1 Add Procrastinate with its schema in Alembic, the worker command, and a test-only `example.echo` job. Verify the "enqueued and run" and "survive restarts" scenarios. — Libin · 3h · 2.1 · tests first: 2 scenario tests
+- [ ] 4.1 Add Procrastinate with its schema in Alembic, two workers (`fast`, `slow`) started from the FastAPI lifespan, and a test-only `example.echo` job. Verify the "enqueued and run", "survive restarts" and "slow work doesn't hold up fast work" scenarios. — Libin · 4h · 2.1 · tests first: 3 scenario tests
 - [ ] 4.2 Add retry (3 attempts, increasing delay) and scheduling. Verify the retry, permanent failure, scheduled and recurring scenarios. — Libin · 3h · 4.1 · tests first: 4 scenario tests
+- [ ] 4.3 Restart rules Q2–Q4: shutdown timeout, re-queue stalled jobs, missed daily jobs up to 24 h, a cut-off send isn't repeated. — Libin · 3h · 4.2 · tests first: 3 scenario tests
 
 ## 5. Live updates
 
-- [ ] 5.1 Implement `publish(workspace_id, type, data)` with NOTIFY and the 7 KB guard. Verify publishing from the API and from a worker job both reach a listener. — Libin · 3h · 4.1 · tests first: publish-from-API and publish-from-worker tests
-- [ ] 5.2 Implement `GET /events` (SSE), filtered by business, with a 15 s heartbeat and a replaceable `get_current_user`. Verify the delivery, no-cross-business and 401 scenarios. — Libin · 3h · 5.1 · tests first: 3 scenario tests
+- [ ] 5.1 Implement `publish(workspace_id, type, data)` in memory, behind the Realtime port. Verify publishing from the API and from a background job both reach a listener. — Libin · 3h · 4.1 · tests first: publish-from-API and publish-from-job tests
+- [ ] 5.2 Implement `GET /api/v1/workspaces/{wid}/events` (SSE), filtered by business, with a 15 s heartbeat and a replaceable `get_current_user`. Verify the delivery, no-cross-business and 401 scenarios. — Libin · 3h · 5.1 · tests first: 3 scenario tests
 
 ## 6. Frontend skeleton
 
@@ -36,11 +37,11 @@ Owner of all tasks: **Libin**. Format: `owner · estimate · depends on · tests
 
 ## 8. Live updates in the browser
 
-- [ ] 8.1 Add the EventSource wrapper with auto-reconnect and refetch, and the "Live / Reconnecting…" badge. Verify the reconnect scenario. — Libin · 3h · 5.2, 6.2 · tests first: a reconnect test (Vitest with a fake EventSource)
+- [ ] 8.1 Add the SSE client over `fetch` with the Bearer header, auto-reconnect and refetch, and the "Live / Reconnecting…" badge. Verify the reconnect scenario. — Libin · 3h · 5.2, 6.2 · tests first: a reconnect test (Vitest with a fake EventSource)
 
 ## 9. Docker and running both ways
 
-- [ ] 9.1 Add Dockerfiles for api and web, and a root `docker-compose.yml` (postgres, api, worker, web). Verify `docker compose up` gives a working home page showing health "ok". — Libin · 3h · 6.2 · tests: manual check, recorded in the README
+- [ ] 9.1 Add Dockerfiles for api and web, and a root `docker-compose.yml` (postgres, api, web). Verify `docker compose up` gives a working home page showing health "ok". — Libin · 3h · 6.2 · tests: manual check, recorded in the README
 - [ ] 9.2 Write `apps/api/README.md` and `apps/web/README.md` with both ways to run (Docker and direct) and how to run the tests. Verify a teammate can follow them on a clean machine. — Libin · 1h · 9.1 · tests: none
 
 ## 10. CI

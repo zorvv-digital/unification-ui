@@ -20,7 +20,7 @@ Scope as described on 2026-12-17:
 - Auto-reply on/off at three levels: global, per platform, and per chat.
 - Bulk messaging and broadcasts with templates, personalization, condition-based triggers (birthday offers), scheduling, and sending a test to a specific user before scheduling.
 - UX quality is non-negotiable; research best-in-class UX.
-- Meta business verification and Tech Provider status are done under Verde's business. Zorv's account was added as a developer account (a Verde x Zorv collaboration; spellings are as heard by voice). Credentials and placeholders must be swapped in properly.
+- Meta business verification and Tech Provider status are done under Verde's business. Zorvv's account was added as a developer account (a Verde x Zorvv collaboration; spellings are as heard by voice). Credentials and placeholders must be swapped in properly.
 
 **Why:** The current repo (d:\New folder\unification-ui) was a quick UI demo for the client. A new project will be built from scratch; keep the old one only as a side reference. Don't spend effort reading it.
 **How to apply:** Work in spec-first mode: produce detailed, decided specs per module that can be handed to developers. See [[user-language-and-role]].

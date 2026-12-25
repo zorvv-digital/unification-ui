@@ -1,6 +1,6 @@
 - [User language & role](user-language-and-role.md) — reply in English; user is PM/architect writing specs
 - [Unified Platform overview](unified-platform-overview.md) — product scope; old repo is reference only
-- [Unified Platform decisions](unified-platform-decisions.md) — stack, Agno, OpenSpec/TDD, Meta is the main unknown
+- [Unified Platform decisions](unified-platform-decisions.md) — stack, one server, milestones (1 = Claude Duet); docs win over it
 - [No unconfirmed additions](feedback-no-unconfirmed-additions.md) — mark my ideas [PROPOSED], ask before adding to docs
 - [Short replies](feedback-short-replies.md) — one line per item, details only on request
 - [Ask before speccing](feedback-ask-before-speccing.md) — list decisions first; write specs only after the user decides
@@ -8,3 +8,5 @@
 - [Name the feature](feedback-name-the-feature.md) — always label which feature each item/question belongs to
 - [Stay on track](feedback-stay-on-track.md) — feature by feature: screens + APIs + page map; no detours or invented features
 - [IMPORTANT: reply window complication](important-reply-window-complication.md) — Instagram/Messenger 24 h / 7-day limit; tell the user when they ask what complication was left (from 2026-12-24)
+- [Milestone tasks per company](milestone-tasks-per-company.md) — Verde, Zorvv, Seven Sky each get tasks; Seven Sky gives the UAE test number
+- [Zero-context readers](feedback-zero-context-readers.md) — explain what/who/how for team and Duet; team designs UI; one shared screen↔API page

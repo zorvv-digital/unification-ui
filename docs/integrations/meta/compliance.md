@@ -22,5 +22,5 @@ updated: 2026-12-17
 3. The AI serves only its own business, a path to a human always exists, and customer data is never used to train AI models.
 4. Respect each business's messaging limits.
 5. Tokens are encrypted, and secrets are never stored in git.
-6. Provide a data deletion callback and a privacy policy URL.
+6. Provide a data deletion instructions page (or a callback) and a privacy policy URL. We use the page.
 7. One person reviews Meta's changelog every month.

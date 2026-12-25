@@ -1,7 +1,7 @@
 ---
 title: Roadmap
 decision: mixed
-updated: 2026-12-17
+updated: 2026-12-25
 ---
 
 # Roadmap
@@ -12,15 +12,27 @@ updated: 2026-12-17
 - `[CONFIRMED]` The Meta app is already approved ([setup](../integrations/meta/setup.md)), so Meta is no longer blocking.
 - `[CONFIRMED]` All specs are written before coding. Development starts **Saturday, December 19, 2026** ([spec plan](spec-plan.md)).
 
-## Proposed weekly milestones
+## Tasks per company
 
-`[PROPOSED]` Weekly plan, to be redone by feature once the specs exist:
+`[CONFIRMED]` (2026-12-24) When the milestones are made, each company gets its own tasks: Verde, Zorvv and Seven Sky.
 
-| Week | Demo at the end of the week |
-|---|---|
-| 1 | Log in → connect WhatsApp → a message arrives live → a human replies. Meta audit done. Agent framework decided. |
-| 2 | AI replies following the playbook, AI on/off switches, handover marker, Instagram and Messenger. **App Review submitted.** |
-| 3 | Playground and builder agent, tags, files and catalog, campaigns with test send and scheduling. |
-| 4 | Plans and usage, all-businesses view, PWA push, backups, fixes, pilot with one real customer. |
+| Company | Task | Needed for |
+|---|---|---|
+| Seven Sky | Give a real UAE number that uses the WhatsApp Business phone app | Testing the phone app and our app on one number |
+| Verde | Access to the Meta app | Milestone 2 |
+| Zorvv | to be planned | |
 
-`[PROPOSED]` If a week slips, cut in this order: Coexistence, then the all-businesses view, then Messenger campaigns. Never cut Meta compliance.
+## Milestones
+
+`[CONFIRMED]` (2026-12-25) The app itself comes first, the Meta connection second. Shared with Verde and Seven Sky as progress. `[PROPOSED]` contents and order of 3 and 4. No dates yet.
+
+| # | Milestone | Contents |
+|---|---|---|
+| 1 | The app itself ([build plan](milestone-1.md)) | Setup, login and team, contacts, inbox with test messages, products and offers, limits, admin panel |
+| 2 | Meta connection | Real WhatsApp, Instagram and Messenger messages |
+| 3 | AI | AI replies, handover, playground, auto tags |
+| 4 | Campaigns and launch | Campaigns, birthday offer, overview, alerts, final testing |
+                                                                                                                                                                    q1
+`[PROPOSED]` If a week slips, cut in this order: the all-businesses view, then Messenger campaigns. Never cut Meta compliance.
+
+`[CONFIRMED]` (2026-12-24) Never cut Coexistence. Why: businesses must use the WhatsApp Business phone app and our app together.

@@ -58,4 +58,4 @@ updated: 2026-12-17
 
 ## Fast spec process
 
-`[CONFIRMED]` 2026-12-21: specs are drafted per feature by AI with its recommendations marked `[PROPOSED]`; the PM reviews one short decision table per feature. Details: [handoff.md](handoff.md#workflow-fast-process-confirmed-2026-12-21).
+`[CONFIRMED]` 2026-12-21: specs are drafted per feature by AI with its recommendations marked `[PROPOSED]`; the PM reviews one short decision table per feature. Details: [handoff.md](handoff.md#workflow-confirmed-2026-12-21).

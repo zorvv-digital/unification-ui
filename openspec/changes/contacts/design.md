@@ -41,7 +41,7 @@ Base `/api/v1/workspaces/{wid}`.
 | PATCH | `/contacts/{id}` `{name?, birthday?, fields?, agreed_to_offers?}` | member | |
 | DELETE | `/contacts/{id}` | owner, `contacts.delete` | hides contact + chat |
 | GET | `/contacts/export.csv` | owner, `contacts.export` | same filters as the list |
-| GET | `/contact-fields` | member | |
+| GET | `/contact-fields` | member | `{items:[{id,label,position,contacts_with_value}], used, limit}` `[PROPOSED]`. Why: "3 of 10 used" and "removed from 214 contacts" |
 | POST, PATCH, DELETE | `/contact-fields[/{id}]` | owner | `403 limit_reached` at 10 |
 
 ```json
@@ -49,6 +49,7 @@ Base `/api/v1/workspaces/{wid}`.
   "agreed_to_offers": true, "tags": [{"id": "t1", "name": "Phones", "ai": true}],
   "fields": {"f1": "Dubai"}, "last_message_at": "2026-12-24T09:00:00Z", "conversation_id": "c1" }
 ```
+- `name` = saved name, else the channel's profile name, else username, else phone (masked without R4) `[PROPOSED]`. Why: every screen shows the same name; never an empty row.
 - No R4 → `phone` masked in list, details and export; phone search ignored.
 
 ## Service for other modules
@@ -61,10 +62,10 @@ count_new_leads(wid, start, end)                            # first_inbound_at i
 
 ## Screens and states
 
-- **`/contacts`**: table name · channel · phone · tags · last message; search by name or phone; channel and tag filters; "+ New contact". Empty: "No contacts yet. They appear here when customers message you."
+- **`/w/{wid}/contacts`**: table name · channel · phone · tags · last message; search by name or phone; channel and tag filters; "+ New contact". Empty: "No contacts yet. They appear here when customers message you."
 - **Details (right side)**: name, channel, phone (empty for IG/Messenger, hint "Meta doesn't share the number"), tags (+), birthday, custom fields, "Agreed to offers" (WhatsApp), **Open chat**, Delete.
 - **New contact**: name, WhatsApp number, "This person agreed to receive offers". After save: "Contact added. The first message must be an approved template." + "Send template".
-- **Settings → Contact fields** (admin): list, add, rename, delete; "3 of 10 used".
+- **`/w/{wid}/settings/contact-fields`** (admin): list, add, rename, delete; "3 of 10 used".
 
 | Action | Message |
 |---|---|

@@ -12,7 +12,7 @@ A customer who needs a person must reach one fast, even when the app is closed.
 - Asked once after the first login; one switch per device; test alert.
 - iPhone guide: add the app to the Home Screen first.
 
-**Out:** email or SMS alerts, a switch per alert type, an alert list inside the app. **Not discussed yet, so not specced:** audit log, monitoring, Meta data deletion callback.
+**Out:** email or SMS alerts, a switch per alert type, an alert list inside the app. **Not discussed yet, so not specced:** audit log, monitoring.
 
 ## Capabilities
 

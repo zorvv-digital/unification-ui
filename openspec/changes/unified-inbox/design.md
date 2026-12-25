@@ -31,9 +31,9 @@ messages       id · workspace_id · conversation_id FK · channel_account_id ·
                · sender_type ('customer'|'person'|'ai'|'campaign'|'phone_app'|'system') · sender_id NULL
                · type ('text'|'image'|'video'|'audio'|'document'|'sticker'|'location'|'reaction'|'template'|'unsupported')
                · text NULL · payload jsonb · external_id NULL · reply_to_id FK messages NULL
-               · status ('received'|'queued'|'sent'|'delivered'|'read'|'failed') · error_code NULL
+               · status ('received'|'queued'|'sent'|'delivered'|'read'|'failed') · error_code NULL · client_id NULL
                · human_agent bool DEFAULT false · sent_at · created_at
-               UNIQUE(channel_account_id, external_id) · INDEX(conversation_id, sent_at DESC) · trigram(text)
+               UNIQUE(channel_account_id, external_id) · UNIQUE(conversation_id, client_id) · INDEX(conversation_id, sent_at DESC) · trigram(text)
 attachments    id · message_id FK · mime · size_bytes · filename NULL · storage_key NULL · status ('pending'|'stored'|'failed')
 conversation_reads  conversation_id · user_id · last_read_at · PK(conversation_id, user_id)
 quick_replies  id · workspace_id · title (1–60) · body (1–1000) · created_at
@@ -59,21 +59,21 @@ Base `/api/v1/workspaces/{wid}`.
 | GET | `/conversations/{id}` | member | |
 | GET | `/conversations/{id}/messages?before=` | member | 50 per page; signed media links |
 | POST | `/conversations/{id}/read` | member | |
-| POST | `/conversations/{id}/messages` `{type, text?, upload_id?, template_id?, variables?, reply_to_id?, client_id}` | `chats.reply` | `202 queued` |
+| POST | `/conversations/{id}/messages` `{type, text?, upload_id?, template_id?, variables?, reply_to_id?, client_id}` | `chats.reply` | `202` + the message, `status: "queued"`. Same `client_id` again → the first message, not a second one |
 | POST | `/messages/{id}/retry` | `chats.reply` | failed ones only |
 | POST | `/conversations/{id}/notes` `{text}` | member | never sent to the customer |
-| POST | `/uploads` | `chats.reply` | images ≤ 5 MB, PDF ≤ 25 MB |
+| POST | `/uploads` | `chats.reply` | images ≤ 5 MB, PDF ≤ 25 MB; `201 {upload_id, name, mime, size_bytes}` |
 | POST | `/conversations/{id}/waiting/done` | `chats.reply` | |
 | PUT | `/conversations/{id}/converted` `{converted}` | `chats.reply` | |
 | POST | `/conversations/{id}/claim` | member | `409 already_assigned` |
 | PUT | `/conversations/{id}/assignee` `{member_id}` | owner, `chats.assign_others` | |
 | DELETE | `/conversations/{id}/assignee` | assignee, owner | |
 | POST | `/conversations/{id}/typing` | `chats.reply` | tells the AI a person is typing |
-| GET | `/quick-replies` | member | |
+| GET | `/quick-replies` | member | `{items:[{id,title,body}]}` |
 | POST, PATCH, DELETE | `/quick-replies[/{id}]` | owner (V1) | |
 
 ```json
-{ "id": "c1", "channel": "instagram", "contact": {"id": "k1", "name": "Sara", "phone": null},
+{ "id": "c1", "channel": "instagram", "channel_status": "connected", "contact": {"id": "k1", "name": "Sara", "phone": null},
   "last_message": {"text": "Is the blue one available?", "direction": "in", "at": "2026-12-22T10:00:00Z"},
   "unread": 1, "waiting_since": "2026-12-22T10:00:00Z", "assigned_to": {"id": "m2", "name": "Ahmed"},
   "converted": false, "tags": [],
@@ -82,6 +82,19 @@ Base `/api/v1/workspaces/{wid}`.
          "reason_text": "AI is off for the whole business in Settings.", "failed": false, "handover": null} }
 ```
 
+One message, in the list and in the `202` answer `[PROPOSED]`:
+
+```json
+{ "id": "x1", "conversation_id": "c1", "direction": "out", "sender": {"type": "person", "id": "m2", "name": "Ahmed"},
+  "type": "image", "text": "This is the blue one", "reply_to": {"id": "x0", "text": "Is the blue one available?"},
+  "attachment": {"name": "blue.jpg", "mime": "image/jpeg", "size_bytes": 48211, "status": "stored", "url": "https://…"},
+  "status": "failed", "error": {"code": "channel_error", "message": "Not sent: Instagram didn't accept the image."},
+  "client_id": "b7…", "sent_at": "2026-12-22T10:05:00Z" }
+```
+
+- `reply_to`, `attachment`, `error`, `client_id`: `null` when there is none. `reply_to.text: null` → "Message not available".
+- `client_id`: made by the browser. Why: a double click never sends twice, and the browser can match its own bubble to the saved one.
+- `channel_status`: `connected` · `disconnected`. Why: the chat must show "Instagram is disconnected" and switch the text box off.
 - `ai` comes from `ai-agent-runtime`; its chat switch, draft and Resolve endpoints live there.
 - R4 off → phone masked. R1 off → chats created before `joined_at` give `404` and are not listed.
 
@@ -127,7 +140,7 @@ Live events: `message.created`, `message.updated`, `conversation.updated` (ids o
 | Claim lost | "Ahmed just took this chat." |
 | Empty | "No chats yet. Connect a channel to start." |
 
-**Settings → Quick replies**: list, add, edit, delete.
+**`/w/{wid}/settings/quick-replies`**: list, add, edit, delete.
 
 ## Background jobs
 

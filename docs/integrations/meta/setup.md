@@ -10,7 +10,7 @@ updated: 2026-12-17
 > Up: [Meta integration](README.md) · Related: [How it works](how-it-works.md), [Checkpoints](../../plan/checkpoints.md)
 
 - `[CONFIRMED]` **Verde's** business profile is verified, and Verde holds Tech Provider status.
-- `[CONFIRMED]` **Zorv's** account was added as a developer account. An app was created in the developer account.
+- `[CONFIRMED]` **Zorvv's** account was added as a developer account. An app was created in the developer account.
 - `[CONFIRMED]` **The app has been approved**, with almost all the permissions we need. Development can start directly.
 - `[CONFIRMED]` "Facebook" means **Facebook chat (Messenger)**, the same kind of chat as WhatsApp.
 - `[CONFIRMED]` Credentials and placeholders must be swapped in properly. For any Meta account issue, contact Verde.
