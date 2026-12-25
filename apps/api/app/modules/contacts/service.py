@@ -19,6 +19,7 @@ from app.modules.contacts.models import Contact, ContactConsentEvent, ContactFie
 from app.modules.contacts.schemas import Contact as ContactOut
 from app.modules.contacts.schemas import ContactChange, NewContact
 from app.modules.identity.access import Access
+from app.modules.inbox.links import contact_changed, conversations_of
 from app.ports.channel import Recipient
 
 
@@ -61,7 +62,7 @@ def name_or_phone_has(q: str, access: Access) -> ColumnElement[bool]:
     return or_(*found)
 
 
-def _out(contact: Contact, access: Access) -> ContactOut:
+def _out(contact: Contact, access: Access, conversation_id: UUID | None) -> ContactOut:
     return ContactOut(
         id=contact.id,
         channel=contact.channel,
@@ -72,7 +73,7 @@ def _out(contact: Contact, access: Access) -> ContactOut:
         tags=[],
         fields=contact.fields,
         last_message_at=contact.last_message_at,
-        conversation_id=None,
+        conversation_id=conversation_id,
     )
 
 
@@ -100,7 +101,9 @@ async def list_contacts(
     rows, next_cursor = cut_page(
         (await session.scalars(query)).all(), lambda contact: (contact.newest_at, contact.id)
     )
-    return Page(items=[_out(contact, access) for contact in rows], next_cursor=next_cursor)
+    chats = await conversations_of(session, access, [contact.id for contact in rows])
+    items = [_out(contact, access, chats.get(contact.id)) for contact in rows]
+    return Page(items=items, next_cursor=next_cursor)
 
 
 async def _find(session: AsyncSession, access: Access, contact_id: UUID, **lock: bool) -> Contact:
@@ -111,8 +114,13 @@ async def _find(session: AsyncSession, access: Access, contact_id: UUID, **lock:
     return contact
 
 
+async def _with_chat(session: AsyncSession, access: Access, contact: Contact) -> ContactOut:
+    chats = await conversations_of(session, access, [contact.id])
+    return _out(contact, access, chats.get(contact.id))
+
+
 async def get_contact(session: AsyncSession, access: Access, contact_id: UUID) -> ContactOut:
-    return _out(await _find(session, access, contact_id), access)
+    return await _with_chat(session, access, await _find(session, access, contact_id))
 
 
 def _set_consent(
@@ -169,7 +177,8 @@ async def add_contact(session: AsyncSession, access: Access, new: NewContact) ->
     if new.agreed_to_offers:
         _set_consent(session, contact, True, "new_contact", access.user.id)
     await session.commit()
-    return _out(contact, access)
+    await contact_changed(session, contact.id)
+    return await _with_chat(session, access, contact)
 
 
 async def change_contact(
@@ -189,7 +198,8 @@ async def change_contact(
     for name in values.keys() & {"name", "birthday"}:
         setattr(contact, name, values[name])
     await session.commit()
-    return _out(contact, access)
+    await contact_changed(session, contact.id)
+    return await _with_chat(session, access, contact)
 
 
 async def _change_fields(
@@ -209,6 +219,7 @@ async def delete_contact(session: AsyncSession, access: Access, contact_id: UUID
     contact.hidden_at = func.now()
     contact.hidden_by = access.user.id
     await session.commit()
+    await contact_changed(session, contact.id)
 
 
 def _show(contact: Contact) -> None:
@@ -274,9 +285,17 @@ def _is(
 
 
 async def resolve_contact(
-    session: AsyncSession, account: ChannelAccount, customer: Recipient, at: datetime
+    session: AsyncSession,
+    account: ChannelAccount,
+    customer: Recipient,
+    at: datetime,
+    *,
+    from_customer: bool = True,
 ) -> Contact:
-    """The contact of a customer who wrote at `at`: found or made, and visible again."""
+    """The contact of a message sent at `at`: found or made, and locked until the commit.
+
+    When the customer wrote it, a deleted contact is visible again.
+    """
     ways, phone = _is(account, customer)
     find = select(Contact).where(
         Contact.workspace_id == account.workspace_id,
@@ -309,9 +328,10 @@ async def resolve_contact(
         contact.phone_e164 = contact.phone_e164 or phone
     contact.profile_name = customer.name or contact.profile_name
     contact.username = customer.username or contact.username
-    contact.first_inbound_at = min(contact.first_inbound_at or at, at)
     touch(contact, at)
-    _show(contact)
+    if from_customer:
+        contact.first_inbound_at = min(contact.first_inbound_at or at, at)
+        _show(contact)
     return contact
 
 

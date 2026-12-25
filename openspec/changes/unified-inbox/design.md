@@ -23,9 +23,9 @@ Behaviour = `[CONFIRMED]` in docs unless marked. Columns, codes, shapes = `[PROP
 ```
 conversations  id uuid PK · workspace_id FK · channel_account_id FK · contact_id FK · channel
                · assigned_to FK memberships NULL · assigned_at NULL
-               · last_message_at · last_message_preview (120) · last_inbound_at NULL
-               · waiting_since NULL · converted_at NULL · converted_by NULL
-               · hidden_at NULL (contact deleted) · created_at
+               · last_message_at · last_message_preview (120) · last_message_direction · last_inbound_at NULL
+               · waiting_since NULL · last_typing_at NULL · converted_at NULL · converted_by NULL
+               · created_at (= first message)
                UNIQUE(channel_account_id, contact_id) · INDEX(workspace_id, last_message_at DESC)
 messages       id · workspace_id · conversation_id FK · channel_account_id · direction ('in'|'out'|'note')
                · sender_type ('customer'|'person'|'ai'|'campaign'|'phone_app'|'system') · sender_id NULL
@@ -34,7 +34,7 @@ messages       id · workspace_id · conversation_id FK · channel_account_id ·
                · status ('received'|'queued'|'sent'|'delivered'|'read'|'failed') · error_code NULL · client_id NULL
                · human_agent bool DEFAULT false · sent_at · created_at
                UNIQUE(channel_account_id, external_id) · UNIQUE(conversation_id, client_id) · INDEX(conversation_id, sent_at DESC) · trigram(text)
-attachments    id · message_id FK · mime · size_bytes · filename NULL · storage_key NULL · status ('pending'|'stored'|'failed')
+attachments    id · workspace_id · message_id FK NULL (uploaded, not sent yet) · uploaded_by NULL · mime · size_bytes · filename NULL · storage_key NULL · status ('pending'|'stored'|'failed')
 conversation_reads  conversation_id · user_id · last_read_at · PK(conversation_id, user_id)
 quick_replies  id · workspace_id · title (1–60) · body (1–1000) · created_at
 ```
@@ -107,7 +107,6 @@ send(conversation, content, sender_type) # AI, campaigns; AI allowed only in sta
 reply_state(conversation) -> state, until
 last_person_activity(conversation)       # typing or reply; the AI's 10-minute wait uses it
 unassign_all(member_id) -> int
-hide(contact_id) / unhide(contact_id)
 count_unread(wid)
 count_conversions(wid, start, end) · count_ai_replies(wid, start, end)
 ```

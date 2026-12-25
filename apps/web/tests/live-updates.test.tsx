@@ -22,7 +22,8 @@ function fakeStreams() {
 const messages = { onServer: ["Hi"] };
 
 function Chat() {
-  const { data } = useQuery("/api/v1/workspaces/w1/messages", async () => [...messages.onServer]);
+  const path = "/api/v1/workspaces/w1/conversations/c1/messages";
+  const { data } = useQuery(path, async () => [...messages.onServer]);
   return <p>{data?.join(", ")}</p>;
 }
 

@@ -35,6 +35,14 @@ Built like this. The PM can change any of them.
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | The message had no field for a location or a reaction | new field `location`; a reaction is its own message with the emoji in `text` and its target in `reply_to` |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Answer of claim, assign, release, converted, mark done | the changed chat, so the screen is right at once |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Filters `handed_over`, `ai`, `tag_id` | not there yet: they come with the AI and tags (milestone 3) |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Deleted contact: hide the chat too | the chat has no `hidden_at` of its own; it is hidden while its contact is. Why: the two can never disagree |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Message that the customer deleted | we delete the text and the file; it stays in the chat as `unsupported` |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Reply that fails | "Waiting" comes back with the old time. Why: the customer still has no answer |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Reply that was cut off, or the platform gave no answer | never sent again by itself, because it may have arrived; the person decides with Retry |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Messages of one chat | leave one after the other, in order; a retry holds up the next ones |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Unread for someone who joined today | only messages from after they joined |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Error code for Retry on a message that didn't fail | `409 not_failed` |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Live updates | a removed person's stream closes at the next event, at the latest after 15 seconds |
 | [contacts](../openspec/changes/contacts/design.md) | Hidden phone number (no "See customer phone numbers") | country and last 2 digits stay: `+971•••••••43` |
 | [contacts](../openspec/changes/contacts/design.md) | Adding a number whose contact was deleted | brings that contact back, with the new name |
 | [contacts](../openspec/changes/contacts/design.md) | Export: a name that starts with `=`, `+`, `-` or `@` | gets a `'` in front. Why: customers choose their own name, and Excel would run it as a formula |

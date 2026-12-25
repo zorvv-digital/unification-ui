@@ -1,12 +1,13 @@
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, UploadFile
+from fastapi import APIRouter, Depends, Query, UploadFile
 
+from app.core.db import Session
 from app.core.schemas import ERRORS, Channel, Page
-from app.modules.example_ids import example_id
-from app.modules.inbox import examples
+from app.modules.identity.access import Access, Member, Owner, allowed_to
+from app.modules.inbox import ownership, quick_replies, sending, service
 from app.modules.inbox.schemas import (
     Conversation,
     Converted,
@@ -23,10 +24,13 @@ from app.modules.inbox.schemas import (
 
 router = APIRouter(prefix="/api/v1/workspaces/{wid}", tags=["inbox"], responses=ERRORS)
 
+Replier = Annotated[Access, Depends(allowed_to("chats.reply"))]
+
 
 @router.get("/conversations")
 async def list_conversations(
-    wid: UUID,
+    session: Session,
+    member: Member,
     channel: Channel | None = None,
     assigned: Annotated[UUID | None, Query(description="Member id")] = None,
     unread: bool | None = None,
@@ -40,126 +44,127 @@ async def list_conversations(
     cursor: str | None = None,
 ) -> Page[Conversation]:
     """Newest message first, 50 per page. A filter that is left out or false is off."""
-    items = [c for c in examples.CONVERSATIONS if channel in (None, c.channel)]
-    if unread:
-        items = [c for c in items if c.unread]
-    if waiting:
-        items = [c for c in items if c.waiting_since]
-    return Page(items=items, next_cursor=None)
+    return await service.list_conversations(
+        session,
+        member,
+        channel=channel,
+        assigned=assigned,
+        unread=unread,
+        waiting=waiting,
+        wa_closed=wa_closed,
+        from_=from_,
+        to=to,
+        q=q,
+        cursor=cursor,
+    )
 
 
 @router.get("/conversations/{conversation_id}")
-async def get_conversation(wid: UUID, conversation_id: UUID) -> Conversation:
-    items = examples.CONVERSATIONS
-    return next((c for c in items if c.id == conversation_id), items[0])
+async def get_conversation(session: Session, member: Member, conversation_id: UUID) -> Conversation:
+    return await service.get_conversation(session, member, conversation_id)
 
 
 @router.get("/conversations/{conversation_id}/messages")
 async def list_messages(
-    wid: UUID,
+    session: Session,
+    member: Member,
     conversation_id: UUID,
     before: Annotated[str | None, Query(description="`next_cursor` of the last answer")] = None,
 ) -> Page[Message]:
     """Newest first, 50 per page."""
-    return Page(items=examples.MESSAGES, next_cursor=None)
+    return await service.list_messages(session, member, conversation_id, before)
 
 
 @router.post("/conversations/{conversation_id}/read", status_code=204)
-async def mark_read(wid: UUID, conversation_id: UUID) -> None: ...
+async def mark_read(session: Session, member: Member, conversation_id: UUID) -> None:
+    await service.mark_read(session, member, conversation_id)
 
 
 @router.post("/conversations/{conversation_id}/messages", status_code=202)
-async def send_message(wid: UUID, conversation_id: UUID, body: NewMessage) -> Message:
+async def send_message(
+    session: Session, member: Replier, conversation_id: UUID, body: NewMessage
+) -> Message:
     """Saved and queued; ticks and failures follow as live updates."""
-    return examples.MESSAGES[4].model_copy(
-        update={
-            "id": example_id(7, 99),
-            "type": body.type,
-            "text": body.text,
-            "reply_to": None,
-            "status": "queued",
-            "client_id": body.client_id,
-            "sent_at": datetime.now(UTC),
-        }
-    )
+    return await sending.reply(session, member, conversation_id, body)
 
 
 @router.post("/messages/{message_id}/retry", status_code=202)
-async def retry_message(wid: UUID, message_id: UUID) -> Message:
+async def retry_message(session: Session, member: Replier, message_id: UUID) -> Message:
     """Only for `status: failed`."""
-    return examples.MESSAGES[2].model_copy(update={"status": "queued", "error": None})
+    return await sending.retry(session, member, message_id)
 
 
 @router.post("/conversations/{conversation_id}/notes", status_code=201)
-async def add_note(wid: UUID, conversation_id: UUID, body: NewNote) -> Message:
+async def add_note(
+    session: Session, member: Member, conversation_id: UUID, body: NewNote
+) -> Message:
     """Only the team sees it; it is never sent to the customer."""
-    return examples.MESSAGES[3].model_copy(
-        update={"id": example_id(7, 98), "text": body.text, "sent_at": datetime.now(UTC)}
-    )
+    return await sending.add_note(session, member, conversation_id, body.text)
 
 
 @router.post("/conversations/{conversation_id}/typing", status_code=204)
-async def typing(wid: UUID, conversation_id: UUID) -> None:
+async def typing(session: Session, member: Replier, conversation_id: UUID) -> None:
     """A person is typing."""
+    await service.record_typing(session, member, conversation_id)
 
 
 @router.post("/uploads", status_code=201)
-async def upload(wid: UUID, file: UploadFile) -> Upload:
+async def upload(session: Session, member: Replier, file: UploadFile) -> Upload:
     """JPG, PNG up to 5 MB, PDF up to 25 MB. Send the `upload_id` with the message."""
-    return Upload(
-        upload_id=example_id(11, 1),
-        name=file.filename or "file",
-        mime=file.content_type or "application/pdf",
-        size_bytes=file.size or 0,
-    )
+    return await sending.upload(session, member, file)
 
 
 @router.post("/conversations/{conversation_id}/waiting/done")
-async def mark_done(wid: UUID, conversation_id: UUID) -> Conversation:
+async def mark_done(session: Session, member: Replier, conversation_id: UUID) -> Conversation:
     """Hides the waiting badge until the customer writes again."""
-    chat = await get_conversation(wid, conversation_id)
-    return chat.model_copy(update={"waiting_since": None})
+    return await service.mark_done(session, member, conversation_id)
 
 
 @router.put("/conversations/{conversation_id}/converted")
-async def set_converted(wid: UUID, conversation_id: UUID, body: Converted) -> Conversation:
-    chat = await get_conversation(wid, conversation_id)
-    return chat.model_copy(update={"converted": body.converted})
+async def set_converted(
+    session: Session, member: Replier, conversation_id: UUID, body: Converted
+) -> Conversation:
+    return await service.set_converted(session, member, conversation_id, body.converted)
 
 
 @router.post("/conversations/{conversation_id}/claim")
-async def claim(wid: UUID, conversation_id: UUID) -> Conversation:
+async def claim(session: Session, member: Member, conversation_id: UUID) -> Conversation:
     """`409 already_assigned` when someone else was faster."""
-    chat = await get_conversation(wid, conversation_id)
-    return chat.model_copy(update={"assigned_to": examples.ASSIGNEE})
+    return await ownership.claim(session, member, conversation_id)
 
 
 @router.put("/conversations/{conversation_id}/assignee")
-async def assign(wid: UUID, conversation_id: UUID, body: NewAssignee) -> Conversation:
-    chat = await get_conversation(wid, conversation_id)
-    return chat.model_copy(update={"assigned_to": examples.ASSIGNEE})
+async def assign(
+    session: Session,
+    member: Annotated[Access, Depends(allowed_to("chats.assign_others"))],
+    conversation_id: UUID,
+    body: NewAssignee,
+) -> Conversation:
+    return await ownership.assign(session, member, conversation_id, body.member_id)
 
 
 @router.delete("/conversations/{conversation_id}/assignee")
-async def release(wid: UUID, conversation_id: UUID) -> Conversation:
-    chat = await get_conversation(wid, conversation_id)
-    return chat.model_copy(update={"assigned_to": None})
+async def release(session: Session, member: Member, conversation_id: UUID) -> Conversation:
+    return await ownership.release(session, member, conversation_id)
 
 
 @router.get("/quick-replies")
-async def list_quick_replies(wid: UUID) -> QuickReplies:
-    return QuickReplies(items=examples.QUICK_REPLIES)
+async def list_quick_replies(session: Session, member: Member) -> QuickReplies:
+    return await quick_replies.list_quick_replies(session, member.workspace.id)
 
 
 @router.post("/quick-replies", status_code=201)
-async def add_quick_reply(wid: UUID, body: NewQuickReply) -> QuickReply:
-    return QuickReply(id=example_id(8, 3), **body.model_dump())
+async def add_quick_reply(session: Session, owner: Owner, body: NewQuickReply) -> QuickReply:
+    return await quick_replies.add_quick_reply(session, owner.workspace.id, body)
 
 
 @router.patch("/quick-replies/{quick_reply_id}")
-async def change_quick_reply(wid: UUID, quick_reply_id: UUID, body: QuickReplyChange) -> QuickReply:
-    return examples.QUICK_REPLIES[0].model_copy(update=body.model_dump(exclude_unset=True))
+async def change_quick_reply(
+    session: Session, owner: Owner, quick_reply_id: UUID, body: QuickReplyChange
+) -> QuickReply:
+    return await quick_replies.change_quick_reply(session, owner.workspace.id, quick_reply_id, body)
 
 
 @router.delete("/quick-replies/{quick_reply_id}", status_code=204)
-async def delete_quick_reply(wid: UUID, quick_reply_id: UUID) -> None: ...
+async def delete_quick_reply(session: Session, owner: Owner, quick_reply_id: UUID) -> None:
+    await quick_replies.delete_quick_reply(session, owner.workspace.id, quick_reply_id)

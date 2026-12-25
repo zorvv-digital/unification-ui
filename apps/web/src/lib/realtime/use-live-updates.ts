@@ -15,8 +15,13 @@ export function useLiveUpdates(workspaceId: string): LiveStatus {
       openEvents({
         workspaceId,
         onStatus: setStatus,
-        // Events hold ids only. The features replace this with the calls that each event changes.
-        onEvent: () => void refresh(`/api/v1/workspaces/${workspaceId}/`),
+        onEvent: ({ type }) => {
+          const base = `/api/v1/workspaces/${workspaceId}/`;
+          // Events hold ids only: load again what is on screen. A contact shows its last message.
+          const isChat = type.startsWith("message.") || type.startsWith("conversation.");
+          const parts = isChat ? ["conversations", "contacts"] : [""];
+          for (const part of parts) void refresh(base + part);
+        },
         onReconnect: () => void refresh(),
         onRefused: () => void refresh("/api/v1/me"),
       }),
