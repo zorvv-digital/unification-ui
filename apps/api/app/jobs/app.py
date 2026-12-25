@@ -46,7 +46,9 @@ class _Retry(BaseRetryStrategy):
         runs = job.attempts + 1  # `attempts` counts the earlier runs
         if runs >= self.max_attempts:
             return None
-        return RetryDecision(retry_in={"seconds": settings.job_retry_wait_seconds * 2 ** (runs - 1)})
+        return RetryDecision(
+            retry_in={"seconds": settings.job_retry_wait_seconds * 2 ** (runs - 1)}
+        )
 
 
 def job(
@@ -147,6 +149,7 @@ async def _run_worker(queue: str, concurrency: int) -> None:
         name=queue,
         concurrency=concurrency,
         install_signal_handlers=False,
+        fetch_job_polling_interval=settings.job_poll_seconds,
         shutdown_graceful_timeout=settings.job_shutdown_timeout_seconds,
     )
     # It only returns by itself when it lost the database.

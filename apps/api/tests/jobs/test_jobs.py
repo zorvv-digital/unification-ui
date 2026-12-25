@@ -52,7 +52,7 @@ async def send(message_id: str) -> None:
 
 @job("test.daily", queue="slow", cron="0 9 * * *", timezone="Asia/Dubai")
 async def daily() -> None:
-    calls.append("daily")
+    pass
 
 
 async def add(name: str, *, run_at: datetime | None = None, **args: object) -> int:
@@ -125,7 +125,9 @@ async def test_job_fails_permanently(workers: None) -> None:
 
 
 async def test_scheduled_job_waits(workers: None) -> None:
-    job_id = await add("test.record", text="later", run_at=datetime.now(UTC) + timedelta(minutes=10))
+    job_id = await add(
+        "test.record", text="later", run_at=datetime.now(UTC) + timedelta(minutes=10)
+    )
     await asyncio.sleep(0.5)
     assert calls == []
 
@@ -216,7 +218,9 @@ def dubai(hour: int, minute: int = 0) -> float:
 def due(at: float) -> list[int]:
     """The times that a freshly started backend adds the daily job for."""
     deferrer = periodic.PeriodicDeferrer(jobs_app.periodic_registry, **jobs_app.periodic_defaults)
-    return [time for task, time in deferrer.get_previous_tasks(at) if task.task.name == "test.daily"]
+    return [
+        time for task, time in deferrer.get_previous_tasks(at) if task.task.name == "test.daily"
+    ]
 
 
 async def daily_jobs() -> int:

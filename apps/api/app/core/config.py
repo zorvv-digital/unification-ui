@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     job_fast_concurrency: int = 10
     job_slow_concurrency: int = 2
     job_shutdown_timeout_seconds: int = 10
+    job_poll_seconds: float = 5  # new jobs start at once; retries and scheduled jobs wait for this
     job_stalled_check_seconds: int = 60
     sse_heartbeat_seconds: float = 15
 
