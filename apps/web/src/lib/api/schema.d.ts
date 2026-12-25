@@ -2327,8 +2327,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         member_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2366,8 +2366,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         member_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2411,8 +2411,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         member_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2496,8 +2496,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         invite_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2537,8 +2537,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         invite_id: string;
+        wid: string;
       };
       cookie?: never;
     };
