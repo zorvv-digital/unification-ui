@@ -29,6 +29,8 @@ Built like this. The PM can change any of them.
 | [identity-and-access](../openspec/changes/identity-and-access/design.md) | Shape of `permissions` in the team list, invites and `PATCH /members/{id}` | a list of the keys that are on, as in `/me`; a change sends the whole list |
 | [identity-and-access](../openspec/changes/identity-and-access/design.md) | The invite email's link: when it is made | by the email job, just before sending. Why: job data is stored and logged, and the token must never be |
 | [identity-and-access](../openspec/changes/identity-and-access/design.md) | Accepting an invite after an email + password login | refused: `403 google_required`, "Continue with Google to join." The spec says Google only |
+| [identity-and-access](../openspec/changes/identity-and-access/design.md) | Expired invites that nobody cancelled | don't hold a seat; stay in the list, so the admin can resend them |
+| [identity-and-access](../openspec/changes/identity-and-access/design.md) | Restoring a person when the team is full | refused with the seats message, like an invite |
 | [identity-and-access](../openspec/changes/identity-and-access/design.md) | Answer of "accept invite" | `{id, name, role}` of the business, so the app can open it |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | The message had no field for a location or a reaction | new field `location`; a reaction is its own message with the emoji in `text` and its target in `reply_to` |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Answer of claim, assign, release, converted, mark done | the changed chat, so the screen is right at once |

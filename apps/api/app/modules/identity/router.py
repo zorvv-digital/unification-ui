@@ -4,16 +4,14 @@ from fastapi import APIRouter
 
 from app.core.db import Session
 from app.core.schemas import ERRORS
-from app.modules.example_ids import WORKSPACE
-from app.modules.identity import examples, service
-from app.modules.identity.access import LoggedIn, Owner
+from app.modules.identity import service, team
+from app.modules.identity.access import LoggedIn, Member, Owner
 from app.modules.identity.schemas import (
     CurrentWorkspace,
     Invite,
     InvitePreview,
     JoinedWorkspace,
     Me,
-    Member,
     MemberNames,
     NewInvite,
     NewWorkspace,
@@ -22,6 +20,7 @@ from app.modules.identity.schemas import (
     WorkspaceSettings,
     WorkspaceSettingsChange,
 )
+from app.modules.identity.schemas import Member as MemberOut
 
 router = APIRouter(prefix="/api/v1", tags=["login and team"], responses=ERRORS)
 
@@ -52,51 +51,55 @@ async def change_workspace(
 
 
 @router.get("/workspaces/{wid}/members")
-async def get_team(wid: UUID) -> Team:
-    return examples.TEAM
+async def get_team(session: Session, owner: Owner) -> Team:
+    return await team.get_team(session, owner)
 
 
 @router.get("/workspaces/{wid}/members/names")
-async def get_member_names(wid: UUID) -> MemberNames:
-    return MemberNames(items=examples.NAMES)
+async def get_member_names(session: Session, member: Member) -> MemberNames:
+    return await team.get_member_names(session, member)
 
 
 @router.patch("/workspaces/{wid}/members/{member_id}")
-async def change_permissions(wid: UUID, member_id: UUID, body: PermissionsChange) -> Member:
-    return examples.MEMBERS[1].model_copy(update={"permissions": body.permissions})
+async def change_permissions(
+    session: Session, owner: Owner, member_id: UUID, body: PermissionsChange
+) -> MemberOut:
+    return await team.change_permissions(session, owner, member_id, body.permissions)
 
 
 @router.delete("/workspaces/{wid}/members/{member_id}", status_code=204)
-async def remove_member(wid: UUID, member_id: UUID) -> None:
+async def remove_member(session: Session, owner: Owner, member_id: UUID) -> None:
     """Can be undone. The person's chats become unassigned."""
+    await team.remove_member(session, owner, member_id)
 
 
 @router.post("/workspaces/{wid}/members/{member_id}/restore")
-async def restore_member(wid: UUID, member_id: UUID) -> Member:
-    return examples.MEMBERS[2].model_copy(update={"status": "active"})
+async def restore_member(session: Session, owner: Owner, member_id: UUID) -> MemberOut:
+    return await team.restore_member(session, owner, member_id)
 
 
 @router.post("/workspaces/{wid}/invites", status_code=201)
-async def invite(wid: UUID, body: NewInvite) -> Invite:
-    return examples.INVITES[0].model_copy(update={"email": body.email})
+async def invite(session: Session, owner: Owner, body: NewInvite) -> Invite:
+    return await team.invite(session, owner, body)
 
 
 @router.post("/workspaces/{wid}/invites/{invite_id}/resend")
-async def resend_invite(wid: UUID, invite_id: UUID) -> Invite:
+async def resend_invite(session: Session, owner: Owner, invite_id: UUID) -> Invite:
     """A new link for 7 days; the old one stops working."""
-    return examples.INVITES[0]
+    return await team.resend_invite(session, owner, invite_id)
 
 
 @router.delete("/workspaces/{wid}/invites/{invite_id}", status_code=204)
-async def cancel_invite(wid: UUID, invite_id: UUID) -> None: ...
+async def cancel_invite(session: Session, owner: Owner, invite_id: UUID) -> None:
+    await team.cancel_invite(session, owner, invite_id)
 
 
 @router.get("/invites/{token}")
-async def preview_invite(token: str) -> InvitePreview:
+async def preview_invite(session: Session, token: str) -> InvitePreview:
     """Works without login."""
-    return InvitePreview(workspace_name="Al Noor Mobiles", email="sara@example.com")
+    return await team.preview_invite(session, token)
 
 
 @router.post("/invites/{token}/accept")
-async def accept_invite(token: str) -> JoinedWorkspace:
-    return JoinedWorkspace(id=WORKSPACE, name="Al Noor Mobiles", role="sales")
+async def accept_invite(session: Session, caller: LoggedIn, token: str) -> JoinedWorkspace:
+    return await team.accept_invite(session, caller, token)
