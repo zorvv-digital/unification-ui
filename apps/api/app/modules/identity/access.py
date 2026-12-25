@@ -48,6 +48,14 @@ class Access:
     def can(self, permission: Permission) -> bool:
         return self.is_owner or permission in self.membership.permissions
 
+    def may_see_chat_of(self, started_at: datetime | None) -> bool:
+        """R1: without it, only chats that began after the person joined."""
+        return (
+            started_at is None
+            or self.can("chats.view_history")
+            or started_at >= self.membership.joined_at
+        )
+
     def require(self, permission: Permission) -> None:
         if not self.can(permission):
             raise forbidden(permission)
@@ -101,7 +109,7 @@ async def get_caller(
 LoggedIn = Annotated[Caller, Depends(get_caller)]
 
 
-async def get_access(session: AsyncSession, workspace_id: UUID, user: User) -> Access:
+async def find_access(session: AsyncSession, workspace_id: UUID, user: User) -> Access:
     """The only door to a business's data. Not a member = 404: never reveals that it exists."""
     row = (
         await session.execute(
@@ -117,11 +125,18 @@ async def get_access(session: AsyncSession, workspace_id: UUID, user: User) -> A
     if row is None:
         raise not_found()
     membership, workspace = row
+    return Access(user, workspace, membership)
+
+
+async def get_access(session: AsyncSession, workspace_id: UUID, user: User) -> Access:
+    """For a call by a person: also keeps "last active"."""
+    access = await find_access(session, workspace_id, user)
+    membership = access.membership
     now = datetime.now(UTC)
     if not membership.last_active_at or now - membership.last_active_at > timedelta(minutes=1):
         membership.last_active_at = now
         await session.commit()
-    return Access(user, workspace, membership)
+    return access
 
 
 async def _get_member(wid: UUID, session: Session, caller: LoggedIn) -> Access:

@@ -10,9 +10,16 @@ class Queue(ABC):
 
     @abstractmethod
     async def enqueue(
-        self, session: AsyncSession, job: str, *, run_at: datetime | None = None, **args: Any
+        self,
+        session: AsyncSession,
+        job: str,
+        *,
+        run_at: datetime | None = None,
+        in_line: str | None = None,
+        **args: Any,
     ) -> int:
         """Store job `job` with JSON arguments and return its id. `run_at` = not before this time.
+        Jobs with the same `in_line` run one after the other, in the order they were stored.
 
         The job is part of the session's transaction. Why: a rolled-back change leaves no job
         behind, and a job never starts before the data it needs is saved.

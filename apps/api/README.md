@@ -41,6 +41,32 @@ No account or key is needed: the settings in `.env.example` use stand-ins, which
 - **Skip the login screen:** open http://localhost:8000/api/v1/local-login/as?email=omar@example.com. It makes the account if needed and opens the web app as that person.
 - **Emails** (invite, reset password, verify) are written to the log of the API, with their link.
 
+- **Files** are kept in `.data/files`.
+
+## Test customers
+
+Meta isn't connected yet, so two commands play the customer. Take the business id from the web address, after `/w/`. The API must be running: it receives the message, and open screens update by themselves.
+
+```bash
+# 1. Once per business: a test WhatsApp, Instagram and Messenger
+uv run python -m app.dev create-channels <business id>
+
+# 2. As often as you like: a customer writes. The same name is the same customer
+uv run python -m app.dev add-message <business id> whatsapp "Sara" --text "Is the blue one available?"
+uv run python -m app.dev add-message <business id> instagram "Khalid" --image ~/blue.jpg
+```
+
+With Docker, put `docker compose exec api` in front and leave out `uv run`.
+
+| To see | Add |
+|---|---|
+| WhatsApp after 24 hours (only a template) | `whatsapp … --days-ago 2` |
+| Instagram, Messenger: only a person can reply | `instagram … --days-ago 2` |
+| Instagram, Messenger: closed after 7 days | `instagram … --days-ago 8` |
+| "Not sent" with Retry | reply with the text `fail` |
+
+Your replies get a "sent" tick but go nowhere.
+
 The real login and emails: set `AUTH_PROVIDER=supabase` and `EMAIL_SENDER=brevo` with their keys ([accounts and keys](../../docs/process/accounts-and-keys.md)).
 
 ## Where things go

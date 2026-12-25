@@ -29,6 +29,7 @@ from app.modules.identity.schemas import (
     Member as MemberOut,
 )
 from app.modules.identity.service import permissions_of
+from app.modules.inbox.links import announce, count_assigned, unassign_all
 from app.modules.plans.service import get_usage, register_counter, require_limit
 
 
@@ -52,7 +53,7 @@ async def _count_seats(session: AsyncSession, workspace_id: UUID) -> int:
 register_counter("members", _count_seats)
 
 
-def _member(membership: Membership, user: User) -> MemberOut:
+def _member(membership: Membership, user: User, assigned_chats: int) -> MemberOut:
     return MemberOut(
         id=membership.id,
         name=user.name,
@@ -61,7 +62,7 @@ def _member(membership: Membership, user: User) -> MemberOut:
         status=membership.status,
         last_active_at=membership.last_active_at,
         permissions=permissions_of(membership),
-        assigned_chats=0,
+        assigned_chats=assigned_chats,
     )
 
 
@@ -83,8 +84,9 @@ async def get_team(session: AsyncSession, access: Access) -> Team:
         .order_by(Invite.created_at.desc())
     )
     used, limit = await get_usage(session, workspace_id, "members")
+    chats = await count_assigned(session, workspace_id)
     return Team(
-        members=[_member(*row) for row in members],
+        members=[_member(m, user, chats.get(m.id, 0)) for m, user in members],
         invites=[_invite(invite) for invite in invites],
         seats=Seats(used=used, limit=limit),
     )
@@ -127,7 +129,8 @@ async def change_permissions(
         raise _owner_protected("The admin always has every permission.")
     membership.permissions = permissions
     await session.commit()
-    return _member(membership, user)
+    chats = await count_assigned(session, access.workspace.id)
+    return _member(membership, user, chats.get(membership.id, 0))
 
 
 async def remove_member(session: AsyncSession, access: Access, member_id: UUID) -> None:
@@ -136,7 +139,10 @@ async def remove_member(session: AsyncSession, access: Access, member_id: UUID) 
         raise _owner_protected("The admin can't be removed.")
     membership.status = "removed"
     membership.removed_at = datetime.now(UTC)
+    chats = await unassign_all(session, membership.id)
     await session.commit()
+    for chat in chats:
+        announce(chat, "conversation.updated")
 
 
 async def restore_member(session: AsyncSession, access: Access, member_id: UUID) -> MemberOut:
@@ -146,7 +152,8 @@ async def restore_member(session: AsyncSession, access: Access, member_id: UUID)
         membership.status = "active"
         membership.removed_at = None
     await session.commit()
-    return _member(membership, user)
+    chats = await count_assigned(session, access.workspace.id)
+    return _member(membership, user, chats.get(membership.id, 0))
 
 
 async def _send(session: AsyncSession, invite: Invite) -> InviteOut:

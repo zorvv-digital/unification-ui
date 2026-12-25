@@ -1,0 +1,171 @@
+from datetime import UTC, datetime
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.adapters.registry import get_channel, get_storage
+from app.core.db import get_sessionmaker
+from app.core.files import stored
+from app.jobs.app import job
+from app.modules.channels.models import ChannelAccount, WebhookEvent
+from app.modules.contacts.models import Contact
+from app.modules.inbox.incoming import (
+    apply_status,
+    delete_message,
+    find_account,
+    get_attachment,
+    ingest,
+    restore_waiting,
+)
+from app.modules.inbox.links import announce
+from app.modules.inbox.models import Attachment, Conversation, Message
+from app.modules.inbox.reply_window import may_send, reply_state
+from app.ports.channel import (
+    Account,
+    ChannelError,
+    ChannelUnavailable,
+    OutboundFile,
+    OutboundMessage,
+    RateLimited,
+    Recipient,
+    TokenInvalid,
+)
+from app.realtime.hub import publish
+
+
+@job("inbox.process_event", queue="fast")
+async def process_event(event_id: str) -> None:
+    """One stored webhook. Running it again is safe: every message is saved once."""
+    async with get_sessionmaker()() as session:
+        event = await session.get_one(WebhookEvent, UUID(event_id))
+        event.attempts += 1
+        await session.commit()
+        inbound = get_channel().read_event(event.payload)
+        steps = [(ingest, item) for item in inbound.messages]
+        steps += [(apply_status, item) for item in inbound.statuses]
+        steps += [(delete_message, item) for item in inbound.deleted]
+        error = None
+        for step, item in steps:
+            account = await find_account(session, item.account_type, item.account_external_id)
+            if account:
+                await step(session, account, item)
+            else:
+                error = "unknown_account"
+        event = await session.get_one(WebhookEvent, UUID(event_id))
+        event.processed_at, event.error = datetime.now(UTC), error
+        await session.commit()
+
+
+async def download_failed(attachment_id: str) -> None:
+    async with get_sessionmaker()() as session:
+        attachment = await session.get(Attachment, UUID(attachment_id))
+        if attachment is None:
+            return
+        attachment.status = "failed"
+        await session.commit()
+        message = await session.get_one(Message, attachment.message_id)
+        conversation = await session.get_one(Conversation, message.conversation_id)
+        announce(conversation, "message.updated", message.id)
+
+
+@job("inbox.download_media", queue="fast", on_failed=download_failed)
+async def download_media(attachment_id: str) -> None:
+    async with get_sessionmaker()() as session:
+        found = await get_attachment(session, UUID(attachment_id))
+        if found is None or found[0].status == "stored":
+            return
+        attachment, message, account = found
+        data, mime = await get_channel().get_media(_account(account), message.payload["media_ref"])
+        async with stored(attachment.workspace_id, data, mime) as key:
+            attachment.storage_key, attachment.status = key, "stored"
+            attachment.mime, attachment.size_bytes = mime, len(data)
+            await session.commit()
+        conversation = await session.get_one(Conversation, message.conversation_id)
+        announce(conversation, "message.updated", message.id)
+
+
+def _account(account: ChannelAccount) -> Account:
+    return Account(account.type, account.external_id)
+
+
+async def send_failed(message_id: str) -> None:
+    """After the last try, or when a crash cut the send off: then nobody knows if it arrived."""
+    async with get_sessionmaker()() as session:
+        message = await session.get_one(Message, UUID(message_id))
+        if message.status == "queued":
+            await _fail(session, message, message.error_code or "unknown")
+
+
+async def _fail(session: AsyncSession, message: Message, code: str) -> None:
+    conversation = await session.get_one(Conversation, message.conversation_id)
+    message.status, message.error_code = "failed", code
+    restore_waiting(conversation, message)
+    await session.commit()
+    announce(conversation, "message.updated", message.id)
+    announce(conversation, "conversation.updated")
+
+
+@job("inbox.send_message", queue="fast", on_failed=send_failed, repeat_if_cut_off=False)
+async def send_message(message_id: str) -> None:
+    async with get_sessionmaker()() as session:
+        message = await session.get_one(Message, UUID(message_id))
+        if message.direction != "out" or message.status != "queued":
+            return
+        conversation = await session.get_one(Conversation, message.conversation_id)
+        account = await session.get_one(ChannelAccount, message.channel_account_id)
+        # Checked again: the window may have closed while it was waiting here.
+        state, _ = reply_state(
+            conversation.channel, conversation.last_inbound_at, datetime.now(UTC)
+        )
+        if account.status != "connected":
+            return await _fail(session, message, "channel_disconnected")
+        if not may_send(state, message.sender_type):
+            return await _fail(session, message, "window_closed")
+
+        message.human_agent = state == "person_only"
+        outbound = await _outbound(session, message)
+        contact = await session.get_one(Contact, conversation.contact_id)
+        recipient = Recipient(
+            external_id=contact.external_id,
+            bsuid=contact.bsuid,
+            wa_id=contact.wa_id,
+            phone=contact.phone_e164,
+        )
+        try:
+            result = await get_channel().send(_account(account), recipient, outbound)
+        except (RateLimited, ChannelUnavailable) as error:
+            message.error_code = error.code  # shown if the last try fails too
+            await session.commit()
+            raise
+        except TokenInvalid as error:
+            account.status, account.lost_reason = "needs_reauth", error.code
+            account.lost_at = datetime.now(UTC)
+            await _fail(session, message, error.code)
+            publish(account.workspace_id, "channel.updated", {"channel_id": str(account.id)})
+            return
+        except ChannelError as error:
+            return await _fail(session, message, error.code)
+        except Exception:
+            # It may have arrived, so it is never sent again by itself.
+            return await _fail(session, message, "unknown")
+        message.external_id = result.external_message_id
+        message.status, message.error_code = "sent", None
+        await session.commit()
+        announce(conversation, "message.updated", message.id)
+
+
+async def _outbound(session: AsyncSession, message: Message) -> OutboundMessage:
+    quote = await session.get(Message, message.reply_to_id) if message.reply_to_id else None
+    file = await session.scalar(select(Attachment).where(Attachment.message_id == message.id))
+    return OutboundMessage(
+        type=message.type,
+        text=message.text,
+        file=OutboundFile(
+            data=await get_storage().read(file.storage_key), mime=file.mime, filename=file.filename
+        )
+        if file
+        else None,
+        reply_to_external_id=quote.external_id if quote else None,
+        human_agent=message.human_agent,
+    )

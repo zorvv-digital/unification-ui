@@ -2715,8 +2715,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2759,8 +2759,8 @@ export interface operations {
       };
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2800,8 +2800,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2845,8 +2845,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2884,8 +2884,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         message_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2925,8 +2925,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -2970,8 +2970,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3053,8 +3053,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3094,8 +3094,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3139,8 +3139,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3180,8 +3180,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3225,8 +3225,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         conversation_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3350,8 +3350,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         quick_reply_id: string;
+        wid: string;
       };
       cookie?: never;
     };
@@ -3389,8 +3389,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        wid: string;
         quick_reply_id: string;
+        wid: string;
       };
       cookie?: never;
     };

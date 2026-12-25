@@ -101,6 +101,8 @@ They are in `src/lib/api/<feature>.ts`; the login ones in `src/lib/auth/hooks.ts
 
 **Logging in while the login screens aren't there yet:** open http://localhost:8000/api/v1/local-login/as?email=omar@example.com, then make a business with `useCreateWorkspace`. More about the test login: [backend guide](../api/README.md#test-login-and-test-emails).
 
+**Chats to build with:** two commands play the customer, also for old chats and failed messages: [test customers](../api/README.md#test-customers).
+
 ## Types from the backend
 
 `src/lib/api/schema.d.ts` is generated, never edited. After a change in the backend, with the backend running: `npm run gen:api`. CI fails when it doesn't match.

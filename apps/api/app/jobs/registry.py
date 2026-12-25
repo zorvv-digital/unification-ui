@@ -2,6 +2,7 @@
 
 import app.modules.contacts.fields
 import app.modules.identity.jobs
+import app.modules.inbox.jobs
 import app.modules.knowledge.product_import  # noqa: F401
 from app.core.config import get_settings
 

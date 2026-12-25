@@ -122,12 +122,18 @@ async def _save_error(job: Job, exc: Exception) -> None:
 
 class ProcrastinateQueue(Queue):
     async def enqueue(
-        self, session: AsyncSession, job: str, *, run_at: datetime | None = None, **args: Any
+        self,
+        session: AsyncSession,
+        job: str,
+        *,
+        run_at: datetime | None = None,
+        in_line: str | None = None,
+        **args: Any,
     ) -> int:
         connection = await session.connection()
         raw = await connection.get_raw_connection()
         return await jobs_app.configure_task(
-            job, schedule_at=run_at, connection=raw.driver_connection
+            job, schedule_at=run_at, lock=in_line, connection=raw.driver_connection
         ).defer_async(**args)
 
 
