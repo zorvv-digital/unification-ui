@@ -119,6 +119,9 @@ Design: [unified-inbox](../../openspec/changes/unified-inbox/design.md)
 | Unsent text | kept in the browser per person and chat | no call |
 | Quick replies | ← `GET /quick-replies` | click → text goes in the write box; the person sends |
 | Top of the chat | assigned person ← `assigned_to`; converted ← `converted` | Claim → `POST …/claim`; assign → `PUT …/assignee`; release → `DELETE …/assignee`; converted → `PUT …/converted`; Mark done → `POST …/waiting/done` |
+| AI in the chat (milestone 3) | switch ← `ai.chat_switch`; warning triangle when it is on but `ai.effective` is false, with `ai.reason_text`; status line and team-only line ← `ai.reason_text`; banner ← `ai.handover` | switch → `PUT …/ai {enabled}`; Resolve → `POST …/handover/resolve`; "Reply with AI" → `POST …/ai-draft`, its `text` goes in the write box, the person sends |
+| AI in the chat list (milestone 3) | handover marker ← `ai.handover.reason_text`; failed flag ← `ai.failed`; filters `handed_over`, `ai=on` or `off` | same list call |
+| Admin banner "AI couldn't reply in 7 chats" (milestone 3) | ← `GET /ai-failures`: `count`; hide it at 0 | Retry → `POST /ai-failures/retry` → "Retrying 7 chats one by one." |
 | Customer details (right) | ← `GET /contacts/{contact.id}` | as in Contacts below |
 | `/w/{wid}/settings/quick-replies` (admin) | ← `GET /quick-replies` | `POST`, `PATCH`, `DELETE /quick-replies` |
 
@@ -128,7 +131,8 @@ Design: [unified-inbox](../../openspec/changes/unified-inbox/design.md)
 - `tags` is empty until tagging is built. Show nothing for it, no empty space.
 - `template_only` in milestone 1: show the text, not the "Choose template" button.
 - Someone else took the chat first: `409 already_assigned` → "Ahmed just took this chat."
-- Live events: `message.created`, `message.updated`, `conversation.updated`.
+- "Reply with AI": only while `reply.state` is `open`. It takes some seconds; an error shows its `message`.
+- Live events: `message.created`, `message.updated`, `conversation.updated`, `ai_controls.updated`.
 
 ## Contacts
 
@@ -152,6 +156,19 @@ Design: [agent-connectors](../../openspec/changes/agent-connectors/design.md). E
 | Files | ← `GET /files`: `name`, `mime`, `size_bytes`; open ← `url` | upload → `POST /files`; rename (Enter) → `PATCH /files/{id}`; delete → `DELETE /files/{id}` |
 | Instructions | ← `GET /instructions`: `name`, `description`, `body` | `POST`, `PATCH`, `DELETE /instructions` |
 | Offers | ← `GET /offers`: `title`, discount, dates, `status`, `enabled`; product names ← `GET /products` | `POST`, `PATCH`, `DELETE /offers` |
+
+## AI controls (milestone 3)
+
+Design: [ai-agent-runtime](../../openspec/changes/ai-agent-runtime/design.md#screens-and-states). Its texts are in the table there.
+
+| Screen | Shows ← from | Person does → call |
+|---|---|---|
+| `/w/{wid}/settings/ai` (admin) | ← `GET /ai-controls`: `enabled`, `platforms`, `delay_min_s`, `delay_max_s`, `human_first_s`, `hours_enabled`, `hours[]`, `away_text`, `away_says_ai` | business switch and Save → `PATCH /ai-controls` with only what changed; a platform → `PUT /ai-controls/platforms/{platform} {enabled}` |
+
+- `hours[]`: `days` (`mon` to `sun`), `start`, `end` as "09:00". An end that isn't later than the start = the next day. `PATCH` sends all rows.
+- `away_text` may hold `{time}`: the time when the AI is back. In front of it we write "Hi! I'm the AI assistant." or, with `away_says_ai` off, "Hi!".
+- No agent yet: switching on gives `409 agent_not_ready` → "Set up your agent in the Playground first."
+- The address of the page and the milestone in the menu are `[PROPOSED]`.
 
 ## Our own admin panel
 
