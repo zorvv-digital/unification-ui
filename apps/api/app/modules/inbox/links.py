@@ -3,11 +3,11 @@
 from collections.abc import Collection
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, func, select, true, update
+from sqlalchemy import ColumnElement, Select, delete, func, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.access import Access
-from app.modules.inbox.models import Conversation
+from app.modules.inbox.models import Attachment, Conversation, Message
 from app.realtime.hub import publish
 
 
@@ -68,3 +68,32 @@ async def unassign_all(session: AsyncSession, member_id: UUID) -> list[Conversat
         .returning(Conversation)
     )
     return list(rows)
+
+
+# For a customer who wants their data deleted
+
+
+def _messages_of(contact_id: UUID) -> Select[tuple[UUID]]:
+    return select(Message.id).join(Conversation).where(Conversation.contact_id == contact_id)
+
+
+async def count_chats(session: AsyncSession, contact_id: UUID) -> tuple[int, int, int]:
+    """Chats, messages, files."""
+    chats = select(Conversation.id).where(Conversation.contact_id == contact_id)
+    messages = _messages_of(contact_id)
+    files = select(Attachment.id).where(Attachment.message_id.in_(messages))
+    counts = [
+        await session.scalar(select(func.count()).select_from(query.subquery()))
+        for query in (chats, messages, files)
+    ]
+    return tuple(counts)
+
+
+async def delete_chats(session: AsyncSession, contact_id: UUID) -> list[str]:
+    """For good. Part of the caller's transaction. Gives the stored files, to delete after it."""
+    files = Attachment.message_id.in_(_messages_of(contact_id))
+    keys = await session.scalars(delete(Attachment).where(files).returning(Attachment.storage_key))
+    found = [key for key in keys if key]
+    await session.execute(delete(Message).where(Message.id.in_(_messages_of(contact_id))))
+    await session.execute(delete(Conversation).where(Conversation.contact_id == contact_id))
+    return found

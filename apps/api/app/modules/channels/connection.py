@@ -4,12 +4,12 @@ import logging
 import re
 from datetime import UTC, datetime
 
-from sqlalchemy import or_, select
+from sqlalchemy import Text, cast, delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.registry import get_channel, get_connector
 from app.core.secrets import decrypt
-from app.modules.channels.models import ChannelAccount
+from app.modules.channels.models import ChannelAccount, WebhookEvent
 from app.modules.contacts.models import Contact
 from app.modules.notifications.service import notify
 from app.ports.channel import (
@@ -125,6 +125,20 @@ async def history_moved(
         account.history_import_status = progress.status
     await session.commit()
     announce_channel(account)  # the web app then loads the imported chats too
+
+
+async def delete_webhooks_about(session: AsyncSession, customer_ids: list[str]) -> None:
+    """The stored deliveries that hold this customer's messages. In the caller's transaction.
+
+    Only read ones: an unread one may hold new messages of others, and goes 30 days after it's read.
+    """
+    for id in customer_ids:
+        await session.execute(
+            delete(WebhookEvent).where(
+                WebhookEvent.processed_at.is_not(None),
+                cast(WebhookEvent.payload, Text).contains(f'"{id}"', autoescape=True),
+            )
+        )
 
 
 async def receives_messages(account: Account) -> bool:

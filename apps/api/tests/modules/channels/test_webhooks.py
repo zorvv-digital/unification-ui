@@ -16,6 +16,7 @@ from app.modules.contacts.models import Contact
 from app.modules.inbox import jobs
 from app.modules.inbox.models import Attachment, Conversation, Message
 from app.modules.inbox.service import count_unread
+from app.realtime.hub import realtime
 from tests.chats import chats, leaves, messages, only_chat, reply
 from tests.conftest import running_workers
 from tests.helpers import eventually
@@ -418,4 +419,24 @@ async def test_app_removed_in_instagram(
     assert (await client.post(f"{URL}/deauthorize", data=form)).status_code == 200
     account = await session.get(ChannelAccount, account.id)
     assert (account.status, account.lost_reason) == ("needs_reauth", "access_removed")
+    assert len(alerts) == 1
+
+
+async def test_revoked(
+    meta: PretendMeta, client: httpx.AsyncClient, a: str, omar, session: AsyncSession, alerts: list
+) -> None:
+    """Meta answers a reply with 190. The open browsers hear it at once."""
+    await connected(a, "messenger", "1122")
+    meta.answers = NAME | {"POST /v27.0/1122/messages": refusal(190)}
+    question = sample("messenger_text")
+    question["entry"][0]["messaging"][0]["timestamp"] = 4102444800000
+    await deliver(client, question)
+    chat = await only_chat(omar, a)
+    answer = await reply(omar, a, chat["id"])
+    with realtime.subscribe(UUID(a)) as events:
+        await leaves(answer)
+        types = [events.get_nowait().type for _ in range(events.qsize())]
+    assert "channel.updated" in types
+    account = await session.scalar(select(ChannelAccount))
+    assert (account.status, account.lost_reason) == ("needs_reauth", "token_invalid")
     assert len(alerts) == 1

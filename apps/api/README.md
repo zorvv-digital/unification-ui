@@ -87,6 +87,16 @@ uv run python -m app.adapters.meta.replay --failed      # or one: … replay <ev
 
 Sample deliveries for tests: `tests/fixtures/meta/`.
 
+## Delete a customer's data
+
+A customer asks by email. Check that it is really them (the same phone number or Instagram name), find the contact in the app, then:
+
+```bash
+uv run python -m app.tools.delete_customer --workspace <business id> --contact <contact id>
+```
+
+It shows what it will delete and asks. The contact, chats, messages, files and stored webhooks are then gone for good.
+
 ## Our admin panel
 
 Give one of us access. The person must have logged in once; nobody can do this from the app.

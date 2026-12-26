@@ -60,7 +60,7 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 ## 11. Data deletion
 
 - [ ] 11.1 Public `/data-deletion` page. — TBD · 1h · none · Open without login
-- [ ] 11.2 Delete-customer script with confirm. — TBD · 3h · contacts 1.2, unified-inbox 1.1 · Deleted, Not confirmed
+- [x] 11.2 Delete-customer script with confirm. — TBD · 3h · contacts 1.2, unified-inbox 1.1 · Deleted, Not confirmed
 
 ## 12. End-to-end (manual)
 
