@@ -29,10 +29,10 @@ Base `/api/v1/workspaces/{wid}`.
 
 | Method | Path | Who |
 |---|---|---|
-| GET | `/tags` → `[{id,name,description,color,contact_count}]` | member |
+| GET | `/tags` → `{items:[{id,name,description,color,contact_count}], used, limit, auto_tagging}` `[PROPOSED]` | member |
 | POST, PATCH, DELETE | `/tags[/{id}]` | owner |
-| POST | `/contacts/{cid}/tags` `{tag_id}` | member |
-| DELETE | `/contacts/{cid}/tags/{tag_id}` | member; writes a block |
+| POST | `/contacts/{cid}/tags` `{tag_id}` → the contact `[PROPOSED]` | member |
+| DELETE | `/contacts/{cid}/tags/{tag_id}` → the contact `[PROPOSED]` | member; writes a block |
 | PATCH | `/settings/tagging` `{auto_tagging}` | owner |
 
 LLM output schema: `{"add":[{"tag_id":"<enum of this business's ids>","confidence":0.0}]}`.

@@ -20,6 +20,7 @@ from app.modules.identity.schemas import (
     WorkspaceSettingsChange,
 )
 from app.modules.playground.versions import start_agent
+from app.modules.tagging.service import add_default_tags
 
 
 def permissions_of(membership: Membership) -> list[Permission]:
@@ -97,6 +98,7 @@ async def create_workspace(session: AsyncSession, user: User, new: NewWorkspace)
             Membership(workspace_id=workspace.id, user_id=user.id, role="owner", last_used_at=now)
         )
         await start_agent(session, workspace)
+        add_default_tags(session, workspace)
     await session.commit()
     return JoinedWorkspace(id=workspace.id, name=workspace.name, role="owner")
 

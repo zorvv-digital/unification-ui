@@ -90,6 +90,7 @@ function Contacts({ wid }: { wid: string }) {
 | Inbox: top of the chat | `useConversation`, `useMemberNames` | `useClaim`, `useAssign`, `useRelease`, `useSetConverted`, `useMarkDone` |
 | Inbox: AI (milestone 3) | `useConversation` → `ai`; for the admin `useAiFailures` | `useSwitchChatAi`, `useDraftReply`, `useResolveHandover`, `useRetryAiFailures` |
 | Settings: AI controls (milestone 3) | `useAiControls` | `useChangeAiControls`, `useSwitchPlatformAi` |
+| Tags (milestone 3), and the tag chips in contacts and inbox | `useTags`; `tags` of a contact or chat | `useAddTag`, `useChangeTag`, `useDeleteTag`, `useSwitchAutoTagging`, `useTagContact`, `useUntagContact` |
 | Playground (milestone 3) | `usePlaygroundChat`, `useAgentVersions` | `useAskAgent`, `useReportReply`, `useNewPlaygroundChat`, `useSaveVersion`, `useRevertVersion` |
 | Contacts, and customer details in the inbox | `useContacts`, `useContact`, `useContactFields` | `useAddContact`, `useChangeContact`, `useDeleteContact`, `useExportContacts` |
 | Knowledge: Products | `useProducts`, `useProductImport` | `useAddProduct`, `useChangeProduct`, `useSetProductImage`, `useDeleteProduct`, `useImportTemplate`, `useImportProducts` |

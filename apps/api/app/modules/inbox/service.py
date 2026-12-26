@@ -20,6 +20,7 @@ from app.modules.ai.models import Handover
 from app.modules.ai.state import ai_state
 from app.modules.channels.models import ChannelAccount
 from app.modules.contacts.models import Contact
+from app.modules.contacts.schemas import Tag
 from app.modules.contacts.service import name_or_phone_has, shown_name, shown_phone
 from app.modules.identity.access import Access
 from app.modules.identity.models import Membership, User
@@ -29,6 +30,7 @@ from app.modules.inbox.reply_window import FREE, reply_state
 from app.modules.inbox.schemas import Conversation as ConversationOut
 from app.modules.inbox.schemas import ConversationContact
 from app.modules.inbox.schemas import Message as MessageOut
+from app.modules.tagging.links import has_tag, tags_of
 
 _PREVIEWS = {
     "image": "Photo",
@@ -109,7 +111,9 @@ def _chats(access: Access) -> Select:
     )
 
 
-def _chat_out(row: Row, access: Access, controls: Controls) -> ConversationOut:
+def _chat_out(
+    row: Row, access: Access, controls: Controls, tags: dict[UUID, list[Tag]]
+) -> ConversationOut:
     chat, contact, account_status, assignee_name, unread, handover = row
     state, until = reply_state(chat.channel, chat.last_inbound_at, datetime.now(UTC))
     return ConversationOut(
@@ -132,7 +136,7 @@ def _chat_out(row: Row, access: Access, controls: Controls) -> ConversationOut:
         if chat.assigned_to
         else None,
         converted=chat.converted_at is not None,
-        tags=[],
+        tags=tags.get(contact.id, []),
         reply=ConversationOut.Reply(state=state, until=until),
         ai=ai_state(controls, chat, connected=account_status == "connected", handover=handover),
     )
@@ -162,6 +166,7 @@ async def list_conversations(
     waiting: bool | None = None,
     handed_over: bool | None = None,
     ai: Literal["on", "off"] | None = None,
+    tag_id: UUID | None = None,
     wa_closed: bool | None = None,
     from_: date | None = None,
     to: date | None = None,
@@ -183,6 +188,8 @@ async def list_conversations(
     if ai:
         is_on = _ai_is_on(controls)
         query = query.where(is_on if ai == "on" else ~is_on)
+    if tag_id:
+        query = query.where(has_tag(tag_id))
     if wa_closed:
         query = query.where(
             Conversation.channel == "whatsapp",
@@ -205,7 +212,9 @@ async def list_conversations(
     rows, next_cursor = cut_page(
         (await session.execute(query)).all(), lambda row: (row[0].last_message_at, row[0].id)
     )
-    return Page(items=[_chat_out(row, access, controls) for row in rows], next_cursor=next_cursor)
+    tags = await tags_of(session, [contact.id for _, contact, *_ in rows])
+    items = [_chat_out(row, access, controls, tags) for row in rows]
+    return Page(items=items, next_cursor=next_cursor)
 
 
 async def get_conversation(
@@ -216,7 +225,8 @@ async def get_conversation(
     ).one_or_none()
     if row is None:
         raise not_found()
-    return _chat_out(row, access, await load_controls(session, access.workspace))
+    tags = await tags_of(session, [row[1].id])
+    return _chat_out(row, access, await load_controls(session, access.workspace), tags)
 
 
 async def find_conversation(

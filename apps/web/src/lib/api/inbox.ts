@@ -18,6 +18,7 @@ export type ConversationFilters = {
   handed_over?: boolean;
   /** The AI replies there, or not (`ai.effective`). */
   ai?: "on" | "off";
+  tag_id?: string;
   wa_closed?: boolean;
   /** Days, for example "2026-12-24" */
   from?: string;

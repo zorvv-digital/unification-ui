@@ -57,7 +57,7 @@ class Conversation(BaseModel):
     assigned_to: Assignee | None
     converted: bool
     tags: list[Tag]
-    """Empty until tagging is built."""
+    """Of the contact."""
     reply: Reply
     ai: ChatAi
 

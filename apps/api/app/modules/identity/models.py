@@ -37,6 +37,8 @@ class Workspace(Base):
     plan_id: Mapped[UUID] = mapped_column(
         ForeignKey("plans.id"), server_default=text("default_plan_id()")
     )
+    auto_tagging: Mapped[bool] = mapped_column(default=True, server_default=text("true"))
+    """The AI adds tags to contacts, also while its replies are off."""
     status: Mapped[str] = mapped_column(default="active", server_default="active")
     blocked_at: Mapped[Time | None]
     blocked_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
