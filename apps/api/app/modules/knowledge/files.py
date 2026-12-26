@@ -32,10 +32,14 @@ def _out(file: File) -> FileOut:
     )
 
 
-async def _find(session: AsyncSession, workspace_id: UUID, file_id: UUID) -> File:
-    file = await session.scalar(
+async def find_file(session: AsyncSession, workspace_id: UUID, file_id: UUID) -> File | None:
+    return await session.scalar(
         select(File).where(File.id == file_id, File.workspace_id == workspace_id)
     )
+
+
+async def _find(session: AsyncSession, workspace_id: UUID, file_id: UUID) -> File:
+    file = await find_file(session, workspace_id, file_id)
     if file is None:
         raise not_found()
     return file

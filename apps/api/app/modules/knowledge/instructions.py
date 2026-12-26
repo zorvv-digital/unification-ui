@@ -32,6 +32,18 @@ async def _find(session: AsyncSession, workspace_id: UUID, instruction_id: UUID)
     return instruction
 
 
+async def find_instruction(
+    session: AsyncSession, workspace_id: UUID, name: str
+) -> Instruction | None:
+    """By its name, in any letter case, like the rule that a name exists once."""
+    return await session.scalar(
+        select(Instruction).where(
+            Instruction.workspace_id == workspace_id,
+            func.lower(Instruction.name) == func.lower(name.strip()),
+        )
+    )
+
+
 async def _save(session: AsyncSession, instruction: Instruction) -> InstructionOut:
     session.add(instruction)
     try:

@@ -77,6 +77,24 @@ Set `CHANNEL_PROVIDER=meta` and the settings under it in `.env.example`; where e
 
 Every day it checks each connection, renews Instagram keys that end within 7 days, and deletes webhooks it has read after 30 days.
 
+## The AI
+
+`AI_RUNTIME=fake` (the default) is a pretend AI: no key, no internet. It looks for products and offers with the customer's words, so screens have something to show. The customer writes:
+
+| Text | The pretend AI |
+|---|---|
+| `person` or `buy` | hands the chat over to the team |
+| `fail` | can't answer, so the chat is marked |
+| anything else | names the first product it finds, with its price and offer |
+
+A real AI: set `AI_RUNTIME=agno` and `TOKEN_ENCRYPTION_KEY`, then choose the model. The command asks for the key and keeps it encrypted in the database:
+
+```bash
+uv run python -m app.cli set-ai-model openai gpt-6.1-terra --reasoning-effort low
+```
+
+Add `--workspace <business id>` for one business only. Providers: `openai`, `gemini`, `deepinfra`. The model must be able to use tools and strict JSON, and to read images.
+
 ## Webhooks from Meta
 
 With `CHANNEL_PROVIDER=meta`, Meta delivers to `/webhooks/meta`. Every delivery is stored first (`webhook_events`), then a job reads it. One that failed 3 times stays there with its error. After the fix, read it again (the API must be running; a message is never saved twice):

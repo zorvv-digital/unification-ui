@@ -14,7 +14,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import tables  # noqa: F401
 from app.core.db import Base
 from app.main import app
+from app.modules.ai.models import (
+    Agent,
+    AiDebugLog,
+    AiPlatformSwitch,
+    AiRun,
+    AiSettings,
+    Handover,
+    LlmSettings,
+)
 from app.modules.channels.models import MetaConnectSession
+from app.modules.inbox.models import Message
 from app.modules.plans.service import count_usage, get_usage, record_usage, set_limits
 from tests.chats import customer, leaves, only_chat, reply
 from tests.people import Person, add_member
@@ -30,6 +40,7 @@ CALLS = [
 THROUGH = {
     "conversation_reads": "conversations",
     "offer_products": "offers",
+    "ai_debug_log": "ai_runs",
 }
 # Everything else that has no business: people, login, our own settings, deliveries of a platform.
 SHARED = {
@@ -97,6 +108,39 @@ async def fill(owner: Person, wid: str, people, session: AsyncSession) -> None:
             expires_at=datetime.now(UTC) + timedelta(minutes=10),
         )
     )
+    chat_id, run_id = UUID(chat["id"]), uuid4()
+    message_id = await session.scalar(
+        select(Message.id).where(Message.conversation_id == chat_id, Message.direction == "in")
+    )
+    business = {"workspace_id": UUID(wid)}
+    session.add_all(
+        [
+            Agent(**business, name=MARK, sections={"role": MARK}),
+            LlmSettings(**business, provider="openai", model=MARK),
+            AiPlatformSwitch(**business, platform="whatsapp", enabled=True),
+            AiSettings(
+                **business,
+                enabled=False,
+                delay_min_s=1,
+                delay_max_s=1,
+                human_first_s=1,
+                hours_enabled=False,
+                hours=[],
+                away_text=MARK,
+                away_says_ai=True,
+            ),
+            Handover(**business, conversation_id=chat_id, reason="other", message=MARK),
+            AiRun(
+                **business,
+                id=run_id,
+                conversation_id=chat_id,
+                message_id=message_id,
+                status="failed",
+            ),
+        ]
+    )
+    await session.flush()
+    session.add(AiDebugLog(run_id=run_id, payload={"prompt": MARK}))
     await session.commit()
 
 

@@ -1,5 +1,6 @@
 """Importing it registers every table with `Base.metadata`. A new models file is listed here."""
 
+import app.modules.ai.models
 import app.modules.channels.models
 import app.modules.contacts.models
 import app.modules.identity.models

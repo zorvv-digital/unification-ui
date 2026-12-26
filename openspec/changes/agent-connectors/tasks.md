@@ -11,7 +11,7 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 - [x] 1.5 Files API with rename — TBD · 2h · 1.2 · Upload, Rename, Delete, Limit
 - [x] 1.6 Instructions API — TBD · 2h · 1.1 · Create, Duplicate name, Limit, No permission
 - [x] 1.7 Offers API with status and products — TBD · 3h · 1.3 · Percent, AED, Expired, Off, Own permission
-- [ ] 1.8 Agent tools for products, files, instructions, offers — TBD · 4h · 1.3, 1.5, 1.6, 1.7, ai-agent-runtime 1.4 · Off product hidden, Expired offer hidden, File sent, Other business
+- [x] 1.8 Agent tools for products, files, instructions, offers — TBD · 4h · 1.3, 1.5, 1.6, 1.7, ai-agent-runtime 1.4 · Off product hidden, Expired offer hidden, File sent, Other business
 
 ## 2. Web
 

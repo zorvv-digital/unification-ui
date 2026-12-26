@@ -3,8 +3,8 @@ from decimal import Decimal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import delete, select
-from sqlalchemy.dialects.postgresql import array_agg
+from sqlalchemy import delete, exists, or_, select
+from sqlalchemy.dialects.postgresql import aggregate_order_by, array_agg
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import not_found, validation_error
@@ -125,3 +125,35 @@ async def _save(
 async def delete_offer(session: AsyncSession, workspace_id: UUID, offer_id: UUID) -> None:
     await session.delete(await _find(session, workspace_id, offer_id))
     await session.commit()
+
+
+async def find_active_offers(
+    session: AsyncSession, workspace_id: UUID, timezone: str, product_id: UUID | None
+) -> list[tuple[Offer, list[str]]]:
+    """For the AI: on and valid today, with the names of the products it is for. A product that is
+    off doesn't exist, and neither does an offer that is only for such products."""
+    today = today_in(timezone)
+    products = (
+        select(array_agg(aggregate_order_by(Product.name, Product.name)))
+        .join(OfferProduct, OfferProduct.product_id == Product.id)
+        .where(OfferProduct.offer_id == Offer.id, Product.enabled)
+        .correlate(Offer)
+        .scalar_subquery()
+    )
+    query = select(Offer, products).where(
+        Offer.workspace_id == workspace_id,
+        Offer.enabled,
+        Offer.valid_from <= today,
+        Offer.valid_to >= today,
+        or_(Offer.all_products, products.is_not(None)),
+    )
+    if product_id:
+        enabled = exists().where(
+            Product.id == product_id, Product.workspace_id == workspace_id, Product.enabled
+        )
+        included = exists().where(
+            OfferProduct.offer_id == Offer.id, OfferProduct.product_id == product_id
+        )
+        query = query.where(enabled, or_(Offer.all_products, included))
+    rows = await session.execute(query.order_by(Offer.valid_to, Offer.id))
+    return [(offer, names or []) for offer, names in rows]

@@ -24,6 +24,7 @@ REAL = {
     "s3_access_key_id": "id",
     "s3_secret_access_key": "secret",
     "s3_bucket": "files",
+    "ai_runtime": "agno",
 }
 
 
@@ -38,6 +39,7 @@ def test_real_services_run_in_production() -> None:
         {"email_sender": "log"},
         {"channel_provider": "fake"},
         {"storage": "local"},
+        {"ai_runtime": "fake"},
     ],
     ids=str,
 )
