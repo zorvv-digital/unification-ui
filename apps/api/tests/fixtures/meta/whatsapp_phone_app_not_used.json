@@ -1,0 +1,24 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "1023",
+      "changes": [
+        {
+          "field": "account_update",
+          "value": {
+            "event": "PARTNER_REMOVED",
+            "waba_info": {
+              "waba_id": "1023",
+              "owner_business_id": "9"
+            },
+            "disconnection_info": {
+              "reason": "PRIMARY_INACTIVITY",
+              "initiated_by": "SYSTEM"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

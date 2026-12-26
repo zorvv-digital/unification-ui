@@ -13,15 +13,15 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 
 ## 3. Meta adapter core
 
-- [ ] 3.1 `adapters/meta/client.py`: httpx client, version from env, retries (2 on 5xx/timeout), error mapping (190→TokenInvalid etc.), token redaction in logs. — TBD · 3h · 2.1 · respx tests per error code
-- [ ] 3.2 Token crypto helper (Fernet). — TBD · 1h · none · encrypt/decrypt + wrong-key test
-- [ ] 3.3 `signature.py`: `X-Hub-Signature-256` verify + `parse_signed_request` (deauthorize callback). — TBD · 1h · none · valid/invalid/missing tests
+- [x] 3.1 `adapters/meta/client.py`: httpx client, version from env, retries (2 on 5xx/timeout), error mapping (190→TokenInvalid etc.), token redaction in logs. — TBD · 3h · 2.1 · respx tests per error code
+- [x] 3.2 Token crypto helper (Fernet). — TBD · 1h · none · encrypt/decrypt + wrong-key test
+- [x] 3.3 `signature.py`: `X-Hub-Signature-256` verify + `parse_signed_request` (deauthorize callback). — TBD · 1h · none · valid/invalid/missing tests
 
 ## 4. Webhooks
 
 - [ ] 4.1 `GET/POST /webhooks/meta`: handshake, signature, store (dedupe), enqueue. Scenarios: Match, Wrong token, Bad signature, Stored, Duplicate delivery. — TBD · 3h · 2.1, 3.3 · 5 scenario tests
-- [ ] 4.2 Normaliser WA (`messages`, `statuses`, echoes, history) → `InboundMessage`. — TBD · 3h · 4.1 · fixture tests per message type
-- [ ] 4.3 Normaliser IG + Messenger (`message`, echo, delivery, read, postback, reaction). — TBD · 3h · 4.1 · fixture tests
+- [x] 4.2 Normaliser WA (`messages`, `statuses`, echoes, history) → `InboundMessage`. — TBD · 3h · 4.1 · fixture tests per message type
+- [x] 4.3 Normaliser IG + Messenger (`message`, echo, delivery, read, postback, reaction). — TBD · 3h · 4.1 · fixture tests
 - [ ] 4.4 `meta.process_webhook_event` job: route to account, call contacts/inbox (fakes until ready), unknown account, retries + error kept. Scenarios: Unknown account, Two businesses, Handler crash. — TBD · 3h · 4.2, 4.3 · 3 scenario tests + isolation
 - [ ] 4.5 `account_update` / quality events → channel fields, lost and reconnected, alert, realtime `channel.updated`. — TBD · 3h · 4.4, 8.3 · Phone app not used, Back again + fixture tests
 - [ ] 4.6 Replay CLI `uv run python -m app.adapters.meta.replay <event_id|--failed>`. — TBD · 1h · 4.4 · test replays failed row
@@ -48,7 +48,7 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 
 ## 9. Sending (Channel port)
 
-- [ ] 9.1 `ports/channel.py` + Meta adapter `send` (WA text/media/template, IG/Messenger text/media), `mark_read`, `get_media`; fake adapter. Scenarios: all in channels/sending. — TBD · 4h · 3.1 · 7 scenario tests
+- [x] 9.1 `ports/channel.py` + Meta adapter `send` (WA text/media/template, IG/Messenger text/media), `mark_read`, `get_media`; fake adapter. Scenarios: all in channels/sending. — TBD · 4h · 3.1 · 7 scenario tests
 
 ## 10. Web
 

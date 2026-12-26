@@ -23,6 +23,15 @@ class Settings(BaseSettings):
     brevo_api_key: SecretStr = SecretStr("")
     email_from: str = ""
     channel_provider: Literal["fake", "meta"] = "fake"
+    meta_app_id: str = ""
+    meta_app_secret: SecretStr = SecretStr("")
+    meta_webhook_verify_token: SecretStr = SecretStr("")
+    meta_graph_version: str = "v27.0"
+    meta_wa_config_id: str = ""
+    meta_fb_login_config_id: str = ""
+    instagram_app_id: str = ""
+    instagram_app_secret: SecretStr = SecretStr("")
+    token_encryption_key: SecretStr = SecretStr("")
     storage: Literal["local", "s3"] = "local"
     local_storage_folder: str = ".data/files"
     s3_endpoint: str = ""
@@ -44,6 +53,11 @@ class Settings(BaseSettings):
     file_link_seconds: int = 15 * 60
     opt_out_words: tuple[str, ...] = ("stop", "إيقاف")  # the whole message, any letter case
     csv_max_mb: int = 10
+    meta_retries: int = 2  # after the first try, when Meta is down; never for messages
+    meta_timeout_seconds: float = 15
+    meta_connect_minutes: int = 10
+    instagram_refresh_days: int = 7  # a token is renewed when it ends within this time
+    webhook_keep_days: int = 30
     search_similarity: float = 0.4  # 0 to 1: how alike a word must be to be found with a typo
     same_workspace_seconds: int = (
         60  # a second "create business" within this time is a double click
@@ -61,7 +75,16 @@ class Settings(BaseSettings):
         needs = {
             "AUTH_PROVIDER": ["SUPABASE_URL"],
             "EMAIL_SENDER": ["BREVO_API_KEY", "EMAIL_FROM"],
-            "CHANNEL_PROVIDER": [],
+            "CHANNEL_PROVIDER": [
+                "META_APP_ID",
+                "META_APP_SECRET",
+                "META_WEBHOOK_VERIFY_TOKEN",
+                "META_WA_CONFIG_ID",
+                "META_FB_LOGIN_CONFIG_ID",
+                "INSTAGRAM_APP_ID",
+                "INSTAGRAM_APP_SECRET",
+                "TOKEN_ENCRYPTION_KEY",
+            ],
             "STORAGE": [
                 "S3_ENDPOINT",
                 "S3_REGION",

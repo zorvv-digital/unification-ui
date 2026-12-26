@@ -1,0 +1,30 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "1023",
+      "changes": [
+        {
+          "field": "history",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "971501234567",
+              "phone_number_id": "1099"
+            },
+            "history": [
+              {
+                "errors": [
+                  {
+                    "code": 2593109,
+                    "title": "History sync is turned off by the business from the WhatsApp Business App"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

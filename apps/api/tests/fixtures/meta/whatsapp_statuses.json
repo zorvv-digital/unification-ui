@@ -1,0 +1,51 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "1023",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "971501234567",
+              "phone_number_id": "1099"
+            },
+            "statuses": [
+              {
+                "id": "wamid.1",
+                "status": "delivered",
+                "timestamp": "1766311200",
+                "recipient_id": "971509876543",
+                "recipient_user_id": "AE.77"
+              },
+              {
+                "id": "wamid.2",
+                "status": "failed",
+                "timestamp": "1766311200",
+                "recipient_id": "971509876543",
+                "errors": [
+                  {
+                    "code": 131047,
+                    "title": "Re-engagement message"
+                  }
+                ]
+              },
+              {
+                "id": "wamid.3",
+                "status": "played",
+                "timestamp": "1766311200"
+              },
+              {
+                "id": "wamid.4",
+                "status": "something_new",
+                "timestamp": "1766311200"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

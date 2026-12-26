@@ -1,0 +1,115 @@
+{
+  "object": "page",
+  "entry": [
+    {
+      "id": "1122",
+      "time": 1766311200000,
+      "messaging": [
+        {
+          "sender": {
+            "id": "555"
+          },
+          "recipient": {
+            "id": "1122"
+          },
+          "timestamp": 1766311200000,
+          "message": {
+            "mid": "m.file",
+            "attachments": [
+              {
+                "type": "file",
+                "payload": {
+                  "url": "https://cdn.example.com/a.pdf"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "sender": {
+            "id": "555"
+          },
+          "recipient": {
+            "id": "1122"
+          },
+          "timestamp": 1766311200000,
+          "message": {
+            "mid": "m.like",
+            "attachments": [
+              {
+                "type": "image",
+                "payload": {
+                  "url": "https://cdn.example.com/like",
+                  "sticker_id": 369239263222822
+                }
+              }
+            ]
+          }
+        },
+        {
+          "sender": {
+            "id": "555"
+          },
+          "recipient": {
+            "id": "1122"
+          },
+          "timestamp": 1766311200000,
+          "message": {
+            "mid": "m.link",
+            "text": "https://shop.example.com/bag",
+            "attachments": [
+              {
+                "type": "fallback",
+                "payload": {
+                  "url": "https://shop.example.com/bag",
+                  "title": "Bag"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "sender": {
+            "id": "555"
+          },
+          "recipient": {
+            "id": "1122"
+          },
+          "timestamp": 1766311200000,
+          "postback": {
+            "title": "Get started",
+            "payload": "START"
+          }
+        },
+        {
+          "sender": {
+            "id": "555"
+          },
+          "recipient": {
+            "id": "1122"
+          },
+          "timestamp": 1766311200000,
+          "delivery": {
+            "mids": [
+              "m.8",
+              "m.9"
+            ],
+            "watermark": 1766311200000
+          }
+        },
+        {
+          "sender": {
+            "id": "555"
+          },
+          "recipient": {
+            "id": "1122"
+          },
+          "timestamp": 1766311200000,
+          "read": {
+            "watermark": 1766311200000
+          }
+        }
+      ]
+    }
+  ]
+}

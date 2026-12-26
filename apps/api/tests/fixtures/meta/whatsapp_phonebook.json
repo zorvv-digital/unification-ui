@@ -1,0 +1,44 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "1023",
+      "changes": [
+        {
+          "field": "smb_app_state_sync",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "971501234567",
+              "phone_number_id": "1099"
+            },
+            "state_sync": [
+              {
+                "type": "contact",
+                "contact": {
+                  "full_name": "Pablo Morales",
+                  "first_name": "Pablo",
+                  "phone_number": "16505551234"
+                },
+                "action": "add",
+                "metadata": {
+                  "timestamp": "1766311200"
+                }
+              },
+              {
+                "type": "contact",
+                "contact": {
+                  "phone_number": "971509876543"
+                },
+                "action": "remove",
+                "metadata": {
+                  "timestamp": "1766311200"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

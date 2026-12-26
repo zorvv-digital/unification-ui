@@ -55,6 +55,16 @@ Built like this. The PM can change any of them.
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) | Offer for chosen products, when its last product is deleted | stays, for no product; it never becomes an offer for all |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) | Shape of the files, instructions and offers lists | `items`, `next_cursor` like every list; they fit on one page, so `next_cursor` is always `null` |
 | [platform-admin](../openspec/changes/platform-admin/design.md) | Shape of "value + used per key" | `{"members": {"used": 5, "limit": 20}, …}`, as in the businesses list |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | WhatsApp: phone or BSUID when we have both | both are sent; Meta then uses the phone. Why: Meta documents exactly this, and it also works when the phone is hidden |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Message that Meta didn't answer | never sent again by itself, also not by the 2 retries. Why: it may have arrived |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | File with a text on Instagram and Messenger | leaves as two messages, the file first. Why: Meta allows only one of them per message |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Files on Instagram and Messenger | Meta loads them from our signed link, so the storage must have a public address (Supabase has) |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Customer edits a WhatsApp message | the first text stays; the new text comes as an answer to it |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Shared post, reel or story | shown as its title and link |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Customer takes a reaction back | comes as a reaction without an emoji: show none |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Contact cards from customers | `unsupported`: the inbox has no type for them |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Instagram text longer than 1,000 bytes (about 500 Arabic letters) | Instagram refuses it: "Not sent". Splitting it isn't in the spec |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Webhook signature of Instagram | accepted with the Instagram app secret or the app secret. Why: we couldn't open Meta's page that says which one; both are ours |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 
