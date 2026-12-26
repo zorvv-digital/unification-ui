@@ -1,18 +1,23 @@
 """Reading the inbox: the chat list, one chat, its messages. And small changes to a chat."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Row, Select, exists, func, or_, select
+from sqlalchemy import Row, Select, and_, exists, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.registry import get_storage
 from app.core.errors import not_found
 from app.core.paging import cut_page, page_query
-from app.core.schemas import Channel, Page
+from app.core.schemas import CHANNEL_NAMES, Channel, Page
+from app.modules.ai.controls import Controls, load_controls
+from app.modules.ai.models import Handover
+from app.modules.ai.state import ai_state
 from app.modules.channels.models import ChannelAccount
 from app.modules.contacts.models import Contact
 from app.modules.contacts.service import name_or_phone_has, shown_name, shown_phone
@@ -25,7 +30,6 @@ from app.modules.inbox.schemas import Conversation as ConversationOut
 from app.modules.inbox.schemas import ConversationContact
 from app.modules.inbox.schemas import Message as MessageOut
 
-CHANNEL_NAMES = {"whatsapp": "WhatsApp", "instagram": "Instagram", "messenger": "Messenger"}
 _PREVIEWS = {
     "image": "Photo",
     "video": "Video",
@@ -87,11 +91,16 @@ def _chats(access: Access) -> Select:
             ChannelAccount.status.label("account_status"),
             User.name.label("assignee_name"),
             unread.label("unread"),
+            Handover,
         )
         .join(Contact, Conversation.contact_id == Contact.id)
         .join(ChannelAccount, Conversation.channel_account_id == ChannelAccount.id)
         .outerjoin(Membership, Conversation.assigned_to == Membership.id)
         .outerjoin(User, Membership.user_id == User.id)
+        .outerjoin(
+            Handover,
+            and_(Handover.conversation_id == Conversation.id, Handover.resolved_at.is_(None)),
+        )
         .where(
             Conversation.workspace_id == access.workspace.id,
             Contact.hidden_at.is_(None),
@@ -100,8 +109,8 @@ def _chats(access: Access) -> Select:
     )
 
 
-def _chat_out(row: Row, access: Access) -> ConversationOut:
-    chat, contact, account_status, assignee_name, unread = row
+def _chat_out(row: Row, access: Access, controls: Controls) -> ConversationOut:
+    chat, contact, account_status, assignee_name, unread, handover = row
     state, until = reply_state(chat.channel, chat.last_inbound_at, datetime.now(UTC))
     return ConversationOut(
         id=chat.id,
@@ -125,6 +134,7 @@ def _chat_out(row: Row, access: Access) -> ConversationOut:
         converted=chat.converted_at is not None,
         tags=[],
         reply=ConversationOut.Reply(state=state, until=until),
+        ai=ai_state(controls, chat, connected=account_status == "connected", handover=handover),
     )
 
 
@@ -173,7 +183,8 @@ async def list_conversations(
     rows, next_cursor = cut_page(
         (await session.execute(query)).all(), lambda row: (row[0].last_message_at, row[0].id)
     )
-    return Page(items=[_chat_out(row, access) for row in rows], next_cursor=next_cursor)
+    controls = await load_controls(session, access.workspace)
+    return Page(items=[_chat_out(row, access, controls) for row in rows], next_cursor=next_cursor)
 
 
 async def get_conversation(
@@ -184,7 +195,7 @@ async def get_conversation(
     ).one_or_none()
     if row is None:
         raise not_found()
-    return _chat_out(row, access)
+    return _chat_out(row, access, await load_controls(session, access.workspace))
 
 
 async def find_conversation(
@@ -253,6 +264,7 @@ async def set_converted(
 async def record_typing(session: AsyncSession, access: Access, conversation_id: UUID) -> None:
     conversation = await find_conversation(session, access, conversation_id)
     conversation.last_typing_at = datetime.now(UTC)
+    conversation.last_typing_by = access.membership.id
     await session.commit()
 
 
@@ -334,18 +346,60 @@ async def list_messages(
 # For other modules
 
 
+@dataclass(frozen=True)
+class PersonActivity:
+    """Someone of the team typed or replied."""
+
+    at: datetime
+    name: str
+    doing: Literal["typing", "replying"]
+
+    def shown(self) -> dict[str, str]:
+        return {"name": self.name, "doing": self.doing}
+
+
+async def newest_reply_of_a_person(
+    session: AsyncSession, conversation_id: UUID, *, also_failed: bool = False
+) -> PersonActivity | None:
+    """In our app or on the phone. One that didn't arrive is no reply."""
+    query = select(Message.sent_at, User.name).where(
+        Message.conversation_id == conversation_id,
+        Message.sender_type.in_(["person", "phone_app"]),
+        Message.direction == "out",
+    )
+    if not also_failed:
+        query = query.where(Message.status != "failed")
+    row = (
+        await session.execute(
+            query.outerjoin(Membership, Message.sender_id == Membership.id)
+            .outerjoin(User, Membership.user_id == User.id)
+            .order_by(Message.sent_at.desc())
+            .limit(1)
+        )
+    ).one_or_none()
+    return PersonActivity(row[0], row[1] or "someone on the phone", "replying") if row else None
+
+
+async def person_activity(
+    session: AsyncSession, conversation: Conversation
+) -> PersonActivity | None:
+    """The newest of both. The AI waits after it."""
+    replied = await newest_reply_of_a_person(session, conversation.id, also_failed=True)
+    typed_at = conversation.last_typing_at
+    if typed_at is None or (replied and replied.at >= typed_at):
+        return replied
+    name = await session.scalar(
+        select(User.name).join(Membership).where(Membership.id == conversation.last_typing_by)
+    )
+    return PersonActivity(typed_at, name or "someone", "typing")
+
+
 async def last_person_activity(
     session: AsyncSession, conversation: Conversation
 ) -> datetime | None:
     """When someone of the team last typed or replied here."""
-    replied = await session.scalar(
-        select(func.max(Message.sent_at)).where(
-            Message.conversation_id == conversation.id,
-            Message.sender_type.in_(["person", "phone_app"]),
-            Message.direction == "out",
-        )
-    )
-    return max(filter(None, (conversation.last_typing_at, replied)), default=None)
+    active = await person_activity(session, conversation)
+    return active.at if active else None
 
 
 async def count_unread(session: AsyncSession, workspace_id: UUID) -> int:

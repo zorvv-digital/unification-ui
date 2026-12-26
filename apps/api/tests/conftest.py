@@ -37,7 +37,9 @@ from app.adapters import registry  # noqa: E402
 from app.core.db import get_sessionmaker  # noqa: E402
 from app.jobs.app import run_workers, stop  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
+from app.modules.ai import handover  # noqa: E402
 from app.modules.channels import connection  # noqa: E402
+from tests.ai import PlannedAi  # noqa: E402
 from tests.fakes import FakeEmail  # noqa: E402
 from tests.meta import PretendMeta, use_meta  # noqa: E402
 from tests.people import Person, add_member, person  # noqa: E402
@@ -145,6 +147,14 @@ def meta(monkeypatch: pytest.MonkeyPatch) -> Iterator[PretendMeta]:
 
 
 @pytest.fixture
+def ai() -> Iterator[PlannedAi]:
+    """The pretend AI: `ai.will("Hello")` plans its next reply."""
+    registry.get_agent_runtime.cache_clear()
+    yield PlannedAi(registry.get_agent_runtime())
+    registry.get_agent_runtime.cache_clear()
+
+
+@pytest.fixture
 def alerts(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
     """(business, kind, data) of every alert."""
     found: list[tuple] = []
@@ -153,6 +163,7 @@ def alerts(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
         found.append((str(workspace_id), kind, data))
 
     monkeypatch.setattr(connection, "notify", notify)
+    monkeypatch.setattr(handover, "notify", notify)
     return found
 
 

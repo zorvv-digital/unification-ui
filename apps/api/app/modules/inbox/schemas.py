@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, StringConstraints
 
 from app.core.schemas import Channel, Text
+from app.modules.ai.schemas import ChatAi
 from app.modules.contacts.schemas import Tag
 
 MessageType = Literal[
@@ -56,10 +57,9 @@ class Conversation(BaseModel):
     assigned_to: Assignee | None
     converted: bool
     tags: list[Tag]
-    """Empty until milestone 3."""
+    """Empty until tagging is built."""
     reply: Reply
-    ai: None = None
-    """`null` until milestone 3."""
+    ai: ChatAi
 
 
 class Message(BaseModel):

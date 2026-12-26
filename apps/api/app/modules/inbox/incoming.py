@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.registry import get_storage
 from app.jobs.app import enqueue
+from app.modules.ai.arrival import on_customer_message
 from app.modules.channels.models import ChannelAccount
 from app.modules.contacts.models import Contact
 from app.modules.contacts.service import on_customer_text, resolve_contact
@@ -74,7 +75,7 @@ async def _customer_wrote(session: AsyncSession, conversation: Conversation, at:
     answered = exists().where(
         Message.conversation_id == conversation.id,
         Message.direction == "out",
-        Message.sender_type != "campaign",
+        Message.sender_type.not_in(["campaign", "system"]),
         Message.status != "failed",
         Message.sent_at > at,
     )
@@ -173,8 +174,11 @@ async def ingest(session: AsyncSession, account: ChannelAccount, inbound: Inboun
         await _customer_wrote(session, conversation, at)
         if inbound.type == "text":
             await on_customer_text(session, contact, inbound.text or "")
-    elif conversation.waiting_since and at >= conversation.waiting_since:
-        conversation.waiting_since = None  # a person answered on the phone
+        await on_customer_message(session, conversation, message)
+    else:  # a person answered on the phone
+        conversation.ai_failed_at = None
+        if conversation.waiting_since and at >= conversation.waiting_since:
+            conversation.waiting_since = None
     await session.commit()
     announce(conversation, "message.created", message.id)
     announce(conversation, "conversation.updated")

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.registry import get_storage
 from app.core.db import Base
+from app.modules.ai.models import AiDebugLog, AiRun, Handover
 from app.modules.channels.models import WebhookEvent
 from app.modules.contacts.models import Contact
 from app.modules.inbox.models import Attachment
@@ -50,6 +51,13 @@ async def full_chat(owner: Person, wid: str, name: str, session: AsyncSession) -
     await owner.post(f"{chat}/notes", {"text": "Nice"})
     await owner.post(f"{chat}/read")
     await owner.patch(f"{base}/contacts/{contact_id}", {"agreed_to_offers": True})
+    run = await session.scalar(
+        select(AiRun).where(AiRun.conversation_id == UUID(contact["conversation_id"]))
+    )
+    about = {"workspace_id": UUID(wid), "conversation_id": run.conversation_id}
+    session.add(Handover(**about, reason="other", message=f"{name} asks"))
+    session.add(AiDebugLog(run_id=run.id, payload={"prompt": name}))
+    await session.commit()
     return contact_id
 
 

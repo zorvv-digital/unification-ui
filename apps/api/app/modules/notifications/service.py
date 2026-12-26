@@ -7,5 +7,7 @@ from uuid import UUID
 log = logging.getLogger(__name__)
 
 
-async def notify(workspace_id: UUID, kind: Literal["channel_disconnected"], **data: str) -> None:
+async def notify(
+    workspace_id: UUID, kind: Literal["channel_disconnected", "handover"], **data: str
+) -> None:
     log.info("Alert %s for business %s: %s", kind, workspace_id, data)

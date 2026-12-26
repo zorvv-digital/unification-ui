@@ -61,7 +61,7 @@ class _Retry(BaseRetryStrategy):
 def job(
     name: str,
     *,
-    queue: Literal["fast", "slow"],
+    queue: Literal["fast", "ai", "slow"],
     max_attempts: int = settings.job_max_attempts,
     cron: str | None = None,
     timezone: str | None = None,
@@ -175,11 +175,13 @@ async def _run_worker(queue: str, concurrency: int) -> None:
 
 
 async def run_workers() -> None:
-    """Q1: two workers, so slow work never holds up messages. Runs until cancelled."""
+    """Q1: one worker per kind, so slow work and the AI never hold up messages. Runs until
+    cancelled."""
     while True:
         try:
             async with jobs_app.open_async(), asyncio.TaskGroup() as group:
                 group.create_task(_run_worker("fast", settings.job_fast_concurrency))
+                group.create_task(_run_worker("ai", settings.job_ai_concurrency))
                 group.create_task(_run_worker("slow", settings.job_slow_concurrency))
                 group.create_task(_watch_stalled_jobs())
         except* Exception as errors:
