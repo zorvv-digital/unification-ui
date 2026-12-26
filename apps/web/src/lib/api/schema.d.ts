@@ -945,6 +945,128 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/workspaces/{wid}/channels": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Channels */
+    get: operations["list_channels_api_v1_workspaces__wid__channels_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/channels/meta/config": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Config */
+    get: operations["get_config_api_v1_workspaces__wid__channels_meta_config_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/channels/whatsapp/connect": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Connect Whatsapp
+     * @description `409 channel_in_use`, `502 webhook_not_ready`: show the message.
+     */
+    post: operations["connect_whatsapp_api_v1_workspaces__wid__channels_whatsapp_connect_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/channels/instagram/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Start Instagram */
+    get: operations["start_instagram_api_v1_workspaces__wid__channels_instagram_start_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/channels/messenger/pages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** List Pages */
+    post: operations["list_pages_api_v1_workspaces__wid__channels_messenger_pages_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/channels/messenger/connect": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Connect Messenger */
+    post: operations["connect_messenger_api_v1_workspaces__wid__channels_messenger_connect_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/channels/{channel_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Disconnect */
+    delete: operations["disconnect_api_v1_workspaces__wid__channels__channel_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -963,7 +1085,7 @@ export interface components {
       members: components["schemas"]["Usage"];
       /** Ai Replies This Month */
       ai_replies_this_month: number;
-      channels: components["schemas"]["Channels"];
+      channels: components["schemas"]["app__modules__admin__schemas__AdminWorkspace__Channels"];
       /**
        * Status
        * @enum {string}
@@ -1028,12 +1150,60 @@ export interface components {
        */
       file: string;
     };
-    /** Channels */
-    Channels: {
-      /** Connected */
-      connected: number;
-      /** Disconnected */
-      disconnected: ("whatsapp" | "instagram" | "messenger")[];
+    /** Channel */
+    Channel: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Type
+       * @enum {string}
+       */
+      type: "whatsapp" | "instagram" | "messenger";
+      /** Display Name */
+      display_name: string;
+      /** Handle */
+      handle: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "connected" | "needs_reauth" | "disconnected";
+      /** Lost Reason */
+      lost_reason: string | null;
+      /** Lost At */
+      lost_at: string | null;
+      /** Coexistence */
+      coexistence: boolean;
+      /**
+       * History Import Status
+       * @enum {string}
+       */
+      history_import_status: "none" | "pending" | "running" | "done" | "not_shared" | "failed";
+      /** Quality Rating */
+      quality_rating: string | null;
+      connected_by: components["schemas"]["Person"] | null;
+      /**
+       * Connected At
+       * Format: date-time
+       */
+      connected_at: string;
+    };
+    /**
+     * ConnectConfig
+     * @description For Meta's windows. Nothing secret.
+     */
+    ConnectConfig: {
+      /** App Id */
+      app_id: string;
+      /** Graph Version */
+      graph_version: string;
+      /** Wa Config Id */
+      wa_config_id: string;
+      /** Fb Login Config Id */
+      fb_login_config_id: string;
     };
     /** Contact */
     Contact: {
@@ -1235,6 +1405,11 @@ export interface components {
        * Format: uuid
        */
       import_id: string;
+    };
+    /** InstagramStart */
+    InstagramStart: {
+      /** Url */
+      url: string;
     };
     /** Instruction */
     Instruction: {
@@ -1472,6 +1647,31 @@ export interface components {
        */
       sent_at: string;
     };
+    /** MessengerCode */
+    MessengerCode: {
+      /** Code */
+      code: string;
+    };
+    /** MessengerConnect */
+    MessengerConnect: {
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string;
+      /** Page Id */
+      page_id: string;
+    };
+    /** MessengerPages */
+    MessengerPages: {
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string;
+      /** Pages */
+      pages: components["schemas"]["Page"][];
+    };
     /** NewAssignee */
     NewAssignee: {
       /**
@@ -1689,6 +1889,17 @@ export interface components {
       /** Enabled */
       enabled?: boolean | null;
     };
+    /** Page */
+    Page: {
+      /** Id */
+      id: string;
+      /** Name */
+      name: string;
+      /** Picture Url */
+      picture_url: string | null;
+      /** In Use */
+      in_use: boolean;
+    };
     /** Page[AdminWorkspace] */
     Page_AdminWorkspace_: {
       /** Items */
@@ -1763,6 +1974,16 @@ export interface components {
         | "offers.edit"
         | "contacts.delete"
       )[];
+    };
+    /** Person */
+    Person: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
     };
     /** Product */
     Product: {
@@ -1956,6 +2177,20 @@ export interface components {
       /** Context */
       ctx?: Record<string, never>;
     };
+    /**
+     * WhatsAppConnect
+     * @description What Meta's signup window gives the web app.
+     */
+    WhatsAppConnect: {
+      /** Code */
+      code: string;
+      /** Waba Id */
+      waba_id: string;
+      /** Phone Number Id */
+      phone_number_id?: string | null;
+      /** Coexistence */
+      coexistence: boolean;
+    };
     /** Workspace */
     Workspace: {
       /**
@@ -2014,6 +2249,18 @@ export interface components {
       name?: string | null;
       /** Timezone */
       timezone?: string | null;
+    };
+    /** Channels */
+    app__modules__admin__schemas__AdminWorkspace__Channels: {
+      /** Connected */
+      connected: number;
+      /** Disconnected */
+      disconnected: ("whatsapp" | "instagram" | "messenger")[];
+    };
+    /** Channels */
+    app__modules__channels__schemas__Channels: {
+      /** Items */
+      items: components["schemas"]["Channel"][];
     };
   };
   responses: never;
@@ -4890,6 +5137,297 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["AdminWorkspace"];
         };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_channels_api_v1_workspaces__wid__channels_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["app__modules__channels__schemas__Channels"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_config_api_v1_workspaces__wid__channels_meta_config_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ConnectConfig"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  connect_whatsapp_api_v1_workspaces__wid__channels_whatsapp_connect_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WhatsAppConnect"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Channel"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  start_instagram_api_v1_workspaces__wid__channels_instagram_start_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InstagramStart"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_pages_api_v1_workspaces__wid__channels_messenger_pages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MessengerCode"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MessengerPages"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  connect_messenger_api_v1_workspaces__wid__channels_messenger_connect_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MessengerConnect"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Channel"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  disconnect_api_v1_workspaces__wid__channels__channel_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        channel_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Unprocessable Content */
       422: {

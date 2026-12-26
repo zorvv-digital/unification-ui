@@ -73,6 +73,13 @@ Built like this. The PM can change any of them.
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Our own reply that comes back from Instagram before Meta answered us | counts as ours, one bubble |
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Error kept with a failed webhook | only the kind of error. Why: its text can quote a customer. The full error is in the log |
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | WhatsApp account restricted by Meta | stays Connected; only a ban, a deletion or a lost connection turns it red. Why: a restriction can be partial |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | `instagram/start` answers with `302` in the spec | with `{"url"}`, and the web app opens it. Why: a browser that opens an address can't send the login |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Channels list: accounts that were disconnected | stay in the list with their status, so the page can offer Connect again |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Why a connection was lost | new fields `lost_reason` and `lost_at` in the list. Why: the page must say that the phone app wasn't opened, and had no field for it |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | PIN of a WhatsApp number | kept (encrypted) after disconnecting. Why: Meta asks for the same one when the number comes back |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Instagram connect link opened by someone else | whoever approves connects their account to the business that started it. The link works once, for 10 minutes. Safer: also check that it is the same browser |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Does Instagram list our app after connecting? | any app in its answer counts, because Meta's page doesn't show whose id it gives. Check it with a real account (task 12.1) |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Alert "channel disconnected" | only in the log until platform-ops builds alerts; it is raised once per lost connection |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 

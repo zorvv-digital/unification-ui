@@ -1,5 +1,6 @@
 """Importing a module registers its jobs. Every feature's `jobs.py` is listed here."""
 
+import app.modules.channels.jobs
 import app.modules.contacts.fields
 import app.modules.identity.jobs
 import app.modules.inbox.jobs

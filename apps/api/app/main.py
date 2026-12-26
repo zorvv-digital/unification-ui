@@ -14,6 +14,8 @@ from app.core.errors import add_error_handlers
 from app.core.logging import setup_logging
 from app.jobs.app import run_workers, stop
 from app.modules.admin.router import router as admin_router
+from app.modules.channels.router import callback_router as instagram_callback_router
+from app.modules.channels.router import router as channels_router
 from app.modules.contacts.router import router as contacts_router
 from app.modules.health.router import router as health_router
 from app.modules.identity.router import router as identity_router
@@ -54,6 +56,8 @@ def create_app() -> FastAPI:
         contacts_router,
         knowledge_router,
         admin_router,
+        channels_router,
+        instagram_callback_router,
         meta_webhooks_router,
     ):
         app.include_router(router)

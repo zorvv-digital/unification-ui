@@ -33,6 +33,8 @@ FILE = "id name mime size_bytes url created_at"
 INSTRUCTION = "id name description body updated_at"
 OFFER = """id title description discount_type discount_value valid_from valid_to policy all_products
     product_ids enabled status"""
+CHANNEL = """id type display_name handle status lost_reason lost_at coexistence
+    history_import_status quality_rating connected_by.id connected_by.name connected_at"""
 ADMIN = """id name owner_email members.used members.limit ai_replies_this_month channels.connected
     channels.disconnected status"""
 
@@ -83,6 +85,23 @@ CALLS = [
     ("POST", f"{CHAT}/claim", 200, CONVERSATION),
     ("PUT", f"{CHAT}/assignee", 200, CONVERSATION),
     ("DELETE", f"{CHAT}/assignee", 200, CONVERSATION),
+    ("GET", f"{W}/channels", 200, items(CHANNEL)),
+    (
+        "GET",
+        f"{W}/channels/meta/config",
+        200,
+        "app_id graph_version wa_config_id fb_login_config_id",
+    ),
+    ("POST", f"{W}/channels/whatsapp/connect", 201, CHANNEL),
+    ("GET", f"{W}/channels/instagram/start", 200, "url"),
+    (
+        "POST",
+        f"{W}/channels/messenger/pages",
+        200,
+        "session_id pages.id pages.name pages.picture_url pages.in_use",
+    ),
+    ("POST", f"{W}/channels/messenger/connect", 201, CHANNEL),
+    ("DELETE", f"{W}/channels/{{channel_id}}", 204, ""),
     ("GET", f"{W}/quick-replies", 200, items(QUICK_REPLY)),
     ("POST", f"{W}/quick-replies", 201, QUICK_REPLY),
     ("PATCH", f"{W}/quick-replies/{{quick_reply_id}}", 200, QUICK_REPLY),

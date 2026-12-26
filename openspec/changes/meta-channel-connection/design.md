@@ -94,13 +94,13 @@ Server steps:
 8. Publish realtime `channel.updated`.
 
 ### Instagram
-- `GET /api/v1/workspaces/{wid}/channels/instagram/start` → `302 https://www.instagram.com/oauth/authorize?client_id&redirect_uri&response_type=code&scope=instagram_business_basic,instagram_business_manage_messages&state=<session.state>`
+- `GET /api/v1/workspaces/{wid}/channels/instagram/start` → `200 {"url"}` `[PROPOSED]`, and the web app opens it. Why not `302`: a browser that opens an address can't send the login. The url: `https://www.instagram.com/oauth/authorize?client_id&redirect_uri&response_type=code&scope=instagram_business_basic,instagram_business_manage_messages&state=<session.state>`
 - `GET /api/v1/channels/instagram/callback?code&state` (no Bearer; auth via `state` → session):
   1. `POST https://api.instagram.com/oauth/access_token` → short token + `user_id`.
   2. `GET https://graph.instagram.com/access_token?grant_type=ig_exchange_token` → long token (60 days).
   3. `GET graph.instagram.com/{v}/me?fields=user_id,username,name`.
   4. D6 check; insert row; `POST graph.instagram.com/{v}/me/subscribed_apps?subscribed_fields=messages,messaging_postbacks,messaging_seen,message_reactions`; webhook check with `GET` on the same path.
-  5. `302 {WEB_URL}/w/{wid}/settings/channels?connected=instagram` (or `?error=<code>`).
+  5. `302 {WEB_URL}/w/{wid}/settings/channels?connected=instagram` (or `?error=<code>`: `session_expired`, `access_denied` = the person said no, or a code of the table below). A `state` that we don't know has no business: `{WEB_URL}/?error=session_expired`.
 
 ### Messenger
 - Web: `FB.login({config_id: fb_login_config_id, response_type:"code"})`.
@@ -124,8 +124,11 @@ Server steps:
 ```json
 { "items": [ { "id": "c1…", "type": "whatsapp", "display_name": "Al Noor Mobiles", "handle": "+971 50 123 4567",
   "status": "connected", "coexistence": true, "history_import_status": "running",
-  "quality_rating": "GREEN", "connected_by": { "id": "u1…", "name": "Sara" }, "connected_at": "…" } ] }
+  "quality_rating": "GREEN", "connected_by": { "id": "u1…", "name": "Sara" }, "connected_at": "…",
+  "lost_reason": null, "lost_at": null } ] }
 ```
+- `lost_reason`, `lost_at` `[PROPOSED]`: the page must say why a connection was lost. `primary_inactivity` = the phone app wasn't opened · `token_invalid`, `access_removed`, `partner_removed`, `account_offboarded` = connect again · `banned`, `account_deleted` = Meta closed the account · `webhook_not_ready` = messages can't reach us.
+- Disconnected accounts are in the list too. Every connect call answers with this same object.
 
 ### `DELETE /api/v1/workspaces/{wid}/channels/{id}` → `204`
 1. WA: `DELETE /{waba_id}/subscribed_apps` (only if no other connected number of ours on that WABA). IG/Page: `DELETE …/subscribed_apps`.
@@ -141,6 +144,7 @@ Server steps:
 | Status | `error` | When |
 |---|---|---|
 | 400 | `meta_code_invalid` | code exchange failed/expired |
+| 400 | `meta_error` | Meta refused it for another reason; `message` holds Meta's text `[PROPOSED]` |
 | 400 | `meta_permission_missing` | Meta says permission not granted (→ checkpoints: tell PM) |
 | 403 | `forbidden` | no R9 / not admin |
 | 404 | `not_found` | channel not in business |
