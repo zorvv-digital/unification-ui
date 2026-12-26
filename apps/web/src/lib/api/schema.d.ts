@@ -701,6 +701,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/workspaces/{wid}/playground/messages/{reply_id}/report": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Report Reply
+     * @description The builder changes the live agent at once. `changed_sections` empty: nothing changed, and
+     *     `summary` says why. It can take some seconds. `502 builder_failed`: nothing changed.
+     */
+    post: operations["report_reply_api_v1_workspaces__wid__playground_messages__reply_id__report_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/workspaces/{wid}/playground/versions": {
     parameters: {
       query?: never;
@@ -1311,6 +1332,19 @@ export interface components {
        * @enum {string}
        */
       status: "active" | "blocked";
+    };
+    /**
+     * AgentUpdate
+     * @description What the builder did after a report.
+     */
+    AgentUpdate: {
+      /** Summary */
+      summary: string;
+      /** Changed Sections */
+      changed_sections: string[];
+      version: components["schemas"]["UsedVersion"] | null;
+      /** Undo Version Id */
+      undo_version_id: string | null;
     };
     /** AgentVersion */
     AgentVersion: {
@@ -2175,6 +2209,11 @@ export interface components {
       /** Body */
       body: string;
     };
+    /** NewReport */
+    NewReport: {
+      /** Feedback */
+      feedback: string;
+    };
     /** NewWorkspace */
     NewWorkspace: {
       /** Name */
@@ -2406,13 +2445,14 @@ export interface components {
        * Role
        * @enum {string}
        */
-      role: "customer" | "agent";
+      role: "customer" | "agent" | "report" | "builder";
       /** Texts */
       texts: string[];
       /** Files */
       files: components["schemas"]["FileCard"][];
       handover: components["schemas"]["HandoverCard"] | null;
       version: components["schemas"]["UsedVersion"] | null;
+      update: components["schemas"]["AgentUpdate"] | null;
       /**
        * Created At
        * Format: date-time
@@ -4581,6 +4621,51 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  report_reply_api_v1_workspaces__wid__playground_messages__reply_id__report_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reply_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewReport"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentUpdate"];
+        };
       };
       /** @description Unprocessable Content */
       422: {

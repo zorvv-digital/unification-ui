@@ -3,10 +3,11 @@ the app. Switches and active hours don't count here: people try the AI before th
 
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
-from sqlalchemy import Select, delete, select
+from sqlalchemy import Select, and_, delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.adapters.registry import get_agent_runtime, get_storage
 from app.core.config import get_settings
@@ -17,19 +18,23 @@ from app.modules.ai.controls import load_controls
 from app.modules.ai.handover_reasons import SHOWN
 from app.modules.ai.history import agent_input
 from app.modules.ai.jobs import LONGEST_REPLY, MOST_MESSAGES
+from app.modules.ai.models import Agent
 from app.modules.ai.prompt import OpenHandover, customer_message, fit
 from app.modules.ai.service import agent_not_ready
 from app.modules.identity.access import Access
 from app.modules.plans.service import record_usage
 from app.modules.playground.models import AgentVersion, PlaygroundMessage
+from app.modules.playground.schemas import AgentUpdate, UsedVersion
 from app.modules.playground.schemas import PlaygroundMessage as MessageOut
 from app.ports.llm import ChatMessage, LlmError
+
+Before = aliased(AgentVersion)
 
 CHANNEL = "WhatsApp"
 """The prompt names one, and here is none."""
 
 
-def _own_chat(access: Access) -> Select[tuple[PlaygroundMessage]]:
+def own_chat(access: Access) -> Select[tuple[PlaygroundMessage]]:
     """V1: each person has their own."""
     return select(PlaygroundMessage).where(
         PlaygroundMessage.workspace_id == access.workspace.id,
@@ -37,7 +42,13 @@ def _own_chat(access: Access) -> Select[tuple[PlaygroundMessage]]:
     )
 
 
-def _out(message: PlaygroundMessage, number: int | None) -> MessageOut:
+def used_version(version: AgentVersion | None) -> UsedVersion | None:
+    return UsedVersion(id=version.id, number=version.number) if version else None
+
+
+def _out(
+    message: PlaygroundMessage, version: AgentVersion | None, undo_version_id: UUID | None = None
+) -> MessageOut:
     content = message.content
     handover = content.get("handover")
     return MessageOut(
@@ -57,7 +68,15 @@ def _out(message: PlaygroundMessage, number: int | None) -> MessageOut:
         )
         if handover
         else None,
-        version=MessageOut.UsedVersion(id=message.version_id, number=number) if number else None,
+        version=used_version(version) if message.role == "agent" else None,
+        update=AgentUpdate(
+            summary=content["texts"][0],
+            changed_sections=content["changed_sections"],
+            version=used_version(version),
+            undo_version_id=undo_version_id,
+        )
+        if message.role == "builder"
+        else None,
         created_at=message.created_at,
     )
 
@@ -66,9 +85,19 @@ async def list_messages(
     session: AsyncSession, access: Access, cursor: str | None
 ) -> Page[MessageOut]:
     query = (
-        _own_chat(access)
-        .add_columns(AgentVersion.number)
+        own_chat(access)
+        .add_columns(AgentVersion, Before.id)
         .outerjoin(AgentVersion, PlaygroundMessage.version_id == AgentVersion.id)
+        .outerjoin(Agent, Agent.current_version_id == AgentVersion.id)
+        # Only for the live version: undoing an older change would also undo the ones after it.
+        .outerjoin(
+            Before,
+            and_(
+                Agent.workspace_id.is_not(None),
+                Before.workspace_id == AgentVersion.workspace_id,
+                Before.number == AgentVersion.number - 1,
+            ),
+        )
     )
     query = page_query(
         query, PlaygroundMessage.created_at, PlaygroundMessage.id, cursor, newest_first=True
@@ -89,13 +118,17 @@ async def new_chat(session: AsyncSession, access: Access) -> None:
     await session.commit()
 
 
-async def _talk(session: AsyncSession, access: Access) -> Sequence[PlaygroundMessage]:
+async def talk(
+    session: AsyncSession, access: Access, until: datetime | None = None
+) -> Sequence[PlaygroundMessage]:
     """What the agent remembers: like in a real chat, the last messages, oldest first."""
+    query = own_chat(access).where(PlaygroundMessage.role.in_(["customer", "agent"]))
+    if until:
+        query = query.where(PlaygroundMessage.created_at <= until)
     newest = await session.scalars(
-        _own_chat(access)
-        .where(PlaygroundMessage.role.in_(["customer", "agent"]))
-        .order_by(PlaygroundMessage.created_at.desc())
-        .limit(get_settings().ai_history_messages)
+        query.order_by(PlaygroundMessage.created_at.desc()).limit(
+            get_settings().ai_history_messages
+        )
     )
     return list(reversed(newest.all()))
 
@@ -126,15 +159,15 @@ async def ask(session: AsyncSession, access: Access, text: str) -> MessageOut:
     controls = await load_controls(session, access.workspace)
     if not controls.agent_ready:
         raise agent_not_ready()
-    talk = await _talk(session, access)
+    before = await talk(session, access)
     agent, context = await agent_input(
         session,
         access.workspace,
         controls,
-        [*_as_the_agent_reads_it(talk), ChatMessage("user", customer_message(text))],
+        [*_as_the_agent_reads_it(before), ChatMessage("user", customer_message(text))],
         now=asked_at,
         channel=CHANNEL,
-        handover=_open_handover(talk),
+        handover=_open_handover(before),
     )
     mine = {"workspace_id": access.workspace.id, "user_id": access.user.id}
     version_id = controls.agent.current_version_id
@@ -179,4 +212,4 @@ async def ask(session: AsyncSession, access: Access, text: str) -> MessageOut:
         f"playground:{answer.id}",
     )
     await session.commit()
-    return _out(answer, version.number if version else None)
+    return _out(answer, version)

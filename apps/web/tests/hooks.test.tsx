@@ -8,6 +8,7 @@ import { useChangeAiControls, useDraftReply } from "@/lib/api/ai";
 import { can, useInvite, useMe, useWorkspace } from "@/lib/api/identity";
 import { useConversations, useDraft } from "@/lib/api/inbox";
 import { useProductImport, useUploadFile } from "@/lib/api/knowledge";
+import { useAgentVersions, usePlaygroundChat, useReportReply } from "@/lib/api/playground";
 
 const requests: Request[] = [];
 
@@ -99,6 +100,29 @@ test("a draft gives a text and sends nothing", async () => {
   expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
     "/api/v1/workspaces/w1/conversations/c1/ai-draft",
   ]);
+});
+
+test("a report shows the new version and the summary in the chat", async () => {
+  backend((request) =>
+    request.method === "GET" ? { items: [], next_cursor: null } : { summary: "Shorter now." },
+  );
+  const { result } = renderHook(() => ({
+    chat: usePlaygroundChat("w1"),
+    versions: useAgentVersions("w1"),
+    report: useReportReply("w1"),
+  }));
+  await waitFor(() => expect(result.current.versions.loading).toBe(false));
+  requests.length = 0;
+  await act(async () => {
+    const done = await result.current.report.run({ reply_id: "r1", feedback: "Too long" });
+    expect(done).toEqual({ ok: true, data: { summary: "Shorter now." } });
+  });
+  expect(requests.map(({ method, url }) => `${method} ${url.split("/playground/")[1]}`)).toEqual([
+    "POST messages/r1/report",
+    "GET messages",
+    "GET versions",
+  ]);
+  expect(await requests[0].json()).toEqual({ feedback: "Too long" });
 });
 
 test("an invite sends the email", async () => {

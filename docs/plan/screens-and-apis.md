@@ -176,12 +176,14 @@ Design: [playground](../../openspec/changes/playground/design.md#screens-and-sta
 
 | Part of `/w/{wid}/playground` | Shows ← from | Person does → call |
 |---|---|---|
-| Chat | ← `GET /playground/messages`, newest first: side ← `role` (`customer` = the person); bubbles ← `texts[]`; cards ← `files[]` and `handover`; small "version 3" ← `version.number` | Send → `POST /playground/messages {text}` → the agent's answer; New chat → `DELETE /playground/messages` |
+| Chat | ← `GET /playground/messages`, newest first: side ← `role` (`customer` = the person); bubbles ← `texts[]`; cards ← `files[]` and `handover`; after a report ← `role: report` (what the person wrote) and `role: builder` with `update`; small "version 3" ← `version.number` | Send → `POST /playground/messages {text}` → the agent's answer; Report on an answer → `POST /playground/messages/{id}/report {feedback}`; Undo → revert to `update.undo_version_id`; New chat → `DELETE /playground/messages` |
 | Versions | ← `GET /playground/versions`, newest first: `number`, `name`, `summary`, `created_at`, `created_by.name`, `saved`; "Live" ← `current` | Save this version → `POST /playground/versions/{id}/save {name?}`; Revert → `POST /playground/versions/{id}/revert` |
 
 - Everyone has their own chat; the versions are the same for all.
 - A new business has an agent from the start: version 1, with our own text. The AI stays off until the admin switches it on.
 - The answer takes some seconds. On `502 agent_failed` show `message` and leave the text in the write box: nothing was kept.
+- After a report show `summary`. `changed_sections` empty = nothing changed, and `summary` says why ("This can't be changed: …"). Show **Undo** only when `undo_version_id` isn't `null`: older changes are undone in Versions.
+- `502 builder_failed`: nothing changed; show `message` and leave the feedback in the form.
 - `handover` in the playground is only a card: "Here the AI would call your team: `reason_text`. `message`".
 
 ## Our own admin panel

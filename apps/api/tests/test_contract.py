@@ -40,7 +40,8 @@ AI_CONTROLS = """enabled platforms.whatsapp platforms.instagram platforms.messen
     delay_max_s human_first_s hours_enabled hours.days hours.start hours.end away_text
     away_says_ai"""
 PLAYGROUND_MESSAGE = """id role texts files.name files.mime files.url handover.reason
-    handover.reason_text handover.message version.id version.number created_at"""
+    handover.reason_text handover.message version.id version.number update.summary
+    update.changed_sections update.version.number update.undo_version_id created_at"""
 VERSION = "id number summary name saved current created_by.id created_by.name created_at"
 ADMIN = """id name owner_email members.used members.limit ai_replies_this_month channels.connected
     channels.disconnected status"""
@@ -103,6 +104,12 @@ CALLS = [
     ("GET", f"{W}/playground/messages", 200, in_list(PLAYGROUND_MESSAGE)),
     ("POST", f"{W}/playground/messages", 200, PLAYGROUND_MESSAGE),
     ("DELETE", f"{W}/playground/messages", 204, ""),
+    (
+        "POST",
+        f"{W}/playground/messages/{{reply_id}}/report",
+        200,
+        "summary changed_sections version.id version.number undo_version_id",
+    ),
     ("GET", f"{W}/playground/versions", 200, in_list(VERSION)),
     ("POST", f"{W}/playground/versions/{{version_id}}/save", 200, VERSION),
     ("POST", f"{W}/playground/versions/{{version_id}}/revert", 200, VERSION),

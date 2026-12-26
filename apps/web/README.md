@@ -90,7 +90,7 @@ function Contacts({ wid }: { wid: string }) {
 | Inbox: top of the chat | `useConversation`, `useMemberNames` | `useClaim`, `useAssign`, `useRelease`, `useSetConverted`, `useMarkDone` |
 | Inbox: AI (milestone 3) | `useConversation` → `ai`; for the admin `useAiFailures` | `useSwitchChatAi`, `useDraftReply`, `useResolveHandover`, `useRetryAiFailures` |
 | Settings: AI controls (milestone 3) | `useAiControls` | `useChangeAiControls`, `useSwitchPlatformAi` |
-| Playground (milestone 3) | `usePlaygroundChat`, `useAgentVersions` | `useAskAgent`, `useNewPlaygroundChat`, `useSaveVersion`, `useRevertVersion` |
+| Playground (milestone 3) | `usePlaygroundChat`, `useAgentVersions` | `useAskAgent`, `useReportReply`, `useNewPlaygroundChat`, `useSaveVersion`, `useRevertVersion` |
 | Contacts, and customer details in the inbox | `useContacts`, `useContact`, `useContactFields` | `useAddContact`, `useChangeContact`, `useDeleteContact`, `useExportContacts` |
 | Knowledge: Products | `useProducts`, `useProductImport` | `useAddProduct`, `useChangeProduct`, `useSetProductImage`, `useDeleteProduct`, `useImportTemplate`, `useImportProducts` |
 | Knowledge: Files | `useFiles` | `useUploadFile`, `useRenameFile`, `useDeleteFile` |

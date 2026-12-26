@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.adapters.llm.providers import ADDRESSES, failed, http_client, strict_schema
 from app.ports.agent_runtime import AgentInput, AgentResult, AgentRuntime, Tool, ToolCall
-from app.ports.llm import LLM, ChatMessage, LlmError, Model, Tokens
+from app.ports.llm import LLM, Answer, ChatMessage, LlmError, Model, Tokens
 
 # Its log quotes what the provider answers, and that may hold a key or a customer's words.
 logging.getLogger("agno").disabled = True
@@ -58,8 +58,20 @@ class AgnoRuntime(AgentRuntime):
         self._max_tool_calls = max_tool_calls
 
     async def run(self, agent: AgentInput) -> AgentResult:
-        model = await self._llm.model(agent.workspace_id)
         calls: list[ToolCall] = []
+        answer = await self._run(agent, Reply, calls)
+        messages = [text.strip() for text in answer.value.messages if text.strip()]
+        if not messages:
+            raise LlmError(f"{answer.model.provider}: an empty reply")
+        return AgentResult(messages, answer.model, answer.tokens, calls)
+
+    async def fill_in[T: BaseModel](self, agent: AgentInput, schema: type[T]) -> Answer[T]:
+        return await self._run(agent, schema, [])
+
+    async def _run[T: BaseModel](
+        self, agent: AgentInput, schema: type[T], calls: list[ToolCall]
+    ) -> Answer[T]:
+        model = await self._llm.model(agent.workspace_id)
         problems: list[Exception] = []
         statuses: list[int] = []
 
@@ -99,8 +111,8 @@ class AgnoRuntime(AgentRuntime):
                 output_schema={
                     "type": "json_schema",
                     "json_schema": {
-                        "name": Reply.__name__,
-                        "schema": strict_schema(Reply),
+                        "name": schema.__name__,
+                        "schema": strict_schema(schema),
                         "strict": True,
                     },
                 },
@@ -117,20 +129,15 @@ class AgnoRuntime(AgentRuntime):
             why = f"HTTP {statuses[-1]}" if statuses else "no answer"
             raise LlmError(f"{model.provider}: {why}")
         used = done.metrics
-        return AgentResult(
-            messages=_read(model.provider, done.content),
+        return Answer(
+            value=_read(model.provider, done.content, schema),
             model=model,
             tokens=Tokens(used.input_tokens, used.output_tokens) if used else Tokens(),
-            calls=calls,
         )
 
 
-def _read(provider: str, content: Any) -> list[str]:
+def _read[T: BaseModel](provider: str, content: Any, schema: type[T]) -> T:
     try:
-        reply = Reply.model_validate(json.loads(content) if isinstance(content, str) else content)
+        return schema.model_validate(json.loads(content) if isinstance(content, str) else content)
     except (ValueError, ValidationError):
         raise LlmError(f"{provider}: the reply isn't in the asked shape") from None
-    messages = [text.strip() for text in reply.messages if text.strip()]
-    if not messages:
-        raise LlmError(f"{provider}: an empty reply")
-    return messages

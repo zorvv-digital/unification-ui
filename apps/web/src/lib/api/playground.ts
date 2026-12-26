@@ -4,6 +4,7 @@ import { api, data, type Schemas } from "./client";
 import { useAction, useList } from "./query";
 
 export type PlaygroundMessage = Schemas["PlaygroundMessage"];
+export type AgentUpdate = Schemas["AgentUpdate"];
 export type AgentVersion = Schemas["AgentVersion"];
 
 const messages = (wid: string) => `/api/v1/workspaces/${wid}/playground/messages`;
@@ -34,6 +35,24 @@ export function useAskAgent(wid: string) {
         }),
       ),
     [messages(wid)],
+  );
+}
+
+/**
+ * Report on an answer of the agent. `result.data.summary` is the text to show. The live AI is
+ * already changed; `changed_sections` empty = nothing changed, and the summary says why.
+ * "Undo": `useRevertVersion` with `undo_version_id`. It takes some seconds.
+ */
+export function useReportReply(wid: string) {
+  return useAction(
+    ({ reply_id, feedback }: { reply_id: string; feedback: string }) =>
+      data(
+        api.POST("/api/v1/workspaces/{wid}/playground/messages/{reply_id}/report", {
+          params: { path: { wid, reply_id } },
+          body: { feedback },
+        }),
+      ),
+    [messages(wid), versions(wid)],
   );
 }
 
@@ -82,6 +101,6 @@ export function useRevertVersion(wid: string) {
           params: { path: { wid, version_id } },
         }),
       ),
-    [versions(wid)],
+    [versions(wid), messages(wid)], // the chat shows "Undo" only for the live version
   );
 }
