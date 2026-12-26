@@ -8,7 +8,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.registry import get_channel
 from app.jobs.app import GiveUp
-from app.modules.channels import connection
 from app.modules.channels.connection import connection_lost, send_to
 from app.modules.channels.models import ChannelAccount
 from app.modules.contacts.models import Contact
@@ -27,17 +26,6 @@ async def contact_of(session: AsyncSession, wid: str) -> Contact:
 @pytest.fixture(autouse=True)
 def nothing_sent_yet() -> None:
     get_channel().sent.clear()
-
-
-@pytest.fixture
-def alerts(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
-    found: list[tuple] = []
-
-    async def notify(workspace_id: UUID, kind: str, **data: str) -> None:
-        found.append((str(workspace_id), kind, data))
-
-    monkeypatch.setattr(connection, "notify", notify)
-    return found
 
 
 async def test_disconnected(a: str, session: AsyncSession) -> None:

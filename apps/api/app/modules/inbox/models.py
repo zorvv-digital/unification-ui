@@ -76,7 +76,8 @@ class Message(Base):
     type: Mapped[str]
     text: Mapped[str | None]
     payload: Mapped[dict] = mapped_column(JSONB, server_default=text("'{}'"))
-    """`location`, `media_ref`, `deleted`; `waited_since`: to restore if the reply fails."""
+    """`location`, `media_ref`, `deleted`; `waited_since`: to restore if the reply fails.
+    `history`: imported; `media_follows`: its file comes later; `other_ids`: it left in parts."""
     external_id: Mapped[str | None]
     reply_to_id: Mapped[UUID | None] = mapped_column(ForeignKey("messages.id"))
     status: Mapped[str]

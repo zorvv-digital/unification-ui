@@ -74,6 +74,7 @@ def _chats(access: Access) -> Select:
         .where(
             Message.conversation_id == Conversation.id,
             Message.direction == "in",
+            ~Message.payload.has_key("history"),
             # Someone new doesn't start with thousands of unread messages.
             Message.created_at > func.coalesce(last_read, access.membership.joined_at),
         )
@@ -351,7 +352,11 @@ async def count_unread(session: AsyncSession, workspace_id: UUID) -> int:
     """Chats whose newest customer message nobody on the team has read."""
     newest = (
         select(func.max(Message.created_at))
-        .where(Message.conversation_id == Conversation.id, Message.direction == "in")
+        .where(
+            Message.conversation_id == Conversation.id,
+            Message.direction == "in",
+            ~Message.payload.has_key("history"),
+        )
         .correlate(Conversation)
         .scalar_subquery()
     )
@@ -365,7 +370,7 @@ async def count_unread(session: AsyncSession, workspace_id: UUID) -> int:
         .join(Contact)
         .where(
             Conversation.workspace_id == workspace_id,
-            Conversation.last_inbound_at.is_not(None),
+            newest.is_not(None),
             Contact.hidden_at.is_(None),
             ~read,
         )

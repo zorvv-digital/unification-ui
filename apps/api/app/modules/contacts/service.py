@@ -335,6 +335,49 @@ async def resolve_contact(
     return contact
 
 
+async def is_nameless(session: AsyncSession, account: ChannelAccount, customer: Recipient) -> bool:
+    """Instagram and Messenger send only an id with a message."""
+    known = await session.scalar(
+        select(Contact.id).where(
+            *_is(account, customer)[0],
+            func.coalesce(Contact.profile_name, Contact.username).is_not(None),
+        )
+    )
+    return known is None
+
+
+async def save_from_phonebook(
+    session: AsyncSession, account: ChannelAccount, customer: Recipient
+) -> None:
+    """A contact saved in the phone app. What the team wrote here is never changed."""
+    ways, phone = _is(account, customer)
+    await session.execute(
+        insert(Contact)
+        .values(
+            workspace_id=account.workspace_id,
+            channel="whatsapp",
+            bsuid=customer.bsuid,
+            wa_id=customer.wa_id,
+            phone_e164=phone,
+            source="phonebook",
+        )
+        .on_conflict_do_nothing()
+    )
+    found = await session.scalars(
+        select(Contact)
+        .where(
+            Contact.workspace_id == account.workspace_id,
+            Contact.channel == "whatsapp",
+            or_(*ways),
+        )
+        .with_for_update()
+    )
+    for contact in found:
+        contact.name = contact.name or customer.name
+        contact.username = customer.username or contact.username
+    await session.commit()
+
+
 def touch(contact: Contact, at: datetime) -> None:
     """A message from or to this contact. Old, imported ones never move it back."""
     contact.last_message_at = max(contact.last_message_at or at, at)

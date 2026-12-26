@@ -1,20 +1,18 @@
 """Every kind of webhook. The samples follow Meta's documentation, not a real account yet."""
 
-import json
 from datetime import UTC, datetime
-from pathlib import Path
 
 import pytest
 
 from app.adapters.meta.normalise import read_event
 from app.ports.channel import InboundEvent, InboundMessage
+from tests.meta import sample
 
-FOLDER = Path(__file__).parents[2] / "fixtures/meta"
 OUR_APP = "1234567890"
 
 
 def read(name: str) -> InboundEvent:
-    return read_event(json.loads((FOLDER / f"{name}.json").read_text()), {OUR_APP})
+    return read_event(sample(name), {OUR_APP})
 
 
 def by_id(event: InboundEvent) -> dict[str, InboundMessage]:
