@@ -23,7 +23,7 @@ from app.modules.channels.connection import announce_channel, port_account, rece
 from app.modules.channels.models import ChannelAccount, MetaConnectSession
 from app.modules.channels.schemas import (
     Channel,
-    Channels,
+    ChannelList,
     MessengerConnect,
     MessengerPages,
     WhatsAppConnect,
@@ -82,13 +82,13 @@ async def _out(session: AsyncSession, account: ChannelAccount) -> Channel:
     )
 
 
-async def list_channels(session: AsyncSession, access: Access) -> Channels:
+async def list_channels(session: AsyncSession, access: Access) -> ChannelList:
     accounts = await session.scalars(
         select(ChannelAccount)
         .where(ChannelAccount.workspace_id == access.workspace.id)
         .order_by(ChannelAccount.created_at, ChannelAccount.id)
     )
-    return Channels(items=[await _out(session, account) for account in accounts.all()])
+    return ChannelList(items=[await _out(session, account) for account in accounts.all()])
 
 
 # Connecting

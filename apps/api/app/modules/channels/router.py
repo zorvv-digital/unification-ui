@@ -10,7 +10,7 @@ from app.core.schemas import ERRORS
 from app.modules.channels import connect
 from app.modules.channels.schemas import (
     Channel,
-    Channels,
+    ChannelList,
     ConnectConfig,
     InstagramStart,
     MessengerCode,
@@ -27,7 +27,7 @@ Connector = Annotated[Access, Depends(allowed_to("channels.manage"))]
 
 
 @router.get("")
-async def list_channels(access: Member, session: Session) -> Channels:
+async def list_channels(access: Member, session: Session) -> ChannelList:
     return await connect.list_channels(session, access)
 
 

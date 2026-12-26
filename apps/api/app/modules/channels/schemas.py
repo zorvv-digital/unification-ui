@@ -43,7 +43,7 @@ class Channel(BaseModel):
     connected_at: datetime
 
 
-class Channels(BaseModel):
+class ChannelList(BaseModel):
     items: list[Channel]
 
 

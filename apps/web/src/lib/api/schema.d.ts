@@ -1085,7 +1085,7 @@ export interface components {
       members: components["schemas"]["Usage"];
       /** Ai Replies This Month */
       ai_replies_this_month: number;
-      channels: components["schemas"]["app__modules__admin__schemas__AdminWorkspace__Channels"];
+      channels: components["schemas"]["Channels"];
       /**
        * Status
        * @enum {string}
@@ -1190,6 +1190,18 @@ export interface components {
        * Format: date-time
        */
       connected_at: string;
+    };
+    /** ChannelList */
+    ChannelList: {
+      /** Items */
+      items: components["schemas"]["Channel"][];
+    };
+    /** Channels */
+    Channels: {
+      /** Connected */
+      connected: number;
+      /** Disconnected */
+      disconnected: ("whatsapp" | "instagram" | "messenger")[];
     };
     /**
      * ConnectConfig
@@ -2249,18 +2261,6 @@ export interface components {
       name?: string | null;
       /** Timezone */
       timezone?: string | null;
-    };
-    /** Channels */
-    app__modules__admin__schemas__AdminWorkspace__Channels: {
-      /** Connected */
-      connected: number;
-      /** Disconnected */
-      disconnected: ("whatsapp" | "instagram" | "messenger")[];
-    };
-    /** Channels */
-    app__modules__channels__schemas__Channels: {
-      /** Items */
-      items: components["schemas"]["Channel"][];
     };
   };
   responses: never;
@@ -5175,7 +5175,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["app__modules__channels__schemas__Channels"];
+          "application/json": components["schemas"]["ChannelList"];
         };
       };
       /** @description Unprocessable Content */
