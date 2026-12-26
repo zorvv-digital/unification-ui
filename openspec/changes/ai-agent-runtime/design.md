@@ -138,7 +138,7 @@ Output schema: `{"messages": ["≤300 chars"]}` with 1–2 items.
 ### Handover
 - Tool `handover(reason, message)`, both required. Saves the handover, alerts the team (`platform-ops`), live update.
 - At once when the customer asks for a person or is angry; when stuck, the AI first offers to connect them.
-- Starting reasons (developer finalises, task 2.2): `ready_to_buy`, `asked_for_person`, `complaint`, `needs_approval`, `answer_not_found`, `after_sale`, `cannot_read_message`, `sensitive_or_abusive`, `other`.
+- Reasons ([how they were chosen](../../../docs/product/features/handover.md#the-reasons)): `ready_to_buy`, `asked_for_person`, `complaint`, `needs_approval`, `answer_not_found`, `after_sale`, `cannot_read_message`, `sensitive_or_abusive`, `other`.
 - AI stays on. The open handover is in its context every turn: small talk and safe questions ("are you open now?") → answers; business decisions → "Our team will reply soon, please wait."
 - Second handover while one is open → updates reason and message, new alert.
 

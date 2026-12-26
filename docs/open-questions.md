@@ -1,7 +1,7 @@
 ---
 title: Open questions
 decision: open
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Open questions
@@ -82,6 +82,13 @@ Built like this. The PM can change any of them.
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Alert "channel disconnected" | only in the log until platform-ops builds alerts; it is raised once per lost connection |
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Deleting a customer: stored webhooks | the ones that hold this customer are deleted too. Why: their messages are in there for 30 days |
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Deleting a customer: tags | nothing to do yet; tagging must add its table to the script when it builds it |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | **For Akshaj:** the list of handover reasons | the nine starting reasons, unchanged; [every sales moment and its reason](product/features/handover.md#the-reasons) |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | AI model for every business without its own | OpenAI `gpt-6.1-terra`, low reasoning effort. It reads images, uses tools and strict JSON; $1 per million tokens read, $5 written (OpenAI's price page, 2026-12-26). Not tried yet: no key |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | How the key gets into the database | a command for us on the server, `app.cli set-ai-model`; no screen |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Do Gemini and DeepInfra keep to strict JSON while they use tools? | sent as they document it. Their pages don't promise the combination for every model (Gemini: from version 3), so try a model with the test chats before a business uses it |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Customer details that the AI provider gets | name and custom fields; not the phone number, birthday or Instagram name. Why: the AI doesn't need them |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Tags in the prompt | the place is ready; tagging fills it |
+| [agent-connectors](../openspec/changes/agent-connectors/design.md) | Files in one AI reply | at most 3 |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 
