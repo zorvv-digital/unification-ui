@@ -39,8 +39,11 @@ Base `/api/v1/workspaces/{wid}/playground`. Owner or `agent.edit`.
 ```json
 // report → 200
 { "summary": "Replies are now shorter and ask one question at a time.",
-  "changed_sections": ["style"], "version": { "id": "v8", "number": 8 } }
+  "changed_sections": ["style"], "version": { "id": "v8", "number": 8 }, "undo_version_id": "v7" }
+// nothing changed (locked rule, fact) → 200, `summary` says why
+{ "summary": "This can't be changed: …", "changed_sections": [], "version": null, "undo_version_id": null }
 ```
+`undo_version_id` `[PROPOSED]`: "Undo" = revert to it. All answers: [Screens and their APIs](../../../docs/plan/screens-and-apis.md#playground-milestone-3).
 
 ## Builder
 

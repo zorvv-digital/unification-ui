@@ -115,6 +115,12 @@ Built like this. The PM can change any of them.
 | [playground](../openspec/changes/playground/design.md) | Agent fails in the playground | neither the question nor an answer is kept, so "Try again" sends the same text once more |
 | [playground](../openspec/changes/playground/design.md) | Revert | makes a new version with the old text and the summary "Back to version 5", so it can be undone too |
 | [playground](../openspec/changes/playground/design.md) | Playground message shape | one entry per reply: `texts` (one or two), `files` and `handover` as cards, and the version that answered. Why: one Report button per reply |
+| [playground](../openspec/changes/playground/design.md) | Two people report at once | nobody waits in a line: the one who finishes second is done again on the newest text. Why: same result, and it also covers a Revert in between |
+| [playground](../openspec/changes/playground/design.md) | Undo | only for the newest change, as `undo_version_id`. Why: going back over an older one would also undo the changes after it |
+| [playground](../openspec/changes/playground/design.md) | Another name for the agent | the builder writes it in the section `role`; the locked rules no longer hold the name, so the two can't disagree |
+| [playground](../openspec/changes/playground/design.md) | Report changes nothing (locked rule, fact) | `200` with the reason in `summary` and no version, not an error |
+| [playground](../openspec/changes/playground/design.md) | Longest feedback | 2,000 characters |
+| [playground](../openspec/changes/playground/design.md) | Usage | one record per answer and one per report, kind `playground`; a report counts the tokens of both tries. A failed one isn't counted |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 
