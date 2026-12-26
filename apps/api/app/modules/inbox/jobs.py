@@ -7,7 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.adapters.registry import get_channel, get_storage
 from app.core.db import get_sessionmaker
 from app.core.files import stored
-from app.jobs.app import job
+from app.jobs.app import GiveUp, job
+from app.modules.channels.connection import connection_lost, port_account, send_to
 from app.modules.channels.models import ChannelAccount, WebhookEvent
 from app.modules.contacts.models import Contact
 from app.modules.identity.models import Workspace
@@ -23,16 +24,13 @@ from app.modules.inbox.links import announce
 from app.modules.inbox.models import Attachment, Conversation, Message
 from app.modules.inbox.reply_window import may_send, reply_state
 from app.ports.channel import (
-    Account,
     ChannelError,
     ChannelUnavailable,
     OutboundFile,
     OutboundMessage,
     RateLimited,
-    Recipient,
     TokenInvalid,
 )
-from app.realtime.hub import publish
 
 
 @job("inbox.process_event", queue="fast")
@@ -77,17 +75,19 @@ async def download_media(attachment_id: str) -> None:
         if found is None or found[0].status == "stored":
             return
         attachment, message, account = found
-        data, mime = await get_channel().get_media(_account(account), message.payload["media_ref"])
+        try:
+            data, mime = await get_channel().get_media(
+                port_account(account), message.payload["media_ref"]
+            )
+        except TokenInvalid as error:
+            await connection_lost(session, account, error.code)
+            raise GiveUp from error
         async with stored(attachment.workspace_id, data, mime) as key:
             attachment.storage_key, attachment.status = key, "stored"
             attachment.mime, attachment.size_bytes = mime, len(data)
             await session.commit()
         conversation = await session.get_one(Conversation, message.conversation_id)
         announce(conversation, "message.updated", message.id)
-
-
-def _account(account: ChannelAccount) -> Account:
-    return Account(account.type, account.external_id)
 
 
 async def send_failed(message_id: str) -> None:
@@ -130,24 +130,15 @@ async def send_message(message_id: str) -> None:
         message.human_agent = state == "person_only"
         outbound = await _outbound(session, message)
         contact = await session.get_one(Contact, conversation.contact_id)
-        recipient = Recipient(
-            external_id=contact.external_id,
-            bsuid=contact.bsuid,
-            wa_id=contact.wa_id,
-            phone=contact.phone_e164,
-        )
         try:
-            result = await get_channel().send(_account(account), recipient, outbound)
+            result = await send_to(account, contact, outbound)
         except (RateLimited, ChannelUnavailable) as error:
             message.error_code = error.code  # shown if the last try fails too
             await session.commit()
             raise
         except TokenInvalid as error:
-            account.status, account.lost_reason = "needs_reauth", error.code
-            account.lost_at = datetime.now(UTC)
             await _fail(session, message, error.code)
-            publish(account.workspace_id, "channel.updated", {"channel_id": str(account.id)})
-            return
+            return await connection_lost(session, account, error.code)
         except ChannelError as error:
             return await _fail(session, message, error.code)
         except Exception:
@@ -162,11 +153,15 @@ async def send_message(message_id: str) -> None:
 async def _outbound(session: AsyncSession, message: Message) -> OutboundMessage:
     quote = await session.get(Message, message.reply_to_id) if message.reply_to_id else None
     file = await session.scalar(select(Attachment).where(Attachment.message_id == message.id))
+    storage = get_storage()
     return OutboundMessage(
         type=message.type,
         text=message.text,
         file=OutboundFile(
-            data=await get_storage().read(file.storage_key), mime=file.mime, filename=file.filename
+            data=await storage.read(file.storage_key),
+            mime=file.mime,
+            filename=file.filename,
+            url=storage.url(file.storage_key),
         )
         if file
         else None,

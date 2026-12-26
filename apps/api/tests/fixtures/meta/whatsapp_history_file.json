@@ -1,0 +1,39 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "1023",
+      "changes": [
+        {
+          "field": "history",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "971501234567",
+              "phone_number_id": "1099"
+            },
+            "contacts": [
+              {
+                "wa_id": "971509876543",
+                "user_id": "AE.77"
+              }
+            ],
+            "messages": [
+              {
+                "from": "971509876543",
+                "id": "wamid.h3",
+                "timestamp": "1760000200",
+                "type": "image",
+                "image": {
+                  "id": "m9",
+                  "mime_type": "image/jpeg",
+                  "caption": "Like this"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

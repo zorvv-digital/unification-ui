@@ -40,5 +40,8 @@ class FakeChannel(Channel):
         mime = mimetypes.guess_type(ref)[0] or "application/octet-stream"
         return await self.storage.read(ref), mime
 
+    async def get_profile(self, account: Account, external_id: str) -> Recipient | None:
+        return None
+
     def read_event(self, payload: dict[str, Any]) -> InboundEvent:
         return InboundEvent.model_validate(payload)

@@ -6,12 +6,17 @@ from app.adapters.brevo.email import BrevoEmail
 from app.adapters.local.auth import LocalAuth
 from app.adapters.local.email import LogEmail
 from app.adapters.local.storage import LocalStorage
+from app.adapters.meta.channel import MetaChannel
+from app.adapters.meta.client import MetaClient
+from app.adapters.meta.connector import MetaConnector
 from app.adapters.meta.fake import FakeChannel
+from app.adapters.meta.fake_connector import FakeConnector
 from app.adapters.s3.storage import S3Storage
 from app.adapters.supabase.auth import SupabaseAuth
 from app.core.config import get_settings
 from app.ports.auth import AuthProvider
 from app.ports.channel import Channel
+from app.ports.connector import ChannelConnector
 from app.ports.email import EmailSender
 from app.ports.storage import Storage
 
@@ -53,7 +58,36 @@ def get_storage() -> Storage:
 
 
 @lru_cache
+def get_meta_client() -> MetaClient:
+    settings = get_settings()
+    return MetaClient(
+        settings.meta_graph_version,
+        retries=settings.meta_retries,
+        timeout=settings.meta_timeout_seconds,
+    )
+
+
+@lru_cache
 def get_channel() -> Channel:
-    if get_settings().channel_provider == "meta":
-        raise NotImplementedError("The Meta adapter comes in milestone 2")
+    settings = get_settings()
+    if settings.channel_provider == "meta":
+        return MetaChannel(get_meta_client(), {settings.meta_app_id, settings.instagram_app_id})
     return FakeChannel(get_storage())
+
+
+@lru_cache
+def get_connector() -> ChannelConnector:
+    settings = get_settings()
+    instagram_callback = f"{settings.api_url}/api/v1/channels/instagram/callback"
+    if settings.channel_provider == "meta":
+        return MetaConnector(
+            get_meta_client(),
+            app_id=settings.meta_app_id,
+            app_secret=settings.meta_app_secret.get_secret_value(),
+            wa_config_id=settings.meta_wa_config_id,
+            fb_login_config_id=settings.meta_fb_login_config_id,
+            instagram_app_id=settings.instagram_app_id,
+            instagram_app_secret=settings.instagram_app_secret.get_secret_value(),
+            instagram_callback=instagram_callback,
+        )
+    return FakeConnector(instagram_callback)

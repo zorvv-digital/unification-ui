@@ -1,11 +1,12 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel
 
 ChannelType = Literal["whatsapp", "instagram", "messenger"]
+MessageStatus = Literal["sent", "delivered", "read", "failed"]
 
 
 @dataclass(frozen=True)
@@ -14,7 +15,9 @@ class Account:
 
     type: ChannelType
     external_id: str
-    token: str | None = None
+    token: str | None = field(default=None, repr=False)
+    waba_id: str | None = None
+    """WhatsApp: the WhatsApp Business Account that the number belongs to."""
 
 
 class Recipient(BaseModel):
@@ -65,14 +68,23 @@ class InboundMessage(BaseModel):
     location: Location | None = None
     reply_to_external_id: str | None = None
     from_phone_app: bool = False
+    status: MessageStatus = "sent"
+    """Only for messages of the business: how far it got."""
     sent_at: datetime
+    is_history: bool = False
+    """An old message, imported after connecting: no AI, no alert, not unread, nobody waits."""
+    media_follows: bool = False
+    """History: the file comes later, in a second message with the same id."""
 
 
 class StatusUpdate(BaseModel):
     account_type: ChannelType
     account_external_id: str
-    external_id: str
-    status: Literal["sent", "delivered", "read", "failed"]
+    external_id: str | None = None
+    customer_external_id: str | None = None
+    up_to: datetime | None = None
+    """Messenger names no message: everything sent to this customer up to this time."""
+    status: MessageStatus
     error_code: str | None = None
 
 
@@ -84,12 +96,40 @@ class MessageDeleted(BaseModel):
     external_id: str
 
 
+class HistoryProgress(BaseModel):
+    account_external_id: str
+    status: Literal["running", "done", "not_shared", "failed"]
+
+
+class PhonebookEntry(BaseModel):
+    """A contact saved in the WhatsApp Business phone app."""
+
+    account_external_id: str
+    customer: Recipient
+
+
+class AccountChange(BaseModel):
+    """What Meta says about a whole WhatsApp Business Account, or one number of it."""
+
+    waba_id: str
+    phone: str | None = None
+    """Only digits."""
+    event: Literal["lost", "back", "limit"]
+    reason: str | None = None
+    messaging_limit_tier: str | None = None
+
+
 class InboundEvent(BaseModel):
     """What one stored webhook holds."""
 
     messages: list[InboundMessage] = []
     statuses: list[StatusUpdate] = []
     deleted: list[MessageDeleted] = []
+    history: list[HistoryProgress] = []
+    phonebook: list[PhonebookEntry] = []
+    accounts: list[AccountChange] = []
+    unhandled: bool = False
+    """It holds something that we don't use."""
 
 
 @dataclass(frozen=True)
@@ -97,13 +137,25 @@ class OutboundFile:
     data: bytes
     mime: str
     filename: str | None
+    url: str
+    """A link that works for some minutes: Instagram and Messenger fetch the file themselves."""
+
+
+@dataclass(frozen=True)
+class Template:
+    """WhatsApp: a text that Meta approved, with values for its variables {{1}}, {{2}}…"""
+
+    name: str
+    language: str
+    variables: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class OutboundMessage:
-    type: Literal["text", "image", "document"]
+    type: Literal["text", "image", "document", "template"]
     text: str | None = None
     file: OutboundFile | None = None
+    template: Template | None = None
     reply_to_external_id: str | None = None
     human_agent: bool = False
     """Instagram, Messenger after 24 hours: Meta's tag that says a person wrote it."""
@@ -112,6 +164,8 @@ class OutboundMessage:
 @dataclass(frozen=True)
 class SendResult:
     external_message_id: str
+    other_ids: tuple[str, ...] = ()
+    """Instagram, Messenger: a file and its text leave as two messages. The text's id."""
 
 
 class ChannelError(Exception):
@@ -122,6 +176,12 @@ class ChannelError(Exception):
 
 class MetaError(ChannelError):
     """Any other refusal."""
+
+
+class PermissionMissing(MetaError):
+    """Meta didn't give our app this permission, or the person took it away."""
+
+    code = "permission_missing"
 
 
 class WindowClosed(ChannelError):
@@ -143,7 +203,7 @@ class RateLimited(ChannelError):
 
 
 class ChannelUnavailable(ChannelError):
-    """The platform is down: try again."""
+    """The platform is down, or the account isn't connected. Nothing was sent: try again."""
 
     code = "channel_unavailable"
 
@@ -163,6 +223,10 @@ class Channel(ABC):
     @abstractmethod
     async def get_media(self, account: Account, ref: str) -> tuple[bytes, str]:
         """The file of a customer's message and its type."""
+
+    @abstractmethod
+    async def get_profile(self, account: Account, external_id: str) -> Recipient | None:
+        """Instagram, Messenger: their messages hold only an id. The person's name and username."""
 
     @abstractmethod
     def read_event(self, payload: dict[str, Any]) -> InboundEvent:
