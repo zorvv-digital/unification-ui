@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import text
+from sqlalchemy import delete, select, text
 
 from app.adapters.agent_runtime.fake import FakeAgentRuntime, Turn
 from app.core.db import get_sessionmaker
@@ -12,6 +12,7 @@ from app.modules.ai.controls import defaults
 from app.modules.ai.jobs import reply
 from app.modules.ai.models import Agent, AiSettings
 from app.modules.ai.tools import ToolContext, tools_for
+from app.modules.playground.models import AgentVersion
 from tests.chats import messages
 from tests.people import Person
 
@@ -30,10 +31,24 @@ class PlannedAi:
 
 
 async def make_agent(wid: str, **sections: str) -> None:
-    """As if the business had set up its agent in the playground."""
+    """As if the business had set up its agent in the playground. Also after `remove_agent`."""
     async with get_sessionmaker()() as session:
-        role = {"role": "You are Noor, a friendly salesperson."}
-        session.add(Agent(workspace_id=UUID(wid), name="Noor", sections=role | sections))
+        agent = await session.get(Agent, UUID(wid)) or Agent(
+            workspace_id=UUID(wid),
+            current_version_id=await session.scalar(
+                select(AgentVersion.id).where(AgentVersion.workspace_id == UUID(wid))
+            ),
+        )
+        agent.name = "Noor"
+        agent.sections = {"role": "You are Noor, a friendly salesperson."} | sections
+        session.add(agent)
+        await session.commit()
+
+
+async def remove_agent(wid: str) -> None:
+    """Every business has one from the start; the AI must also stay quiet without it."""
+    async with get_sessionmaker()() as session:
+        await session.execute(delete(Agent).where(Agent.workspace_id == UUID(wid)))
         await session.commit()
 
 
@@ -46,8 +61,7 @@ async def use_tool(wid: str, name: str, /, **arguments: Any) -> tuple[str, ToolC
 
 async def turn_on(wid: str, **changes: Any) -> None:
     """An agent, and the business switch on. Without waiting, unless `changes` say so."""
-    if not changes.pop("without_agent", False):
-        await make_agent(wid)
+    await (remove_agent if changes.pop("without_agent", False) else make_agent)(wid)
     fast = {"enabled": True, "delay_min_s": 0, "delay_max_s": 0, "human_first_s": 0}
     await change_controls(wid, **fast | changes)
 

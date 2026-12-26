@@ -19,6 +19,8 @@ class Agent(Base):
     name: Mapped[str]
     sections: Mapped[dict[str, str]] = mapped_column(JSONB)
     """The parts of the prompt that the business may change. The locked rules are in the code."""
+    current_version_id: Mapped[UUID] = mapped_column(ForeignKey("agent_versions.id"))
+    """Holds the same sections. Changed only by `playground/versions.py`."""
     updated_at: Mapped[Time] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 

@@ -14,9 +14,8 @@ from app.jobs.app import enqueue
 from app.modules.ai.controls import Controls, defaults, load_controls
 from app.modules.ai.history import prepare
 from app.modules.ai.jobs import LONGEST_REPLY, MOST_MESSAGES, count_failed
-from app.modules.ai.models import Agent, AiPlatformSwitch, AiSettings, Handover
+from app.modules.ai.models import AiPlatformSwitch, AiSettings, Handover
 from app.modules.ai.prompt import fit
-from app.modules.ai.prompt_texts import BASE_SECTIONS
 from app.modules.ai.schemas import (
     AiControls,
     AiControlsChange,
@@ -34,7 +33,7 @@ from app.ports.llm import LlmError
 from app.realtime.hub import publish
 
 
-def _agent_not_ready() -> ApiError:
+def agent_not_ready() -> ApiError:
     return ApiError(409, "agent_not_ready", "Set up your agent in the Playground first.")
 
 
@@ -85,7 +84,7 @@ async def change_controls(
     settings = await _own_settings(session, access.workspace.id)
     turns_on = values.get("enabled") and not settings.enabled
     if turns_on and not (await load_controls(session, access.workspace)).agent_ready:
-        raise _agent_not_ready()
+        raise agent_not_ready()
     for name, value in values.items():
         setattr(settings, name, value)
     if settings.delay_max_s < settings.delay_min_s:
@@ -148,7 +147,7 @@ async def draft_reply(session: AsyncSession, access: Access, conversation_id: UU
     await check_may_send(session, conversation, "ai", access)
     controls = await load_controls(session, access.workspace)
     if not controls.agent_ready:
-        raise _agent_not_ready()
+        raise agent_not_ready()
     agent, _ = await prepare(
         session, access.workspace, controls, conversation, now=datetime.now(UTC), draft=True
     )
@@ -187,14 +186,6 @@ async def retry_failures(session: AsyncSession, access: Access) -> AiFailures:
         await enqueue(session, "ai.retry_failed", workspace_id=str(access.workspace.id))
         await session.commit()
     return AiFailures(count=count)
-
-
-async def add_test_agent(session: AsyncSession, workspace_id: UUID) -> None:
-    """Development: the agent that the playground will make later. Again: nothing changes."""
-    agent = {"name": "Noor", "sections": BASE_SECTIONS}
-    row = insert(Agent).values(workspace_id=workspace_id, **agent)
-    await session.execute(row.on_conflict_do_nothing())
-    await session.commit()
 
 
 # For the overview

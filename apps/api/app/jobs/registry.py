@@ -7,7 +7,8 @@ import app.modules.contacts.fields
 import app.modules.identity.jobs
 import app.modules.inbox.jobs
 import app.modules.knowledge.product_import
-import app.modules.knowledge.tools  # noqa: F401
+import app.modules.knowledge.tools
+import app.modules.playground.versions  # noqa: F401
 from app.core.config import get_settings
 
 if get_settings().environment != "production":

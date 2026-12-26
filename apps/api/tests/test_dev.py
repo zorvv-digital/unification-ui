@@ -97,8 +97,6 @@ async def test_demo(
 
 async def test_the_ai_answers_a_test_customer(omar: Person, a: str, workers: None) -> None:
     await run("create-channels", a)
-    for _ in range(2):  # again: nothing changes
-        await run("create-agent", a)
     now = {"delay_min_s": 0, "delay_max_s": 0, "human_first_s": 0}
     answer = await omar.patch(f"/workspaces/{a}/ai-controls", {"enabled": True, **now})
     assert answer.status_code == 200, answer.text
