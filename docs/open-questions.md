@@ -86,7 +86,7 @@ Built like this. The PM can change any of them.
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | How the key gets into the database | a command for us on the server, `app.cli set-ai-model`; no screen |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Do Gemini and DeepInfra keep to strict JSON while they use tools? | sent as they document it. Their pages don't promise the combination for every model (Gemini: from version 3), so try a model with the test chats before a business uses it |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Customer details that the AI provider gets | name and custom fields; not the phone number, birthday or Instagram name. Why: the AI doesn't need them |
-| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Tags in the prompt | the place is ready; tagging fills it |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Tags in the prompt | their names, as "Interested in" |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Away message | a message of the `system`, not of the AI. Why: it is no answer, so the customer still shows as "Waiting" and it doesn't count as an AI reply |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Away message text | "Hi! I'm the AI assistant." or "Hi!" comes from the switch "Say it's an AI assistant"; the business writes the rest, `{time}` is the next start. More than a day away: "9:00 on Monday" |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Active hours: same start and end | the whole day. A range over midnight belongs to the day it starts |
@@ -127,6 +127,12 @@ Built like this. The PM can change any of them.
 | [tagging](../openspec/changes/tagging/design.md) | Businesses that existed before tags | get no default tags; the spec gives them to new ones |
 | [tagging](../openspec/changes/tagging/design.md) | Person adds a tag that the AI already added | it keeps its ✨ |
 | [tagging](../openspec/changes/tagging/design.md) | Tags in the contacts export | in the column `tags`, with commas; the tag filter counts there too |
+| [tagging](../openspec/changes/tagging/design.md) | The wait of 20 seconds (T2) | starts again with every message: each one plans a job, and only the job of the newest one asks the AI |
+| [tagging](../openspec/changes/tagging/design.md) | Pictures and voice notes | the AI that adds tags reads text only; a picture counts as "sent a picture", with its caption |
+| [tagging](../openspec/changes/tagging/design.md) | Emoji reactions, imported old chats, blocked businesses | start no tagging |
+| [tagging](../openspec/changes/tagging/design.md) | Every tag is on the contact already, or was taken off by a person | the AI isn't asked. Why: nothing could change, so it only costs money |
+| [tagging](../openspec/changes/tagging/design.md) | Switch turned off while the AI reads | its answer is dropped |
+| [tagging](../openspec/changes/tagging/design.md) | Tagging and AI replies | share the ten places for AI work at the same time (`JOB_AI_CONCURRENCY`) |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 
