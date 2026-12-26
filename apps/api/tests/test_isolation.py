@@ -95,6 +95,11 @@ async def fill(owner: Person, wid: str, people, session: AsyncSession) -> None:
         },
     )
     await post("/playground/messages", {"text": MARK})
+    tag = await post("/tags", {"name": MARK, "description": MARK, "color": "red"})
+    tags = f"/contacts/{chat['contact']['id']}/tags"
+    await post(tags, {"tag_id": tag["id"]})
+    [example, *_] = (await owner.get(f"{base}/tags")).json()["items"]
+    assert (await owner.delete(f"{base}{tags}/{example['id']}")).is_success  # a block
     # No screen makes these yet.
     await set_limits(session, UUID(wid), {"products": 4000}, set_by=owner.id)
     await record_usage(session, UUID(wid), "ai_reply", MARK, 1, 1, None, str(uuid4()))
@@ -225,6 +230,7 @@ _TABLE_OF = {
     "channel_id": "channel_accounts",
     "version_id": "agent_versions",
     "reply_id": "playground_messages",
+    "tag_id": "tags",
 }
 
 
@@ -258,6 +264,10 @@ _BODIES = {
     "Switch": {"enabled": False},
     "NewPlaygroundMessage": {"text": "Hi"},
     "SaveVersion": {},
+    "NewTag": {"name": "Mine", "color": "red"},
+    "TagChange": {"name": "Mine"},
+    "AddedTag": {"tag_id": str(uuid4())},
+    "TaggingSettings": {"auto_tagging": False},
     "NewReport": {"feedback": "Shorter"},
     "NewOffer": {
         "title": "Mine",

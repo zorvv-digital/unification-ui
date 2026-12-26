@@ -17,9 +17,10 @@ from app.core.schemas import Channel, Page, changes
 from app.modules.channels.models import ChannelAccount
 from app.modules.contacts.models import Contact, ContactConsentEvent, ContactField
 from app.modules.contacts.schemas import Contact as ContactOut
-from app.modules.contacts.schemas import ContactChange, NewContact
+from app.modules.contacts.schemas import ContactChange, NewContact, Tag
 from app.modules.identity.access import Access
 from app.modules.inbox.links import contact_changed, conversations_of
+from app.modules.tagging.links import has_tag, tags_of
 from app.ports.channel import Recipient
 
 
@@ -62,7 +63,9 @@ def name_or_phone_has(q: str, access: Access) -> ColumnElement[bool]:
     return or_(*found)
 
 
-def _out(contact: Contact, access: Access, conversation_id: UUID | None) -> ContactOut:
+def _out(
+    contact: Contact, access: Access, conversation_id: UUID | None, tags: list[Tag]
+) -> ContactOut:
     return ContactOut(
         id=contact.id,
         channel=contact.channel,
@@ -70,14 +73,19 @@ def _out(contact: Contact, access: Access, conversation_id: UUID | None) -> Cont
         phone=shown_phone(contact.phone_e164, access),
         birthday=contact.birthday,
         agreed_to_offers=contact.agreed_to_offers,
-        tags=[],
+        tags=tags,
         fields=contact.fields,
         last_message_at=contact.last_message_at,
         conversation_id=conversation_id,
     )
 
 
-def _filtered(access: Access, q: str | None, channel: Channel | None) -> Select[tuple[Contact]]:
+def _filtered(
+    access: Access,
+    q: str | None = None,
+    channel: Channel | None = None,
+    tag_id: UUID | None = None,
+) -> Select[tuple[Contact]]:
     query = select(Contact).where(
         Contact.workspace_id == access.workspace.id, Contact.hidden_at.is_(None)
     )
@@ -85,6 +93,8 @@ def _filtered(access: Access, q: str | None, channel: Channel | None) -> Select[
         query = query.where(name_or_phone_has(q, access))
     if channel:
         query = query.where(Contact.channel == channel)
+    if tag_id:
+        query = query.where(has_tag(tag_id))
     return query
 
 
@@ -93,21 +103,31 @@ async def list_contacts(
     access: Access,
     q: str | None,
     channel: Channel | None,
+    tag_id: UUID | None,
     cursor: str | None,
 ) -> Page[ContactOut]:
     query = page_query(
-        _filtered(access, q, channel), Contact.newest_at, Contact.id, cursor, newest_first=True
+        _filtered(access, q, channel, tag_id),
+        Contact.newest_at,
+        Contact.id,
+        cursor,
+        newest_first=True,
     )
     rows, next_cursor = cut_page(
         (await session.scalars(query)).all(), lambda contact: (contact.newest_at, contact.id)
     )
-    chats = await conversations_of(session, access, [contact.id for contact in rows])
-    items = [_out(contact, access, chats.get(contact.id)) for contact in rows]
+    ids = [contact.id for contact in rows]
+    chats, tags = await conversations_of(session, access, ids), await tags_of(session, ids)
+    items = [
+        _out(contact, access, chats.get(contact.id), tags.get(contact.id, [])) for contact in rows
+    ]
     return Page(items=items, next_cursor=next_cursor)
 
 
-async def _find(session: AsyncSession, access: Access, contact_id: UUID, **lock: bool) -> Contact:
-    query = _filtered(access, None, None).where(Contact.id == contact_id)
+async def find_contact(
+    session: AsyncSession, access: Access, contact_id: UUID, *, lock: bool = False
+) -> Contact:
+    query = _filtered(access).where(Contact.id == contact_id)
     contact = await session.scalar(query.with_for_update() if lock else query)
     if contact is None:
         raise not_found()
@@ -116,11 +136,12 @@ async def _find(session: AsyncSession, access: Access, contact_id: UUID, **lock:
 
 async def _with_chat(session: AsyncSession, access: Access, contact: Contact) -> ContactOut:
     chats = await conversations_of(session, access, [contact.id])
-    return _out(contact, access, chats.get(contact.id))
+    tags = await tags_of(session, [contact.id])
+    return _out(contact, access, chats.get(contact.id), tags.get(contact.id, []))
 
 
 async def get_contact(session: AsyncSession, access: Access, contact_id: UUID) -> ContactOut:
-    return await _with_chat(session, access, await _find(session, access, contact_id))
+    return await _with_chat(session, access, await find_contact(session, access, contact_id))
 
 
 def _set_consent(
@@ -185,7 +206,7 @@ async def change_contact(
     session: AsyncSession, access: Access, contact_id: UUID, change: ContactChange
 ) -> ContactOut:
     # Locked, so two people filling in different fields don't undo each other.
-    contact = await _find(session, access, contact_id, lock=True)
+    contact = await find_contact(session, access, contact_id, lock=True)
     values = changes(change, "name", "fields", "agreed_to_offers")
     if "agreed_to_offers" in values:
         if contact.channel != "whatsapp":
@@ -215,7 +236,7 @@ async def _change_fields(
 
 
 async def delete_contact(session: AsyncSession, access: Access, contact_id: UUID) -> None:
-    contact = await _find(session, access, contact_id)
+    contact = await find_contact(session, access, contact_id)
     contact.hidden_at = func.now()
     contact.hidden_by = access.user.id
     await session.commit()
@@ -232,7 +253,11 @@ def _cell(value: str) -> str:
 
 
 async def export_contacts(
-    session: AsyncSession, access: Access, q: str | None, channel: Channel | None
+    session: AsyncSession,
+    access: Access,
+    q: str | None,
+    channel: Channel | None,
+    tag_id: UUID | None,
 ) -> str:
     fields: Sequence[ContactField] = (
         await session.scalars(
@@ -241,13 +266,14 @@ async def export_contacts(
             .order_by(ContactField.position)
         )
     ).all()
-    query = _filtered(access, q, channel).order_by(Contact.newest_at.desc())
+    query = _filtered(access, q, channel, tag_id).order_by(Contact.newest_at.desc())
     zone = ZoneInfo(access.workspace.timezone)
     file = StringIO("\ufeff")  # tells Excel that it's UTF-8, for Arabic names
     file.seek(0, 2)
     writer = csv.writer(file)
     columns = ["name", "channel", "phone", "tags", "last_message"]
     writer.writerow([*columns, *(_cell(field.label) for field in fields)])
+    tags = await tags_of(session, _filtered(access, q, channel, tag_id))
     for contact in await session.scalars(query):
         last = contact.last_message_at
         writer.writerow(
@@ -255,7 +281,7 @@ async def export_contacts(
                 _cell(shown_name(contact, access)),
                 contact.channel,
                 shown_phone(contact.phone_e164, access),
-                "",
+                _cell(", ".join(tag.name for tag in tags.get(contact.id, []))),
                 last and last.astimezone(zone).strftime("%Y-%m-%d %H:%M"),
                 *(_cell(contact.fields.get(str(field.id), "")) for field in fields),
             ]

@@ -5,12 +5,15 @@ from uuid import UUID
 from pydantic import BaseModel, StringConstraints
 
 from app.core.schemas import Channel, Text
+from app.modules.tagging.schemas import TagColor
 
 
 class Tag(BaseModel):
     id: UUID
     name: str
+    color: TagColor
     ai: bool
+    """The AI added it: show ✨."""
 
 
 class Contact(BaseModel):
@@ -22,7 +25,6 @@ class Contact(BaseModel):
     birthday: date | None
     agreed_to_offers: bool
     tags: list[Tag]
-    """Empty until milestone 3."""
     fields: dict[UUID, str]
     """`contact field id: value`"""
     last_message_at: datetime | None

@@ -17,17 +17,19 @@ ME = """user.id user.name user.email user.email_verified user.is_platform_admin 
     workspaces.last_used_at"""
 MEMBER = "id name email role status last_active_at permissions assigned_chats"
 INVITE = "id email status expires_at email_failed"
-CONVERSATION = """id channel channel_status contact.id contact.name contact.phone last_message.text
-    last_message.direction last_message.at unread waiting_since assigned_to.id assigned_to.name
-    converted tags reply.state reply.until ai.chat_switch ai.effective ai.reason ai.reason_text
-    ai.failed ai.handover.reason ai.handover.reason_text ai.handover.message ai.handover.at"""
+CONVERSATION = """id channel channel_status contact.id contact.name contact.phone
+    last_message.text last_message.direction last_message.at unread waiting_since assigned_to.id
+    assigned_to.name converted tags.id tags.name tags.color tags.ai reply.state reply.until
+    ai.chat_switch ai.effective ai.reason ai.reason_text ai.failed ai.handover.reason
+    ai.handover.reason_text ai.handover.message ai.handover.at"""
 MESSAGE = """id conversation_id direction sender.type sender.id sender.name type text reply_to.id
     reply_to.text location.latitude location.longitude attachment.name attachment.mime
     attachment.size_bytes attachment.status
     attachment.url status error.code error.message client_id sent_at"""
 QUICK_REPLY = "id title body"
-CONTACT = """id channel name phone birthday agreed_to_offers tags fields last_message_at
-    conversation_id"""
+CONTACT = """id channel name phone birthday agreed_to_offers tags.id tags.name tags.color tags.ai
+    fields last_message_at conversation_id"""
+TAG = "id name description color contact_count"
 CONTACT_FIELD = "id label position contacts_with_value"
 PRODUCT = "id name price_aed description category image_url enabled"
 FILE = "id name mime size_bytes url created_at"
@@ -140,6 +142,13 @@ CALLS = [
     ("PATCH", f"{W}/contacts/{{contact_id}}", 200, CONTACT),
     ("DELETE", f"{W}/contacts/{{contact_id}}", 204, ""),
     ("GET", f"{W}/contacts/export.csv", 200, ""),
+    ("POST", f"{W}/contacts/{{contact_id}}/tags", 200, CONTACT),
+    ("DELETE", f"{W}/contacts/{{contact_id}}/tags/{{tag_id}}", 200, CONTACT),
+    ("GET", f"{W}/tags", 200, f"used limit auto_tagging {items(TAG)}"),
+    ("POST", f"{W}/tags", 201, TAG),
+    ("PATCH", f"{W}/tags/{{tag_id}}", 200, TAG),
+    ("DELETE", f"{W}/tags/{{tag_id}}", 204, ""),
+    ("PATCH", f"{W}/settings/tagging", 200, "auto_tagging"),
     ("GET", f"{W}/contact-fields", 200, f"used limit {items(CONTACT_FIELD)}"),
     ("POST", f"{W}/contact-fields", 201, CONTACT_FIELD),
     ("PATCH", f"{W}/contact-fields/{{field_id}}", 200, CONTACT_FIELD),
@@ -216,7 +225,7 @@ def test_filters_of_the_chat_list() -> None:
     parameters = SPEC["paths"][f"{W}/conversations"]["get"]["parameters"]
     names = {p["name"] for p in parameters if p["in"] == "query"}
     assert names == {
-        *("channel", "assigned", "unread", "waiting", "handed_over", "ai", "wa_closed"),
+        *("channel", "assigned", "unread", "waiting", "handed_over", "ai", "tag_id", "wa_closed"),
         *("from", "to", "q", "cursor"),
     }
 

@@ -39,6 +39,7 @@ async def list_conversations(
     ai: Annotated[
         Literal["on", "off"] | None, Query(description="`ai.effective` of the chat")
     ] = None,
+    tag_id: Annotated[UUID | None, Query(description="The contact has this tag")] = None,
     wa_closed: Annotated[bool | None, Query(description="WhatsApp, 24 hours passed")] = None,
     from_: Annotated[
         date | None, Query(alias="from", description="Day of the last message, business timezone")
@@ -57,6 +58,7 @@ async def list_conversations(
         waiting=waiting,
         handed_over=handed_over,
         ai=ai,
+        tag_id=tag_id,
         wa_closed=wa_closed,
         from_=from_,
         to=to,

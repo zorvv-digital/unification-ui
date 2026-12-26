@@ -29,10 +29,11 @@ async def list_contacts(
     member: Member,
     q: SearchText = None,
     channel: Channel | None = None,
+    tag_id: UUID | None = None,
     cursor: str | None = None,
 ) -> Page[Contact]:
     """Newest message first, 50 per page."""
-    return await service.list_contacts(session, member, q, channel, cursor)
+    return await service.list_contacts(session, member, q, channel, tag_id, cursor)
 
 
 @router.post("/contacts", status_code=201)
@@ -51,9 +52,10 @@ async def export_contacts(
     member: Annotated[Access, Depends(allowed_to("contacts.export"))],
     q: SearchText = None,
     channel: Channel | None = None,
+    tag_id: UUID | None = None,
 ) -> Response:
     """Same filters as the list."""
-    text = await service.export_contacts(session, member, q, channel)
+    text = await service.export_contacts(session, member, q, channel, tag_id)
     return Response(text, media_type="text/csv")
 
 

@@ -8,4 +8,5 @@ import app.modules.inbox.models
 import app.modules.knowledge.models
 import app.modules.local_login.models
 import app.modules.plans.models
-import app.modules.playground.models  # noqa: F401
+import app.modules.playground.models
+import app.modules.tagging.models  # noqa: F401

@@ -27,6 +27,7 @@ from app.modules.identity.models import Workspace
 from app.modules.inbox.models import Attachment, Conversation, Message
 from app.modules.inbox.service import preview
 from app.modules.knowledge.service import known_to_the_ai
+from app.modules.tagging.links import tags_of
 from app.ports.agent_runtime import AgentInput
 from app.ports.llm import ChatMessage, Image
 
@@ -169,6 +170,7 @@ async def prepare(
     """For a real chat with a customer."""
     contact = await session.get_one(Contact, conversation.contact_id)
     handover = await open_handover(session, conversation.id)
+    tags = await tags_of(session, [contact.id])
     return await agent_input(
         session,
         workspace,
@@ -179,5 +181,6 @@ async def prepare(
         channel=CHANNEL_NAMES[conversation.channel],
         customer_name=contact.name or contact.profile_name or contact.username,
         customer_fields=await labelled_fields(session, contact),
+        tags=[tag.name for tag in tags.get(contact.id, [])],
         handover=OpenHandover(handover.reason, handover.message) if handover else None,
     )

@@ -24,6 +24,7 @@ from app.modules.inbox.router import router as inbox_router
 from app.modules.knowledge.router import router as knowledge_router
 from app.modules.local_login.router import router as local_login_router
 from app.modules.playground.router import router as playground_router
+from app.modules.tagging.router import router as tagging_router
 from app.realtime.router import router as realtime_router
 
 
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
         ai_router,
         playground_router,
         contacts_router,
+        tagging_router,
         knowledge_router,
         admin_router,
         channels_router,
