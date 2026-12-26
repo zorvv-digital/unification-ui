@@ -95,6 +95,14 @@ uv run python -m app.cli set-ai-model openai gpt-6.1-terra --reasoning-effort lo
 
 Add `--workspace <business id>` for one business only. Providers: `openai`, `gemini`, `deepinfra`. The model must be able to use tools and strict JSON, and to read images.
 
+**Trying the prompt.** The prompt is in `app/modules/ai/prompt_texts.py`. After a change, play the test chats (`tests/ai_chats/chats.py`) with a real AI; a second call judges each answer. It costs a little money, so it runs only when you give a key:
+
+```bash
+AI_LIVE_KEY=... uv run pytest tests/ai_chats/test_live.py -s
+```
+
+`AI_LIVE_PROVIDER` and `AI_LIVE_MODEL` choose another AI than the default.
+
 ## Webhooks from Meta
 
 With `CHANNEL_PROVIDER=meta`, Meta delivers to `/webhooks/meta`. Every delivery is stored first (`webhook_events`), then a job reads it. One that failed 3 times stays there with its error. After the fix, read it again (the API must be running; a message is never saved twice):

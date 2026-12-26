@@ -12,9 +12,9 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
 ## 2. Prompt and handover design
 
-- [ ] 2.1 Write and tune the base sales prompt from docs/research/sales-agent-prompt.md, adjusted to the confirmed docs (customer's language, 300 characters, ID numbers) — TBD · 4h · 1.4 · 30 test chats: off-topic, manipulation, false offer, Arabic, are you a bot
-- [ ] 2.2 Walk through real sales scenarios and finalise the handover reason list, update handover.md — TBD · 3h · 2.1 · one test chat per reason
-- [ ] 2.3 Prompt builder: order, contact, tags, time, handover, customer text as data — TBD · 3h · 2.1 · snapshot tests
+- [ ] 2.1 Write and tune the base sales prompt from docs/research/sales-agent-prompt.md, adjusted to the confirmed docs (customer's language, 300 characters, ID numbers) — TBD · 4h · 1.4 · 30 test chats: off-topic, manipulation, false offer, Arabic, are you a bot. Written, with 47 test chats; **tuning waits for an AI key**
+- [x] 2.2 Walk through real sales scenarios and finalise the handover reason list, update handover.md — TBD · 3h · 2.1 · one test chat per reason
+- [x] 2.3 Prompt builder: order, contact, tags, time, handover, customer text as data — TBD · 3h · 2.1 · snapshot tests
 
 ## 3. Reply pipeline
 

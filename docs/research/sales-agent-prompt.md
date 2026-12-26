@@ -8,6 +8,8 @@ updated: 2026-12-23
 
 > Up: [Research](README.md) · Related: [AI agents](../product/features/ai-agents.md), [Playground](../product/features/playground.md), [Handover](../product/features/handover.md), [Connectors](../product/features/connectors.md), [0011 structured outputs](../decisions/0011-llm-structured-outputs.md), [0012 English only](../decisions/0012-v1-speed-and-language.md), [Meta platform](meta-platform.md)
 
+The prompt that is built from this, adjusted to the confirmed docs: `apps/api/app/modules/ai/prompt_texts.py`.
+
 Research redone 2026-12-23. **Production products only** (PM): no side projects, no leaked-prompt collections. Stars from GitHub API on 2026-12-23. Prompt files read from the repos/packages. No text copied (two sources forbid it); ideas adapted.
 
 ## 1. Sources
