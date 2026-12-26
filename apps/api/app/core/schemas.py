@@ -7,6 +7,7 @@ from pydantic import BaseModel, StringConstraints
 from app.core.errors import validation_error
 
 Channel = Literal["whatsapp", "instagram", "messenger"]
+CHANNEL_NAMES = {"whatsapp": "WhatsApp", "instagram": "Instagram", "messenger": "Messenger"}
 
 
 def Text(max_length: int) -> object:
