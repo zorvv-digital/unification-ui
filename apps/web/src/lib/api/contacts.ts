@@ -5,7 +5,7 @@ import { useAction, useList, useQuery } from "./query";
 
 export type Contact = Schemas["Contact"];
 export type ContactField = Schemas["ContactField"];
-export type ContactFilters = { q?: string; channel?: Contact["channel"] };
+export type ContactFilters = { q?: string; channel?: Contact["channel"]; tag_id?: string };
 
 const base = (wid: string) => `/api/v1/workspaces/${wid}`;
 const contacts = (wid: string) => `${base(wid)}/contacts`;

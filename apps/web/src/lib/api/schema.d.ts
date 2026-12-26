@@ -890,6 +890,105 @@ export interface paths {
     patch: operations["change_contact_field_api_v1_workspaces__wid__contact_fields__field_id__patch"];
     trace?: never;
   };
+  "/api/v1/workspaces/{wid}/tags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Tags
+     * @description All of them, by name.
+     */
+    get: operations["list_tags_api_v1_workspaces__wid__tags_get"];
+    put?: never;
+    /** Add Tag */
+    post: operations["add_tag_api_v1_workspaces__wid__tags_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/tags/{tag_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete Tag
+     * @description Also removes it from every contact.
+     */
+    delete: operations["delete_tag_api_v1_workspaces__wid__tags__tag_id__delete"];
+    options?: never;
+    head?: never;
+    /** Change Tag */
+    patch: operations["change_tag_api_v1_workspaces__wid__tags__tag_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/settings/tagging": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change Tagging
+     * @description "AI adds tags automatically". The team can always tag by hand.
+     */
+    patch: operations["change_tagging_api_v1_workspaces__wid__settings_tagging_patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/contacts/{contact_id}/tags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Tag Contact */
+    post: operations["tag_contact_api_v1_workspaces__wid__contacts__contact_id__tags_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/contacts/{contact_id}/tags/{tag_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Untag Contact
+     * @description The AI doesn't add it to this contact again.
+     */
+    delete: operations["untag_contact_api_v1_workspaces__wid__contacts__contact_id__tags__tag_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/workspaces/{wid}/products": {
     parameters: {
       query?: never;
@@ -1312,6 +1411,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AddedTag */
+    AddedTag: {
+      /**
+       * Tag Id
+       * Format: uuid
+       */
+      tag_id: string;
+    };
     /** AdminWorkspace */
     AdminWorkspace: {
       /**
@@ -1919,6 +2026,25 @@ export interface components {
       /** Longitude */
       longitude: number;
     };
+    /** ManagedTag */
+    ManagedTag: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Description */
+      description: string;
+      /**
+       * Color
+       * @enum {string}
+       */
+      color: "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink";
+      /** Contact Count */
+      contact_count: number;
+    };
     /** Me */
     Me: {
       user: components["schemas"]["User"];
@@ -2213,6 +2339,21 @@ export interface components {
     NewReport: {
       /** Feedback */
       feedback: string;
+    };
+    /** NewTag */
+    NewTag: {
+      /** Name */
+      name: string;
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /**
+       * Color
+       * @enum {string}
+       */
+      color: "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink";
     };
     /** NewWorkspace */
     NewWorkspace: {
@@ -2608,8 +2749,41 @@ export interface components {
       id: string;
       /** Name */
       name: string;
+      /**
+       * Color
+       * @enum {string}
+       */
+      color: "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink";
       /** Ai */
       ai: boolean;
+    };
+    /**
+     * TagChange
+     * @description Only what changes.
+     */
+    TagChange: {
+      /** Name */
+      name?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Color */
+      color?: ("red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink") | null;
+    };
+    /** TaggingSettings */
+    TaggingSettings: {
+      /** Auto Tagging */
+      auto_tagging: boolean;
+    };
+    /** Tags */
+    Tags: {
+      /** Items */
+      items: components["schemas"]["ManagedTag"][];
+      /** Used */
+      used: number;
+      /** Limit */
+      limit: number;
+      /** Auto Tagging */
+      auto_tagging: boolean;
     };
     /** Team */
     Team: {
@@ -3416,6 +3590,8 @@ export interface operations {
         handed_over?: boolean | null;
         /** @description `ai.effective` of the chat */
         ai?: ("on" | "off") | null;
+        /** @description The contact has this tag */
+        tag_id?: string | null;
         /** @description WhatsApp, 24 hours passed */
         wa_closed?: boolean | null;
         /** @description Day of the last message, business timezone */
@@ -4821,6 +4997,7 @@ export interface operations {
         /** @description Part of the name or phone number */
         q?: string | null;
         channel?: ("whatsapp" | "instagram" | "messenger") | null;
+        tag_id?: string | null;
         cursor?: string | null;
       };
       header?: never;
@@ -4910,6 +5087,7 @@ export interface operations {
         /** @description Part of the name or phone number */
         q?: string | null;
         channel?: ("whatsapp" | "instagram" | "messenger") | null;
+        tag_id?: string | null;
       };
       header?: never;
       path: {
@@ -5219,6 +5397,305 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ContactField"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_tags_api_v1_workspaces__wid__tags_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Tags"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  add_tag_api_v1_workspaces__wid__tags_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewTag"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ManagedTag"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  delete_tag_api_v1_workspaces__wid__tags__tag_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        tag_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_tag_api_v1_workspaces__wid__tags__tag_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        tag_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TagChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ManagedTag"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_tagging_api_v1_workspaces__wid__settings_tagging_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TaggingSettings"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaggingSettings"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  tag_contact_api_v1_workspaces__wid__contacts__contact_id__tags_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        contact_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddedTag"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Contact"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  untag_contact_api_v1_workspaces__wid__contacts__contact_id__tags__tag_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        contact_id: string;
+        tag_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Contact"];
         };
       };
       /** @description Unprocessable Content */
