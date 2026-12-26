@@ -1,3 +1,4 @@
+import logging
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -8,9 +9,16 @@ from app.adapters.registry import get_channel, get_storage
 from app.core.db import get_sessionmaker
 from app.core.files import stored
 from app.jobs.app import GiveUp, job
-from app.modules.channels.connection import connection_lost, port_account, send_to
+from app.modules.channels.connection import (
+    account_changed,
+    connection_lost,
+    history_moved,
+    port_account,
+    send_to,
+)
 from app.modules.channels.models import ChannelAccount, WebhookEvent
 from app.modules.contacts.models import Contact
+from app.modules.contacts.service import is_nameless, save_from_phonebook
 from app.modules.identity.models import Workspace
 from app.modules.inbox.incoming import (
     apply_status,
@@ -19,6 +27,7 @@ from app.modules.inbox.incoming import (
     get_attachment,
     ingest,
     restore_waiting,
+    sent_as,
 )
 from app.modules.inbox.links import announce
 from app.modules.inbox.models import Attachment, Conversation, Message
@@ -26,11 +35,17 @@ from app.modules.inbox.reply_window import may_send, reply_state
 from app.ports.channel import (
     ChannelError,
     ChannelUnavailable,
+    InboundEvent,
+    InboundMessage,
     OutboundFile,
     OutboundMessage,
+    PhonebookEntry,
     RateLimited,
+    Recipient,
     TokenInvalid,
 )
+
+log = logging.getLogger(__name__)
 
 
 @job("inbox.process_event", queue="fast")
@@ -40,20 +55,72 @@ async def process_event(event_id: str) -> None:
         event = await session.get_one(WebhookEvent, UUID(event_id))
         event.attempts += 1
         await session.commit()
-        inbound = get_channel().read_event(event.payload)
-        steps = [(ingest, item) for item in inbound.messages]
-        steps += [(apply_status, item) for item in inbound.statuses]
-        steps += [(delete_message, item) for item in inbound.deleted]
-        error = None
-        for step, item in steps:
-            account = await find_account(session, item.account_type, item.account_external_id)
+        problem: Exception | None = None
+        try:
+            unused = await _read(session, get_channel().read_event(event.payload))
+        except Exception as exc:
+            problem = exc
+            await session.rollback()
+        event = await session.get_one(WebhookEvent, UUID(event_id))
+        if problem:
+            # Kept for `replay`. Only the kind of problem: its text may quote a customer.
+            event.error = type(problem).__name__
+        else:
+            event.processed_at, event.error = datetime.now(UTC), unused
+        await session.commit()
+    if problem:
+        raise problem
+
+
+async def _read(session: AsyncSession, inbound: InboundEvent) -> str | None:
+    """Hands every part to who needs it. One bad part doesn't hold up the others."""
+    steps = [(_ingest, item) for item in inbound.messages]
+    steps += [(apply_status, item) for item in inbound.statuses]
+    steps += [(delete_message, item) for item in inbound.deleted]
+    steps += [(_save_from_phonebook, item) for item in inbound.phonebook]
+    steps += [(history_moved, item) for item in inbound.history]
+    unused = "unhandled_field" if inbound.unhandled else None
+    problem: Exception | None = None
+    for step, item in steps:
+        try:
+            type = getattr(item, "account_type", "whatsapp")
+            account = await find_account(session, type, item.account_external_id)
             if account:
                 await step(session, account, item)
             else:
-                error = "unknown_account"
-        event = await session.get_one(WebhookEvent, UUID(event_id))
-        event.processed_at, event.error = datetime.now(UTC), error
-        await session.commit()
+                unused = "unknown_account"
+        except Exception as exc:
+            log.exception("A part of a webhook failed")
+            problem = problem or exc
+            await session.rollback()
+    for change in inbound.accounts:
+        if not await account_changed(session, change):
+            unused = "unknown_account"
+    if problem:
+        raise problem
+    return unused
+
+
+async def _ingest(session: AsyncSession, account: ChannelAccount, inbound: InboundMessage) -> None:
+    if account.type != "whatsapp" and await is_nameless(session, account, inbound.customer):
+        inbound.customer = await _with_name(account, inbound.customer)
+    await ingest(session, account, inbound)
+
+
+async def _with_name(account: ChannelAccount, customer: Recipient) -> Recipient:
+    try:
+        found = await get_channel().get_profile(port_account(account), customer.external_id)
+    except ChannelError as error:
+        # The message matters more. The next one asks again.
+        log.warning("No name for a customer of channel %s: %s", account.id, error)
+        found = None
+    return found or customer
+
+
+async def _save_from_phonebook(
+    session: AsyncSession, account: ChannelAccount, entry: PhonebookEntry
+) -> None:
+    await save_from_phonebook(session, account, entry.customer)
 
 
 async def download_failed(attachment_id: str) -> None:
@@ -144,9 +211,7 @@ async def send_message(message_id: str) -> None:
         except Exception:
             # It may have arrived, so it is never sent again by itself.
             return await _fail(session, message, "unknown")
-        message.external_id = result.external_message_id
-        message.status, message.error_code = "sent", None
-        await session.commit()
+        await sent_as(session, message, contact, result)
         announce(conversation, "message.updated", message.id)
 
 

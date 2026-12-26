@@ -1,8 +1,10 @@
 """One connected account: its keys, sending with it, and losing or getting back the connection."""
 
 import logging
+import re
 from datetime import UTC, datetime
 
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.registry import get_channel, get_connector
@@ -12,7 +14,9 @@ from app.modules.contacts.models import Contact
 from app.modules.notifications.service import notify
 from app.ports.channel import (
     Account,
+    AccountChange,
     ChannelUnavailable,
+    HistoryProgress,
     OutboundMessage,
     Recipient,
     SendResult,
@@ -70,6 +74,57 @@ async def connection_back(session: AsyncSession, account: ChannelAccount) -> Non
     account.status, account.lost_reason, account.lost_at = "connected", None, None
     await session.commit()
     announce_channel(account)
+
+
+async def access_removed(session: AsyncSession, person_id: str) -> None:
+    """Meta names the person who removed our app, not the account."""
+    accounts = await session.scalars(
+        select(ChannelAccount).where(
+            ChannelAccount.type != "whatsapp",
+            or_(
+                ChannelAccount.meta_person_id == person_id, ChannelAccount.external_id == person_id
+            ),
+            ChannelAccount.status == "connected",
+        )
+    )
+    for account in accounts.all():
+        await connection_lost(session, account, "access_removed")
+
+
+async def account_changed(session: AsyncSession, change: AccountChange) -> bool:
+    """News about a WhatsApp Business Account counts for all its numbers. False: not ours."""
+    accounts = (
+        await session.scalars(
+            select(ChannelAccount).where(
+                ChannelAccount.type == "whatsapp",
+                ChannelAccount.waba_id == change.waba_id,
+                ChannelAccount.status != "disconnected",
+            )
+        )
+    ).all()
+    if change.phone:
+        accounts = [a for a in accounts if re.sub(r"\D", "", a.handle or "") == change.phone]
+    for account in accounts:
+        if change.event == "lost":
+            await connection_lost(session, account, change.reason or "unknown")
+        elif change.event == "back":
+            await connection_back(session, account)
+        elif change.messaging_limit_tier:
+            account.messaging_limit_tier = change.messaging_limit_tier
+            await session.commit()
+            announce_channel(account)
+    return bool(accounts)
+
+
+async def history_moved(
+    session: AsyncSession, account: ChannelAccount, progress: HistoryProgress
+) -> None:
+    """The parts arrive in any order: a late one never reopens a finished import."""
+    await session.refresh(account, with_for_update=True)
+    if account.history_import_status not in ("done", "not_shared"):
+        account.history_import_status = progress.status
+    await session.commit()
+    announce_channel(account)  # the web app then loads the imported chats too
 
 
 async def receives_messages(account: Account) -> bool:

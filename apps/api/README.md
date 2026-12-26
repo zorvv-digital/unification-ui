@@ -71,6 +71,16 @@ Your replies get a "sent" tick but go nowhere.
 
 The real login and emails: set `AUTH_PROVIDER=supabase` and `EMAIL_SENDER=brevo` with their keys ([accounts and keys](../../docs/process/accounts-and-keys.md)).
 
+## Webhooks from Meta
+
+With `CHANNEL_PROVIDER=meta`, Meta delivers to `/webhooks/meta`. Every delivery is stored first (`webhook_events`), then a job reads it. One that failed 3 times stays there with its error. After the fix, read it again (the API must be running; a message is never saved twice):
+
+```bash
+uv run python -m app.adapters.meta.replay --failed      # or one: … replay <event id>
+```
+
+Sample deliveries for tests: `tests/fixtures/meta/`.
+
 ## Our admin panel
 
 Give one of us access. The person must have logged in once; nobody can do this from the app.

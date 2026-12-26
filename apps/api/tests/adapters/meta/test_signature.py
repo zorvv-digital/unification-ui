@@ -1,11 +1,10 @@
-import base64
 import hashlib
 import hmac
-import json
 
 import pytest
 
 from app.adapters.meta.signature import BadSignature, is_signed, parse_signed_request
+from tests.meta import signed_request
 
 BODY = b'{"object":"page"}'
 
@@ -30,14 +29,6 @@ def test_a_changed_body_is_noticed() -> None:
 
 def test_an_empty_secret_proves_nothing() -> None:
     assert not is_signed(BODY, sign(""), [""])
-
-
-def signed_request(secret: str, data: object) -> str:
-    def encode(raw: bytes) -> str:
-        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
-
-    payload = encode(json.dumps(data).encode())
-    return f"{encode(hmac.digest(secret.encode(), payload.encode(), 'sha256'))}.{payload}"
 
 
 def test_signed_request() -> None:

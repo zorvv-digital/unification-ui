@@ -38,6 +38,8 @@ class ChannelAccount(Base):
     handle: Mapped[str | None]
     waba_id: Mapped[str | None]
     business_id: Mapped[str | None]
+    meta_person_id: Mapped[str | None]
+    """Instagram, Messenger: who allowed it. Meta names only them when they take it back."""
     token_encrypted: Mapped[bytes | None]
     token_expires_at: Mapped[Time | None]
     pin_encrypted: Mapped[bytes | None]

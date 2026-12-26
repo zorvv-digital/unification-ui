@@ -65,6 +65,14 @@ Built like this. The PM can change any of them.
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Contact cards from customers | `unsupported`: the inbox has no type for them |
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Instagram text longer than 1,000 bytes (about 500 Arabic letters) | Instagram refuses it: "Not sent". Splitting it isn't in the spec |
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Webhook signature of Instagram | accepted with the Instagram app secret or the app secret. Why: we couldn't open Meta's page that says which one; both are ours |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Name of the job that reads a webhook: this spec says `meta.process_webhook_event`, unified-inbox says `inbox.process_event` | `inbox.process_event`, one job. Why: it was already there |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Names of Instagram and Messenger customers | asked from Meta at their first message. Why: the message holds only an id, and every chat would say "Unknown" |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Imported old chats | not unread and nobody "waits" in them. Why: otherwise the inbox starts with thousands |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Contact removed from the phone app | stays with us |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Contact whose name the team changed | the phone book never changes it back |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Our own reply that comes back from Instagram before Meta answered us | counts as ours, one bubble |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Error kept with a failed webhook | only the kind of error. Why: its text can quote a customer. The full error is in the log |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | WhatsApp account restricted by Meta | stays Connected; only a ban, a deletion or a lost connection turns it red. Why: a restriction can be partial |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 

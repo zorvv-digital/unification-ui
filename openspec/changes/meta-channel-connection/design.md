@@ -35,6 +35,7 @@ channel_accounts
   display_name text           -- WA verified name | IG @username | Page name
   handle text NULL            -- WA display phone "+971 50 123 4567" | IG username
   waba_id text NULL · business_id text NULL (Meta portfolio)
+  meta_person_id text NULL    -- IG, Messenger: who allowed it; the deauthorize callback names only them
   token_encrypted bytea NULL · token_expires_at timestamptz NULL (IG only) · pin_encrypted bytea NULL (WA)
   status text ('connected'|'needs_reauth'|'disconnected')
   lost_reason text NULL · lost_at timestamptz NULL      -- set with needs_reauth

@@ -22,6 +22,7 @@ from collections.abc import AsyncIterator, Callable, Iterator  # noqa: E402
 from contextlib import asynccontextmanager  # noqa: E402
 from functools import partial  # noqa: E402
 from pathlib import Path  # noqa: E402
+from uuid import UUID  # noqa: E402
 
 import httpx  # noqa: E402
 import psycopg  # noqa: E402
@@ -32,10 +33,13 @@ from alembic.config import Config  # noqa: E402
 from psycopg import sql  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
+from app.adapters import registry  # noqa: E402
 from app.core.db import get_sessionmaker  # noqa: E402
 from app.jobs.app import run_workers, stop  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
+from app.modules.channels import connection  # noqa: E402
 from tests.fakes import FakeEmail  # noqa: E402
+from tests.meta import PretendMeta, use_meta  # noqa: E402
 from tests.people import Person, add_member, person  # noqa: E402
 
 API_ROOT = Path(__file__).parent.parent
@@ -130,6 +134,26 @@ async def emails(monkeypatch: pytest.MonkeyPatch) -> FakeEmail:
     monkeypatch.setattr("app.modules.identity.jobs.get_email_sender", lambda: fake)
     monkeypatch.setattr("app.modules.local_login.router.get_email_sender", lambda: fake)
     return fake
+
+
+@pytest.fixture
+def meta(monkeypatch: pytest.MonkeyPatch) -> Iterator[PretendMeta]:
+    """Runs the real Meta adapters. `meta.answers` says what Meta answers."""
+    yield use_meta(monkeypatch)
+    registry.get_channel.cache_clear()
+    registry.get_connector.cache_clear()
+
+
+@pytest.fixture
+def alerts(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
+    """(business, kind, data) of every alert."""
+    found: list[tuple] = []
+
+    async def notify(workspace_id: UUID, kind: str, **data: str) -> None:
+        found.append((str(workspace_id), kind, data))
+
+    monkeypatch.setattr(connection, "notify", notify)
+    return found
 
 
 @pytest.fixture

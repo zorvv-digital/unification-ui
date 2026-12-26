@@ -19,12 +19,12 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 
 ## 4. Webhooks
 
-- [ ] 4.1 `GET/POST /webhooks/meta`: handshake, signature, store (dedupe), enqueue. Scenarios: Match, Wrong token, Bad signature, Stored, Duplicate delivery. — TBD · 3h · 2.1, 3.3 · 5 scenario tests
+- [x] 4.1 `GET/POST /webhooks/meta`: handshake, signature, store (dedupe), enqueue. Scenarios: Match, Wrong token, Bad signature, Stored, Duplicate delivery. — TBD · 3h · 2.1, 3.3 · 5 scenario tests
 - [x] 4.2 Normaliser WA (`messages`, `statuses`, echoes, history) → `InboundMessage`. — TBD · 3h · 4.1 · fixture tests per message type
 - [x] 4.3 Normaliser IG + Messenger (`message`, echo, delivery, read, postback, reaction). — TBD · 3h · 4.1 · fixture tests
-- [ ] 4.4 `meta.process_webhook_event` job: route to account, call contacts/inbox (fakes until ready), unknown account, retries + error kept. Scenarios: Unknown account, Two businesses, Handler crash. — TBD · 3h · 4.2, 4.3 · 3 scenario tests + isolation
-- [ ] 4.5 `account_update` / quality events → channel fields, lost and reconnected, alert, realtime `channel.updated`. — TBD · 3h · 4.4, 8.3 · Phone app not used, Back again + fixture tests
-- [ ] 4.6 Replay CLI `uv run python -m app.adapters.meta.replay <event_id|--failed>`. — TBD · 1h · 4.4 · test replays failed row
+- [x] 4.4 `meta.process_webhook_event` job: route to account, call contacts/inbox (fakes until ready), unknown account, retries + error kept. Scenarios: Unknown account, Two businesses, Handler crash. — TBD · 3h · 4.2, 4.3 · 3 scenario tests + isolation
+- [x] 4.5 `account_update` / quality events → channel fields, lost and reconnected, alert, realtime `channel.updated`. — TBD · 3h · 4.4, 8.3 · Phone app not used, Back again + fixture tests
+- [x] 4.6 Replay CLI `uv run python -m app.adapters.meta.replay <event_id|--failed>`. — TBD · 1h · 4.4 · test replays failed row
 
 ## 5. Connect WhatsApp
 

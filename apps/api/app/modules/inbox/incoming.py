@@ -1,5 +1,6 @@
 """What the platforms deliver: messages, ticks, deletions."""
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -15,7 +16,7 @@ from app.modules.contacts.service import on_customer_text, resolve_contact
 from app.modules.inbox.links import announce
 from app.modules.inbox.models import Attachment, Conversation, Message
 from app.modules.inbox.service import preview
-from app.ports.channel import InboundMessage, MessageDeleted, StatusUpdate
+from app.ports.channel import InboundMessage, MessageDeleted, SendResult, StatusUpdate
 
 # Ticks only go forward: "read" may arrive before "delivered".
 _BEFORE = {
@@ -81,6 +82,46 @@ async def _customer_wrote(session: AsyncSession, conversation: Conversation, at:
         conversation.waiting_since = min(conversation.waiting_since or at, at)
 
 
+def _payload(inbound: InboundMessage) -> dict:
+    payload = {
+        "location": inbound.location and inbound.location.model_dump(),
+        "history": inbound.is_history,
+        "media_follows": inbound.media_follows,
+    }
+    return {name: value for name, value in payload.items() if value}
+
+
+async def _add_file(session: AsyncSession, message: Message, inbound: InboundMessage) -> None:
+    """In the history it arrives after its message."""
+    message.type, message.text = inbound.type, inbound.text
+    kept = {name: value for name, value in message.payload.items() if name != "media_follows"}
+    message.payload = kept | {"media_ref": inbound.media.ref}
+    attachment = Attachment(
+        workspace_id=message.workspace_id,
+        message_id=message.id,
+        mime=inbound.media.mime,
+        filename=inbound.media.filename,
+    )
+    session.add(attachment)
+    await session.flush()
+    # T2: at once, because Meta's links expire.
+    await enqueue(session, "inbox.download_media", attachment_id=str(attachment.id))
+
+
+async def _is_second_part(
+    session: AsyncSession, conversation: Conversation, external_id: str
+) -> bool:
+    """The text of a file that we sent: it left as its own message, and we show them as one."""
+    return bool(
+        await session.scalar(
+            select(Message.id).where(
+                Message.conversation_id == conversation.id,
+                Message.payload["other_ids"].has_key(external_id),
+            )
+        )
+    )
+
+
 async def ingest(session: AsyncSession, account: ChannelAccount, inbound: InboundMessage) -> None:
     """Saves one message, once. A blocked business gets it too: nothing is lost."""
     at = inbound.sent_at
@@ -89,10 +130,19 @@ async def ingest(session: AsyncSession, account: ChannelAccount, inbound: Inboun
     contact = await resolve_contact(
         session, account, inbound.customer, at, from_customer=from_customer
     )
-    if await _find_message(session, account, inbound.external_id):
-        await session.rollback()
+    known = await _find_message(session, account, inbound.external_id)
+    if known:
+        if inbound.media and known.payload.get("media_follows"):
+            await _add_file(session, known, inbound)
+            await session.commit()
+        else:
+            await session.rollback()
         return
     conversation = await _get_conversation(session, account, contact, at)
+    if inbound.from_phone_app and await _is_second_part(session, conversation, inbound.external_id):
+        await session.rollback()
+        return
+    conversation.created_at = min(conversation.created_at, at)  # the history comes newest first
     quote = await _find_message(session, account, inbound.reply_to_external_id)
     message = Message(
         workspace_id=account.workspace_id,
@@ -102,27 +152,23 @@ async def ingest(session: AsyncSession, account: ChannelAccount, inbound: Inboun
         sender_type="customer" if from_customer else "phone_app",
         type=inbound.type,
         text=inbound.text,
-        payload={"location": inbound.location.model_dump()} if inbound.location else {},
+        payload=_payload(inbound),
         external_id=inbound.external_id,
         reply_to_id=quote.id if quote else None,
-        status="received" if from_customer else "sent",
+        status="received" if from_customer else inbound.status,
+        error_code="channel_error" if not from_customer and inbound.status == "failed" else None,
         sent_at=at,
     )
     session.add(message)
     await session.flush()
     if inbound.media:
-        message.payload = {"media_ref": inbound.media.ref}
-        attachment = Attachment(
-            workspace_id=account.workspace_id,
-            message_id=message.id,
-            mime=inbound.media.mime,
-            filename=inbound.media.filename,
-        )
-        session.add(attachment)
-        await session.flush()
-        # T2: at once, because Meta's links expire.
-        await enqueue(session, "inbox.download_media", attachment_id=str(attachment.id))
+        await _add_file(session, message, inbound)
     show_as_newest(conversation, message)
+    if inbound.is_history:
+        if from_customer:
+            conversation.last_inbound_at = max(conversation.last_inbound_at or at, at)
+        await session.commit()
+        return  # thousands at once: the web app loads them again when the import moves on
     if from_customer:
         await _customer_wrote(session, conversation, at)
         if inbound.type == "text":
@@ -140,18 +186,64 @@ async def _announce_message(session: AsyncSession, message: Message) -> None:
     announce(conversation, "conversation.updated")
 
 
+async def _messages_of(
+    session: AsyncSession, account: ChannelAccount, update: StatusUpdate
+) -> Sequence[Message]:
+    if update.up_to is None:
+        message = await _find_message(session, account, update.external_id)
+        return [message] if message else []
+    return (
+        await session.scalars(
+            select(Message)
+            .join(Conversation)
+            .join(Contact)
+            .where(
+                Conversation.channel_account_id == account.id,
+                Contact.external_id == update.customer_external_id,
+                Message.direction == "out",
+                Message.external_id.is_not(None),
+                Message.sent_at <= update.up_to,
+                Message.status.in_(_BEFORE[update.status]),
+            )
+        )
+    ).all()
+
+
 async def apply_status(
     session: AsyncSession, account: ChannelAccount, update: StatusUpdate
 ) -> None:
-    message = await _find_message(session, account, update.external_id)
-    if message is None or message.status not in _BEFORE[update.status]:
-        return
-    message.status = update.status
-    if update.status == "failed":
-        message.error_code = update.error_code or "channel_error"
-        restore_waiting(await session.get_one(Conversation, message.conversation_id), message)
+    changed = []
+    for message in await _messages_of(session, account, update):
+        if message.direction != "out" or message.status not in _BEFORE[update.status]:
+            continue
+        message.status = update.status
+        if update.status == "failed":
+            message.error_code = update.error_code or "channel_error"
+            restore_waiting(await session.get_one(Conversation, message.conversation_id), message)
+        changed.append(message)
     await session.commit()
-    await _announce_message(session, message)
+    for message in changed:
+        await _announce_message(session, message)
+
+
+async def sent_as(session: AsyncSession, message: Message, contact: Contact, sent: SendResult):
+    """Our message left. Its echo may have been faster: then it isn't one from the phone."""
+    await session.refresh(contact, with_for_update=True)  # `ingest` waits for this lock
+    echoes = await session.scalars(
+        select(Message).where(
+            Message.channel_account_id == message.channel_account_id,
+            Message.external_id.in_([sent.external_message_id, *sent.other_ids]),
+            Message.id != message.id,
+        )
+    )
+    for echo in echoes:
+        await session.delete(echo)
+    await session.flush()
+    message.external_id = sent.external_message_id
+    if sent.other_ids:
+        message.payload = {**message.payload, "other_ids": list(sent.other_ids)}
+    message.status, message.error_code = "sent", None
+    await session.commit()
 
 
 def restore_waiting(conversation: Conversation, message: Message) -> None:
