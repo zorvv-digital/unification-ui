@@ -4,9 +4,9 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
 ## 1. Backend
 
-- [ ] 1.1 Migration and default tags on business creation — TBD · 2h · contacts 1.1 · defaults, uniques
-- [ ] 1.2 Tags API with limit 50 and admin check — TBD · 3h · 1.1 · Create, Duplicate, Limit, Delete, Salesperson, Other business
-- [ ] 1.3 Add and remove tags on a contact, blocks, live update — TBD · 2h · 1.2 · Person adds, Person removes AI tag, Re-adds by hand
+- [x] 1.1 Migration and default tags on business creation — TBD · 2h · contacts 1.1 · defaults, uniques
+- [x] 1.2 Tags API with limit 50 and admin check — TBD · 3h · 1.1 · Create, Duplicate, Limit, Delete, Salesperson, Other business
+- [x] 1.3 Add and remove tags on a contact, blocks, live update — TBD · 2h · 1.2 · Person adds, Person removes AI tag, Re-adds by hand
 - [ ] 1.4 Classifier job: schema output, threshold, blocks, delay, switch — TBD · 4h · 1.3, ai-agent-runtime 1.3 · Confident, Not confident, Blocked, Burst, Switch off, LLM down
 
 ## 2. Web

@@ -1,8 +1,8 @@
 ---
 title: Tagging
 decision: mixed
-dev: not-started
-updated: 2026-12-24
+dev: in-progress
+updated: 2026-12-26
 ---
 
 # Tagging

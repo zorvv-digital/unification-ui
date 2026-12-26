@@ -128,11 +128,11 @@ Design: [unified-inbox](../../openspec/changes/unified-inbox/design.md)
 - `reply.state`: `open` = write normally · `person_only` = Instagram/Messenger, day 2 to 7, a person can still write · `closed` = wait for the customer · `template_only` = WhatsApp after 24 hours.
 - `ai` (milestone 3): what the AI does in this chat. Show `reason_text` as it is: it says why the AI doesn't reply. `effective` false while `chat_switch` is true = a higher switch is off. `failed` = a person must answer. `handover` = "This chat is handed over: `reason_text`. `message`"; `null` = not handed over. Only for the team, never for the customer.
 - Messages with `sender.type` `ai` come from the AI. `system` is the away message.
-- `tags` is empty until tagging is built. Show nothing for it, no empty space.
+- `tags` (milestone 3): the tags of the contact. Empty: show nothing, no empty space.
 - `template_only` in milestone 1: show the text, not the "Choose template" button.
 - Someone else took the chat first: `409 already_assigned` → "Ahmed just took this chat."
 - "Reply with AI": only while `reply.state` is `open`. It takes some seconds; an error shows its `message`.
-- Live events: `message.created`, `message.updated`, `conversation.updated`, `ai_controls.updated`.
+- Live events: `message.created`, `message.updated`, `conversation.updated`, `ai_controls.updated`, `tags.updated`.
 
 ## Contacts
 
@@ -185,6 +185,21 @@ Design: [playground](../../openspec/changes/playground/design.md#screens-and-sta
 - After a report show `summary`. `changed_sections` empty = nothing changed, and `summary` says why ("This can't be changed: …"). Show **Undo** only when `undo_version_id` isn't `null`: older changes are undone in Versions.
 - `502 builder_failed`: nothing changed; show `message` and leave the feedback in the form.
 - `handover` in the playground is only a card: "Here the AI would call your team: `reason_text`. `message`".
+
+## Tags (milestone 3)
+
+Design: [tagging](../../openspec/changes/tagging/design.md#screens-and-states). Its texts are in the table there.
+
+| Screen | Shows ← from | Person does → call |
+|---|---|---|
+| `/w/{wid}/tags` | ← `GET /tags`: `items[]` with `name`, `description`, `color`, `contact_count`; "12 of 50" ← `used`, `limit`; switch ← `auto_tagging` | admin: `POST`, `PATCH`, `DELETE /tags`; switch → `PATCH /settings/tagging {auto_tagging}` |
+| Tag chips in customer details, contacts table, chat and chat list | ← `tags[]` of the contact or chat: `name`, `color`, ✨ ← `ai` | + → `POST /contacts/{id}/tags {tag_id}`; × → `DELETE /contacts/{id}/tags/{tag_id}` |
+| Filter by tag in contacts and inbox | ← `GET /tags` | same list calls with `tag_id` |
+
+- `color` is one of `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`. How each one looks is the design's choice.
+- Everyone sees the tags page; only the admin sees New, Edit, Delete and the switch. Everyone may add and remove tags on a contact.
+- Delete asks with `contact_count`: "Delete 'Phones'? It will be removed from 34 contacts."
+- Live event `tags.updated`: a tag of the business or the switch changed.
 
 ## Our own admin panel
 

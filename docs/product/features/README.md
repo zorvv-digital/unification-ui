@@ -5,7 +5,7 @@
 | Feature | One line | Decision | Dev |
 |---|---|---|---|
 | [Unified inbox](unified-inbox.md) | WhatsApp, Instagram and Messenger chats in one place | confirmed | in-progress |
-| [Tagging](tagging.md) | Auto-tag contacts using tags the business describes | confirmed | not-started |
+| [Tagging](tagging.md) | Auto-tag contacts using tags the business describes | confirmed | in-progress |
 | [AI sales agents](ai-agents.md) | Agents that reply like a salesperson, driven by instructions | confirmed | in-progress |
 | [Sales playbook](playbook.md) | The business's own sales process, which the AI follows | confirmed | in-progress |
 | [Playground](playground.md) | Build and test agents by chatting with a builder agent | confirmed | in-progress |

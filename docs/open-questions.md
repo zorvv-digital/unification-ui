@@ -34,7 +34,6 @@ Built like this. The PM can change any of them.
 | [identity-and-access](../openspec/changes/identity-and-access/design.md) | Answer of "accept invite" | `{id, name, role}` of the business, so the app can open it |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | The message had no field for a location or a reaction | new field `location`; a reaction is its own message with the emoji in `text` and its target in `reply_to` |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Answer of claim, assign, release, converted, mark done | the changed chat, so the screen is right at once |
-| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Filter `tag_id` | not there yet: it comes with tags (milestone 3) |
 | [platform-admin](../openspec/changes/platform-admin/design.md) | Channel warning in the list | a lost connection always; a channel that was disconnected on purpose only if no other of its kind is connected |
 | [platform-admin](../openspec/changes/platform-admin/design.md) | A reply that a person queued just before the block | still leaves; replies of the AI and campaigns don't |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Deleted contact: hide the chat too | the chat has no `hidden_at` of its own; it is hidden while its contact is. Why: the two can never disagree |
@@ -121,6 +120,13 @@ Built like this. The PM can change any of them.
 | [playground](../openspec/changes/playground/design.md) | Report changes nothing (locked rule, fact) | `200` with the reason in `summary` and no version, not an error |
 | [playground](../openspec/changes/playground/design.md) | Longest feedback | 2,000 characters |
 | [playground](../openspec/changes/playground/design.md) | Usage | one record per answer and one per report, kind `playground`; a report counts the tokens of both tries. A failed one isn't counted |
+| [tagging](../openspec/changes/tagging/design.md) | Colours (V2 says 8 presets) | `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`; the screens decide how each looks |
+| [tagging](../openspec/changes/tagging/design.md) | Colour in the tags of a contact or chat | added, so a chip has its colour without a second call |
+| [tagging](../openspec/changes/tagging/design.md) | Answer of `GET /tags` | `items` with `used`, `limit` and `auto_tagging`. Why: the tags page shows "12 of 50" and the switch |
+| [tagging](../openspec/changes/tagging/design.md) | `contact_count` | contacts that the team can see; deleted ones don't count |
+| [tagging](../openspec/changes/tagging/design.md) | Businesses that existed before tags | get no default tags; the spec gives them to new ones |
+| [tagging](../openspec/changes/tagging/design.md) | Person adds a tag that the AI already added | it keeps its ✨ |
+| [tagging](../openspec/changes/tagging/design.md) | Tags in the contacts export | in the column `tags`, with commas; the tag filter counts there too |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 
