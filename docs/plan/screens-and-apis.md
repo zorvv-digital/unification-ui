@@ -123,7 +123,9 @@ Design: [unified-inbox](../../openspec/changes/unified-inbox/design.md)
 | `/w/{wid}/settings/quick-replies` (admin) | ← `GET /quick-replies` | `POST`, `PATCH`, `DELETE /quick-replies` |
 
 - `reply.state`: `open` = write normally · `person_only` = Instagram/Messenger, day 2 to 7, a person can still write · `closed` = wait for the customer · `template_only` = WhatsApp after 24 hours.
-- Milestone 1: `ai` is `null` and `tags` is empty. Show nothing for them, no empty space.
+- `ai` (milestone 3): what the AI does in this chat. Show `reason_text` as it is: it says why the AI doesn't reply. `effective` false while `chat_switch` is true = a higher switch is off. `failed` = a person must answer. `handover` = "This chat is handed over: `reason_text`. `message`"; `null` = not handed over. Only for the team, never for the customer.
+- Messages with `sender.type` `ai` come from the AI. `system` is the away message.
+- `tags` is empty until tagging is built. Show nothing for it, no empty space.
 - `template_only` in milestone 1: show the text, not the "Choose template" button.
 - Someone else took the chat first: `409 already_assigned` → "Ahmed just took this chat."
 - Live events: `message.created`, `message.updated`, `conversation.updated`.

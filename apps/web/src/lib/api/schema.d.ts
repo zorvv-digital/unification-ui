@@ -1204,6 +1204,23 @@ export interface components {
       disconnected: ("whatsapp" | "instagram" | "messenger")[];
     };
     /**
+     * ChatAi
+     * @description What a chat shows about the AI. Settings, list and chat all show this, so they agree.
+     */
+    ChatAi: {
+      /** Chat Switch */
+      chat_switch: boolean;
+      /** Effective */
+      effective: boolean;
+      /** Reason */
+      reason: string | null;
+      /** Reason Text */
+      reason_text: string | null;
+      /** Failed */
+      failed: boolean;
+      handover: components["schemas"]["OpenHandover"] | null;
+    };
+    /**
      * ConnectConfig
      * @description For Meta's windows. Nothing secret.
      */
@@ -1320,8 +1337,7 @@ export interface components {
       /** Tags */
       tags: components["schemas"]["Tag"][];
       reply: components["schemas"]["Reply"];
-      /** Ai */
-      ai?: null;
+      ai: components["schemas"]["ChatAi"];
     };
     /** ConversationContact */
     ConversationContact: {
@@ -1900,6 +1916,35 @@ export interface components {
       product_ids?: string[] | null;
       /** Enabled */
       enabled?: boolean | null;
+    };
+    /**
+     * OpenHandover
+     * @description "This chat is handed over: ready to buy. Wants 2 iPhones today."
+     */
+    OpenHandover: {
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason:
+        | "ready_to_buy"
+        | "asked_for_person"
+        | "complaint"
+        | "needs_approval"
+        | "after_sale"
+        | "answer_not_found"
+        | "cannot_read_message"
+        | "sensitive_or_abusive"
+        | "other";
+      /** Reason Text */
+      reason_text: string;
+      /** Message */
+      message: string;
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
     };
     /** Page */
     Page: {

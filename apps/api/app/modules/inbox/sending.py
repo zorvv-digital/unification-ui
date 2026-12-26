@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
@@ -99,16 +101,28 @@ async def _check_quote(
         raise validation_error({"reply_to_id": "This message can't be quoted."})
 
 
+SenderType = Literal["person", "ai", "campaign", "system"]
+
+
+async def lock_chat(session: AsyncSession, conversation: Conversation) -> None:
+    """Loads it again and holds it. The contact first, like an incoming message does: two that wait
+    for each other would both fail."""
+    await session.execute(
+        select(Contact.id).where(Contact.id == conversation.contact_id).with_for_update()
+    )
+    await session.refresh(conversation, with_for_update=True)
+
+
 async def send(
     session: AsyncSession,
     conversation: Conversation,
     new: NewMessage,
-    sender_type: Literal["person", "ai", "campaign"],
+    sender_type: SenderType,
     access: Access | None = None,
 ) -> Message:
     """Saves and queues a message. `access` = the person who writes it."""
     # Locked: a double click waits here and then finds the first message.
-    await session.refresh(conversation, with_for_update=True)
+    await lock_chat(session, conversation)
     first = await session.scalar(
         select(Message).where(
             Message.conversation_id == conversation.id, Message.client_id == new.client_id
@@ -118,6 +132,70 @@ async def send(
         await session.commit()  # only gives the lock back
         return first
     await _check(session, conversation, sender_type, access)
+    message = await _save(session, conversation, new, sender_type, access)
+    await session.commit()
+    _announce_new(conversation, [message])
+    return message
+
+
+@dataclass(frozen=True)
+class NewFile:
+    """A file that is in the storage already, only for this chat."""
+
+    storage_key: str
+    mime: str
+    size_bytes: int
+    filename: str
+
+
+async def send_all(
+    session: AsyncSession,
+    conversation: Conversation,
+    messages: Sequence[NewMessage],
+    sender_type: SenderType,
+    *,
+    files: Sequence[NewFile] = (),
+) -> None:
+    """For the AI: texts and then files, all of them or none, together with what else the caller
+    changed. Commits."""
+    await lock_chat(session, conversation)
+    await _check(session, conversation, sender_type, None)
+    saved = [await _save(session, conversation, new, sender_type, None) for new in messages]
+    for number, file in enumerate(files):
+        upload = Attachment(
+            workspace_id=conversation.workspace_id,
+            mime=file.mime,
+            size_bytes=file.size_bytes,
+            filename=file.filename,
+            storage_key=file.storage_key,
+            status="stored",
+        )
+        session.add(upload)
+        await session.flush()
+        new = NewMessage(
+            type="image" if file.mime.startswith("image/") else "document",
+            upload_id=upload.id,
+            client_id=f"{messages[0].client_id}:file:{number}",
+        )
+        saved.append(await _save(session, conversation, new, sender_type, None))
+    await session.commit()
+    _announce_new(conversation, saved)
+
+
+def _announce_new(conversation: Conversation, messages: Sequence[Message]) -> None:
+    for message in messages:
+        announce(conversation, "message.created", message.id)
+    announce(conversation, "conversation.updated")
+
+
+async def _save(
+    session: AsyncSession,
+    conversation: Conversation,
+    new: NewMessage,
+    sender_type: SenderType,
+    access: Access | None,
+) -> Message:
+    """Part of the caller's transaction, which has locked the chat."""
     await _check_quote(session, conversation, new.reply_to_id)
     if new.type == "text" and not new.text:
         raise validation_error({"text": "Write a message."})
@@ -126,7 +204,8 @@ async def send(
         file = await _take_upload(session, conversation, new, access)
 
     now = datetime.now(UTC)
-    waiting = conversation.waiting_since
+    is_answer = sender_type in ("person", "ai")
+    waiting = conversation.waiting_since if is_answer else None
     message = Message(
         workspace_id=conversation.workspace_id,
         conversation_id=conversation.id,
@@ -147,15 +226,13 @@ async def send(
     if file:
         file.message_id = message.id
     show_as_newest(conversation, message)
-    if sender_type != "campaign":
-        conversation.waiting_since = None
+    if is_answer:
+        conversation.waiting_since = conversation.ai_failed_at = None
     if access and conversation.assigned_to is None:
         # V3: who answers takes the chat.
         conversation.assigned_to, conversation.assigned_at = access.membership.id, now
     touch(await session.get_one(Contact, conversation.contact_id), now)
     await _queue(session, message)
-    announce(conversation, "message.created", message.id)
-    announce(conversation, "conversation.updated")
     return message
 
 
@@ -167,7 +244,6 @@ async def _queue(session: AsyncSession, message: Message) -> None:
         in_line=f"chat:{message.conversation_id}",
         message_id=str(message.id),
     )
-    await session.commit()
 
 
 async def reply(
@@ -207,6 +283,7 @@ async def retry(session: AsyncSession, access: Access, message_id: UUID) -> Mess
         }
         conversation.waiting_since = None
     await _queue(session, message)
+    await session.commit()
     announce(conversation, "message.updated", message.id)
     announce(conversation, "conversation.updated")
     return (await messages_out(session, conversation.channel, [message]))[0]

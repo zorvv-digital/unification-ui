@@ -55,6 +55,16 @@ async def list_fields(session: AsyncSession, workspace_id: UUID) -> ContactField
     return ContactFields(items=items, used=len(items), limit=limit)
 
 
+async def labelled_fields(session: AsyncSession, contact: Contact) -> dict[str, str]:
+    """What is filled in for one contact, with the names that people see."""
+    fields = await _fields(session, contact.workspace_id)
+    return {
+        field.label: contact.fields[str(field.id)]
+        for field in fields
+        if contact.fields.get(str(field.id))
+    }
+
+
 async def _save(session: AsyncSession, workspace_id: UUID, field_id: UUID) -> ContactFieldOut:
     fields = await list_fields(session, workspace_id)
     await session.commit()

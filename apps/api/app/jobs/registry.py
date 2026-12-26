@@ -1,6 +1,7 @@
 """Importing a module registers its jobs, or what the AI may use. All of them are listed here."""
 
 import app.modules.ai.handover
+import app.modules.ai.jobs
 import app.modules.channels.jobs
 import app.modules.contacts.fields
 import app.modules.identity.jobs

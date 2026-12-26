@@ -24,7 +24,6 @@ from app.modules.ai.models import (
     LlmSettings,
 )
 from app.modules.channels.models import MetaConnectSession
-from app.modules.inbox.models import Message
 from app.modules.plans.service import count_usage, get_usage, record_usage, set_limits
 from tests.chats import customer, leaves, only_chat, reply
 from tests.people import Person, add_member
@@ -108,10 +107,8 @@ async def fill(owner: Person, wid: str, people, session: AsyncSession) -> None:
             expires_at=datetime.now(UTC) + timedelta(minutes=10),
         )
     )
-    chat_id, run_id = UUID(chat["id"]), uuid4()
-    message_id = await session.scalar(
-        select(Message.id).where(Message.conversation_id == chat_id, Message.direction == "in")
-    )
+    chat_id = UUID(chat["id"])
+    run_id = await session.scalar(select(AiRun.id).where(AiRun.conversation_id == chat_id).limit(1))
     business = {"workspace_id": UUID(wid)}
     session.add_all(
         [
@@ -130,13 +127,6 @@ async def fill(owner: Person, wid: str, people, session: AsyncSession) -> None:
                 away_says_ai=True,
             ),
             Handover(**business, conversation_id=chat_id, reason="other", message=MARK),
-            AiRun(
-                **business,
-                id=run_id,
-                conversation_id=chat_id,
-                message_id=message_id,
-                status="failed",
-            ),
         ]
     )
     await session.flush()

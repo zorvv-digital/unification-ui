@@ -19,7 +19,8 @@ MEMBER = "id name email role status last_active_at permissions assigned_chats"
 INVITE = "id email status expires_at email_failed"
 CONVERSATION = """id channel channel_status contact.id contact.name contact.phone last_message.text
     last_message.direction last_message.at unread waiting_since assigned_to.id assigned_to.name
-    converted tags reply.state reply.until ai"""
+    converted tags reply.state reply.until ai.chat_switch ai.effective ai.reason ai.reason_text
+    ai.failed ai.handover.reason ai.handover.reason_text ai.handover.message ai.handover.at"""
 MESSAGE = """id conversation_id direction sender.type sender.id sender.name type text reply_to.id
     reply_to.text location.latitude location.longitude attachment.name attachment.mime
     attachment.size_bytes attachment.status
