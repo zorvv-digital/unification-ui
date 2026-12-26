@@ -378,6 +378,25 @@ async def save_from_phonebook(
     await session.commit()
 
 
+async def find_for_deletion(
+    session: AsyncSession, workspace_id: UUID, contact_id: UUID
+) -> Contact | None:
+    """Also a hidden one."""
+    return await session.scalar(
+        select(Contact).where(Contact.id == contact_id, Contact.workspace_id == workspace_id)
+    )
+
+
+async def lock(session: AsyncSession, contact: Contact) -> None:
+    """Until the commit no message can arrive for this contact."""
+    await session.refresh(contact, with_for_update=True)
+
+
+async def delete_for_good(session: AsyncSession, contact: Contact) -> None:
+    """After the chats. The proof of what they agreed to goes too. In the caller's transaction."""
+    await session.delete(contact)
+
+
 def touch(contact: Contact, at: datetime) -> None:
     """A message from or to this contact. Old, imported ones never move it back."""
     contact.last_message_at = max(contact.last_message_at or at, at)

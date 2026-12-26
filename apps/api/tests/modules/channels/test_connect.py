@@ -386,12 +386,11 @@ async def test_config(meta: PretendMeta, omar: Person, a: str) -> None:
     }
 
 
-async def test_disconnect_and_reconnect(
+async def test_disconnect(
     meta: PretendMeta, client: httpx.AsyncClient, omar: Person, a: str, session: AsyncSession
 ) -> None:
     meta.answers = WHATSAPP | {f"DELETE {WA_APPS}": OK}
     channel = (await connect_whatsapp(omar, a)).json()
-    pin = meta.body()["pin"]
     await deliver(client, sample("whatsapp_text"))
     response = await omar.delete(f"/workspaces/{a}/channels/{channel['id']}")
     assert response.status_code == 204
@@ -402,6 +401,16 @@ async def test_disconnect_and_reconnect(
     chat = await only_chat(omar, a)  # the conversation is kept
     assert chat["channel_status"] == "disconnected"
 
+
+async def test_reconnect(
+    meta: PretendMeta, client: httpx.AsyncClient, omar: Person, a: str
+) -> None:
+    meta.answers = WHATSAPP | {f"DELETE {WA_APPS}": OK}
+    channel = (await connect_whatsapp(omar, a)).json()
+    pin = meta.body()["pin"]
+    await deliver(client, sample("whatsapp_text"))
+    chat = await only_chat(omar, a)
+    await omar.delete(f"/workspaces/{a}/channels/{channel['id']}")
     again = (await connect_whatsapp(omar, a)).json()
     assert (again["id"], again["status"]) == (channel["id"], "connected")
     assert meta.body()["pin"] == pin

@@ -80,6 +80,8 @@ Built like this. The PM can change any of them.
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Instagram connect link opened by someone else | whoever approves connects their account to the business that started it. The link works once, for 10 minutes. Safer: also check that it is the same browser |
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Does Instagram list our app after connecting? | any app in its answer counts, because Meta's page doesn't show whose id it gives. Check it with a real account (task 12.1) |
 | [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Alert "channel disconnected" | only in the log until platform-ops builds alerts; it is raised once per lost connection |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Deleting a customer: stored webhooks | the ones that hold this customer are deleted too. Why: their messages are in there for 30 days |
+| [meta-channel-connection](../openspec/changes/meta-channel-connection/design.md) | Deleting a customer: tags | nothing to do yet; tagging must add its table to the script when it builds it |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 
