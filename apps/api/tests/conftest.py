@@ -34,6 +34,7 @@ from psycopg import sql  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
 from app.adapters import registry  # noqa: E402
+from app.adapters.llm.fake import FakeLLM  # noqa: E402
 from app.core.db import get_sessionmaker  # noqa: E402
 from app.jobs.app import run_workers, stop  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
@@ -152,6 +153,14 @@ def ai() -> Iterator[PlannedAi]:
     registry.get_agent_runtime.cache_clear()
     yield PlannedAi(registry.get_agent_runtime())
     registry.get_agent_runtime.cache_clear()
+
+
+@pytest.fixture
+def llm() -> Iterator[FakeLLM]:
+    """The pretend AI that gives data: plan its `answers`, read what it was `asked`."""
+    registry.get_llm.cache_clear()
+    yield registry.get_llm()
+    registry.get_llm.cache_clear()
 
 
 @pytest.fixture

@@ -75,6 +75,9 @@ class Settings(BaseSettings):
     ai_retry_per_minute: int = 10
     ai_debug_keep_days: int = 14
     agent_version_keep_days: int = 30  # when it isn't saved and isn't the live one
+    tagging_delay_seconds: int = 20  # after the customer's last message, then once
+    tagging_history_messages: int = 20
+    tagging_confidence: float = 0.8  # 0 to 1: how sure the AI must be to add a tag
     search_similarity: float = 0.4  # 0 to 1: how alike a word must be to be found with a typo
     same_workspace_seconds: int = (
         60  # a second "create business" within this time is a double click

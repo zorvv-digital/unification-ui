@@ -199,6 +199,7 @@ Design: [tagging](../../openspec/changes/tagging/design.md#screens-and-states). 
 - `color` is one of `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`. How each one looks is the design's choice.
 - Everyone sees the tags page; only the admin sees New, Edit, Delete and the switch. Everyone may add and remove tags on a contact.
 - Delete asks with `contact_count`: "Delete 'Phones'? It will be removed from 34 contacts."
+- The AI adds tags about 20 seconds after the customer's last message; the chat then updates by itself (`conversation.updated`). It never adds one again that a person took off.
 - Live event `tags.updated`: a tag of the business or the switch changed.
 
 ## Our own admin panel
