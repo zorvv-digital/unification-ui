@@ -106,9 +106,15 @@ Built like this. The PM can change any of them.
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Pictures and files in a draft | text only; the person adds files |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | AI replies failed for a contact that the team deleted | not counted and not retried, because nobody can open the chat |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Who may press Resolve and "Reply with AI" | everyone who may reply, also in a chat of someone else |
-| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Agent before the playground exists | a development command makes one: `app.dev create-agent` |
 | [unified-inbox](../openspec/changes/unified-inbox/specs/inbox/ai-in-chat/spec.md) | Its text "AI didn't reply: a salesperson was replying." differs from the one in ai-agent-runtime | the newer one, with the name: "AI didn't reply: Ahmed replied." |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) | Files in one AI reply | at most 3 |
+| [playground](../openspec/changes/playground/design.md) | Name of the agent of a new business | "Noor", changeable in config |
+| [playground](../openspec/changes/playground/design.md) | Agent of a business that existed before the playground | gets one too, as version 1, with the same sections as a new business |
+| [playground](../openspec/changes/playground/design.md) | Channel in the playground | the agent thinks it writes on WhatsApp. Why: its prompt names a channel, and most customers are there |
+| [playground](../openspec/changes/playground/design.md) | Handover in the playground | shows as a card, tells nobody, and stays open for the agent until "New chat". Why: the agent then behaves like in a real chat |
+| [playground](../openspec/changes/playground/design.md) | Agent fails in the playground | neither the question nor an answer is kept, so "Try again" sends the same text once more |
+| [playground](../openspec/changes/playground/design.md) | Revert | makes a new version with the old text and the summary "Back to version 5", so it can be undone too |
+| [playground](../openspec/changes/playground/design.md) | Playground message shape | one entry per reply: `texts` (one or two), `files` and `handover` as cards, and the version that answered. Why: one Report button per reply |
 
 ## Small choices made while writing the specs `[PROPOSED]`
 

@@ -2,7 +2,7 @@
 title: "Milestone 1: screens and their APIs"
 decision: mixed
 dev: not-started
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Milestone 1: screens and their APIs
@@ -167,8 +167,22 @@ Design: [ai-agent-runtime](../../openspec/changes/ai-agent-runtime/design.md#scr
 
 - `hours[]`: `days` (`mon` to `sun`), `start`, `end` as "09:00". An end that isn't later than the start = the next day. `PATCH` sends all rows.
 - `away_text` may hold `{time}`: the time when the AI is back. In front of it we write "Hi! I'm the AI assistant." or, with `away_says_ai` off, "Hi!".
-- No agent yet: switching on gives `409 agent_not_ready` → "Set up your agent in the Playground first."
+- Without an agent (every business has one from the start) switching on gives `409 agent_not_ready` → "Set up your agent in the Playground first."
 - The address of the page and the milestone in the menu are `[PROPOSED]`.
+
+## Playground (milestone 3)
+
+Design: [playground](../../openspec/changes/playground/design.md#screens-and-states). Its texts are in the table there. For the admin and people with `agent.edit` in `/me` `permissions[]`; for others the menu item is hidden.
+
+| Part of `/w/{wid}/playground` | Shows ← from | Person does → call |
+|---|---|---|
+| Chat | ← `GET /playground/messages`, newest first: side ← `role` (`customer` = the person); bubbles ← `texts[]`; cards ← `files[]` and `handover`; small "version 3" ← `version.number` | Send → `POST /playground/messages {text}` → the agent's answer; New chat → `DELETE /playground/messages` |
+| Versions | ← `GET /playground/versions`, newest first: `number`, `name`, `summary`, `created_at`, `created_by.name`, `saved`; "Live" ← `current` | Save this version → `POST /playground/versions/{id}/save {name?}`; Revert → `POST /playground/versions/{id}/revert` |
+
+- Everyone has their own chat; the versions are the same for all.
+- A new business has an agent from the start: version 1, with our own text. The AI stays off until the admin switches it on.
+- The answer takes some seconds. On `502 agent_failed` show `message` and leave the text in the write box: nothing was kept.
+- `handover` in the playground is only a card: "Here the AI would call your team: `reason_text`. `message`".
 
 ## Our own admin panel
 
