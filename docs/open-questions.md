@@ -88,6 +88,18 @@ Built like this. The PM can change any of them.
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Do Gemini and DeepInfra keep to strict JSON while they use tools? | sent as they document it. Their pages don't promise the combination for every model (Gemini: from version 3), so try a model with the test chats before a business uses it |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Customer details that the AI provider gets | name and custom fields; not the phone number, birthday or Instagram name. Why: the AI doesn't need them |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Tags in the prompt | the place is ready; tagging fills it |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Away message | a message of the `system`, not of the AI. Why: it is no answer, so the customer still shows as "Waiting" and it doesn't count as an AI reply |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Away message text | "Hi! I'm the AI assistant." or "Hi!" comes from the switch "Say it's an AI assistant"; the business writes the rest, `{time}` is the next start. More than a day away: "9:00 on Monday" |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Active hours: same start and end | the whole day. A range over midnight belongs to the day it starts |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Customer reacts with an emoji | starts no AI reply and stops none; the AI reads it with the next message |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Picture or voice note still loading | the AI waits for it, at most 5 minutes |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Files that the AI sends | the chat gets its own copy. Why: deleting the file in Knowledge must not empty old chats |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Retry | answers the newest customer message of each failed chat. Chat too old by then (24 hours): it stays marked, a person must act |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Reply that a safety check dropped at the last moment | no usage record, because no reply was sent. Its tokens are in `ai_runs` |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Model in the usage record | "provider/model" in the one field that usage has |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | New fields that the design didn't name | `handover.reason_text` (for people), reason code `person_active` ("AI is waiting: Ahmed was typing."), column `conversations.last_typing_by` for that name |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Alert "handover" | only in the log until platform-ops builds alerts |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Replies written at the same time | 10, changeable in config |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) | Files in one AI reply | at most 3 |
 
 ## Small choices made while writing the specs `[PROPOSED]`

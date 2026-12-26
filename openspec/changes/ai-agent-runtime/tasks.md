@@ -8,7 +8,7 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 - [x] 1.2 LLM settings per business with default row and encrypted keys — TBD · 2h · 1.1 · override, default, key never returned
 - [x] 1.3 LLM port with structured() and adapters for the providers in 0003, fake — TBD · 4h · 1.2 · schema enforced, provider error
 - [x] 1.4 AgentRuntime port, Agno adapter, fake, tool registry with business from code — TBD · 4h · 1.3 · scripted run, tool call, other business
-- [ ] 1.5 SpeechToText port with empty adapter; images to vision model — TBD · 2h · 1.4 · voice gives no reply, image passed
+- [x] 1.5 SpeechToText port with empty adapter; images to vision model — TBD · 2h · 1.4 · voice gives no reply, image passed
 
 ## 2. Prompt and handover design
 
@@ -18,11 +18,11 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
 ## 3. Reply pipeline
 
-- [ ] 3.1 Reply rule as pure functions: gates, reply_at, checks at reply time — TBD · 4h · 1.1 · one test per table row in design
-- [ ] 3.2 ai.reply job: schedule, reschedule, run, re-check, send, usage — TBD · 4h · 3.1, 2.3, plans-and-usage 1.3 · Replied, Superseded, Human replied, Typing, Off during run
-- [ ] 3.3 Active hours and away message once — TBD · 3h · 3.2 · Inside, Outside, Second message, Overnight, Next period
-- [ ] 3.4 Failure flag, retry-all job with rate limit — TBD · 3h · 3.2 · Failed, Retry, Answered meanwhile, Rate limit
-- [ ] 3.5 Debug log behind env and cleanup — TBD · 1h · 3.2 · on, off, cleanup
+- [x] 3.1 Reply rule as pure functions: gates, reply_at, checks at reply time — TBD · 4h · 1.1 · one test per table row in design
+- [x] 3.2 ai.reply job: schedule, reschedule, run, re-check, send, usage — TBD · 4h · 3.1, 2.3, plans-and-usage 1.3 · Replied, Superseded, Human replied, Typing, Off during run
+- [x] 3.3 Active hours and away message once — TBD · 3h · 3.2 · Inside, Outside, Second message, Overnight, Next period
+- [x] 3.4 Failure flag, retry-all job with rate limit — TBD · 3h · 3.2 · Failed, Retry, Answered meanwhile, Rate limit
+- [x] 3.5 Debug log behind env and cleanup — TBD · 1h · 3.2 · on, off, cleanup
 
 ## 4. API
 
