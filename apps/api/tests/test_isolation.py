@@ -189,6 +189,7 @@ _TABLE_OF = {
     "file_id": "files",
     "instruction_id": "instructions",
     "offer_id": "offers",
+    "channel_id": "channel_accounts",
 }
 
 
@@ -224,6 +225,9 @@ _BODIES = {
         "valid_to": "2099-01-01",
     },
     "OfferChange": {"title": "Mine"},
+    "WhatsAppConnect": {"code": "1", "waba_id": "1", "coexistence": False},
+    "MessengerCode": {"code": "1"},
+    "MessengerConnect": {"session_id": str(uuid4()), "page_id": "1"},
 }
 
 

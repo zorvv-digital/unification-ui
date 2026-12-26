@@ -93,6 +93,7 @@ function Contacts({ wid }: { wid: string }) {
 | Knowledge: Files | `useFiles` | `useUploadFile`, `useRenameFile`, `useDeleteFile` |
 | Knowledge: Instructions | `useInstructions` | `useAddInstruction`, `useChangeInstruction`, `useDeleteInstruction` |
 | Knowledge: Offers | `useOffers`, `useProducts` | `useAddOffer`, `useChangeOffer`, `useDeleteOffer` |
+| Settings: Channels (milestone 2) | `useChannels`, `useConnectConfig` | `useConnectWhatsApp`, `useStartInstagram`, `useMessengerPages`, `useConnectMessenger`, `useDisconnectChannel` |
 | `/admin` | `useAdminWorkspaces`, `useLimits` | `useBlock`, `useUnblock`, `useChangeLimits` |
 
 They are in `src/lib/api/<feature>.ts`; the login ones in `src/lib/auth/hooks.ts`.
@@ -102,6 +103,8 @@ They are in `src/lib/api/<feature>.ts`; the login ones in `src/lib/auth/hooks.ts
 **Logging in while the login screens aren't there yet:** open http://localhost:8000/api/v1/local-login/as?email=omar@example.com, then make a business with `useCreateWorkspace`. More about the test login: [backend guide](../api/README.md#test-login-and-test-emails).
 
 **Data to build with:** `uv run python -m app.dev demo` (in `apps/api`) makes a shop with a team, chats, contacts and products, and prints the links to open it as the admin or a salesperson. Two more commands play a customer, also for old chats and failed messages: [test customers](../api/README.md#test-customers).
+
+**Connecting channels without a Meta account:** with the test channels (the default) every code works, so don't open Meta's window: send any `code`, for example `"test"`. The same code is the same account again. `useStartInstagram` gives an address that comes straight back to `/w/{wid}/settings/channels?connected=instagram`.
 
 ## Types from the backend
 

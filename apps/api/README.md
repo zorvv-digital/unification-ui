@@ -71,6 +71,12 @@ Your replies get a "sent" tick but go nowhere.
 
 The real login and emails: set `AUTH_PROVIDER=supabase` and `EMAIL_SENDER=brevo` with their keys ([accounts and keys](../../docs/process/accounts-and-keys.md)).
 
+## Connecting real channels
+
+Set `CHANNEL_PROVIDER=meta` and the settings under it in `.env.example`; where each one comes from: [what to collect](../../docs/integrations/meta/collect-list.md). It refuses to start when one is missing. Meta must reach this API, so on your own computer it needs a tunnel, and `API_URL` is then the tunnel's address (Instagram comes back to it, and Instagram and Messenger load the files we send from it).
+
+Every day it checks each connection, renews Instagram keys that end within 7 days, and deletes webhooks it has read after 30 days.
+
 ## Webhooks from Meta
 
 With `CHANNEL_PROVIDER=meta`, Meta delivers to `/webhooks/meta`. Every delivery is stored first (`webhook_events`), then a job reads it. One that failed 3 times stays there with its error. After the fix, read it again (the API must be running; a message is never saved twice):

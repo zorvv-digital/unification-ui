@@ -28,23 +28,23 @@ Owner **TBD** (assigned later). Format: `owner · hours · depends · tests firs
 
 ## 5. Connect WhatsApp
 
-- [ ] 5.1 `GET /channels/meta/config` + `POST /channels/whatsapp/connect` (exchange, fetch number, D6, subscribe, register, insert/reuse). Includes webhook check. Scenarios: Connected, Expired code, Already used, No R9, Subscription missing once, Still missing. — TBD · 4h · 3.1, 3.2 · 4 scenario tests (respx)
-- [ ] 5.2 Coexistence path + `meta.coexistence_sync` job + `history_import_status` updates. Scenario: Coexistence, History import, Not shared. — TBD · 3h · 5.1, 4.4 · 2 scenario tests
+- [x] 5.1 `GET /channels/meta/config` + `POST /channels/whatsapp/connect` (exchange, fetch number, D6, subscribe, register, insert/reuse). Includes webhook check. Scenarios: Connected, Expired code, Already used, No R9, Subscription missing once, Still missing. — TBD · 4h · 3.1, 3.2 · 4 scenario tests (respx)
+- [x] 5.2 Coexistence path + `meta.coexistence_sync` job + `history_import_status` updates. Scenario: Coexistence, History import, Not shared. — TBD · 3h · 5.1, 4.4 · 2 scenario tests
 
 ## 6. Connect Instagram
 
-- [ ] 6.1 `start` + `callback` (state session, short→long token, me, subscribe, redirect). Scenarios: Connected, Bad state. — TBD · 3h · 3.1, 3.2 · 2 scenario tests
-- [ ] 6.2 `meta.refresh_instagram_tokens` daily job. Scenario: IG refresh. — TBD · 2h · 6.1 · 1 test
+- [x] 6.1 `start` + `callback` (state session, short→long token, me, subscribe, redirect). Scenarios: Connected, Bad state. — TBD · 3h · 3.1, 3.2 · 2 scenario tests
+- [x] 6.2 `meta.refresh_instagram_tokens` daily job. Scenario: IG refresh. — TBD · 2h · 6.1 · 1 test
 
 ## 7. Connect Messenger
 
-- [ ] 7.1 `POST /channels/messenger/pages` + `/connect`. Scenarios: Pick page, No pages. — TBD · 3h · 3.1, 3.2 · 2 scenario tests
+- [x] 7.1 `POST /channels/messenger/pages` + `/connect`. Scenarios: Pick page, No pages. — TBD · 3h · 3.1, 3.2 · 2 scenario tests
 
 ## 8. Manage channels
 
-- [ ] 8.1 `GET /channels`, `DELETE /channels/{id}` (unsubscribe, wipe token, reuse on reconnect), deauthorize callback, `needs_reauth` on 190. Scenarios: List, Disconnect, Reconnect, Revoked, Other business channel. — TBD · 3h · 5.1 · 5 scenario tests
-- [ ] 8.2 Cleanup jobs (webhook events 30 d, sessions hourly). — TBD · 1h · 4.1 · 2 tests
-- [ ] 8.3 Webhook check helper + `meta.check_channels` daily job. — TBD · 2h · 3.1, 2.1 · Token stopped silently, subscription restored
+- [x] 8.1 `GET /channels`, `DELETE /channels/{id}` (unsubscribe, wipe token, reuse on reconnect), deauthorize callback, `needs_reauth` on 190. Scenarios: List, Disconnect, Reconnect, Revoked, Other business channel. — TBD · 3h · 5.1 · 5 scenario tests
+- [x] 8.2 Cleanup jobs (webhook events 30 d, sessions hourly). — TBD · 1h · 4.1 · 2 tests
+- [x] 8.3 Webhook check helper + `meta.check_channels` daily job. — TBD · 2h · 3.1, 2.1 · Token stopped silently, subscription restored
 
 ## 9. Sending (Channel port)
 
