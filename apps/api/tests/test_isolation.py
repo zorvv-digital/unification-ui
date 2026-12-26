@@ -224,6 +224,7 @@ _TABLE_OF = {
     "offer_id": "offers",
     "channel_id": "channel_accounts",
     "version_id": "agent_versions",
+    "reply_id": "playground_messages",
 }
 
 
@@ -257,6 +258,7 @@ _BODIES = {
     "Switch": {"enabled": False},
     "NewPlaygroundMessage": {"text": "Hi"},
     "SaveVersion": {},
+    "NewReport": {"feedback": "Shorter"},
     "NewOffer": {
         "title": "Mine",
         "discount_type": "aed",

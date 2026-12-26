@@ -6,10 +6,12 @@ from fastapi import APIRouter, Depends
 from app.core.db import Session
 from app.core.schemas import ERRORS, Page
 from app.modules.identity.access import Access, allowed_to
-from app.modules.playground import chat, versions
+from app.modules.playground import chat, reports, versions
 from app.modules.playground.schemas import (
+    AgentUpdate,
     AgentVersion,
     NewPlaygroundMessage,
+    NewReport,
     PlaygroundMessage,
     SaveVersion,
 )
@@ -41,6 +43,15 @@ async def ask_agent(
 async def new_playground_chat(session: Session, member: AgentEditor) -> None:
     """ "New chat": the person's own messages are gone, the versions stay."""
     await chat.new_chat(session, member)
+
+
+@router.post("/messages/{reply_id}/report")
+async def report_reply(
+    session: Session, member: AgentEditor, reply_id: UUID, body: NewReport
+) -> AgentUpdate:
+    """The builder changes the live agent at once. `changed_sections` empty: nothing changed, and
+    `summary` says why. It can take some seconds. `502 builder_failed`: nothing changed."""
+    return await reports.report(session, member, reply_id, body.feedback)
 
 
 @router.get("/versions")

@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ValidationError
 
-from app.ports.llm import ChatMessage, Model, Tokens
+from app.ports.llm import Answer, ChatMessage, Model, Tokens
 
 
 @dataclass(frozen=True)
@@ -61,3 +61,8 @@ class AgentRuntime(ABC):
     @abstractmethod
     async def run(self, agent: AgentInput) -> AgentResult:
         """Raises an `LlmError`, also when the agent has nothing to say."""
+
+    @abstractmethod
+    async def fill_in[T: BaseModel](self, agent: AgentInput, schema: type[T]) -> Answer[T]:
+        """For an agent that gives data instead of chat messages. 0011: the provider itself keeps
+        to the schema. Raises an `LlmError`."""

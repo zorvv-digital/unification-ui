@@ -34,6 +34,24 @@ class NewPlaygroundMessage(BaseModel):
     text: Text(4096)
 
 
+class UsedVersion(BaseModel):
+    id: UUID
+    number: int
+
+
+class AgentUpdate(BaseModel):
+    """What the builder did after a report."""
+
+    summary: str
+    """For the person: "Replies are now shorter." When nothing changed: why."""
+    changed_sections: list[str]
+    """Empty = nothing changed."""
+    version: UsedVersion | None
+    """The new version. `null` when nothing changed, or when it was deleted meanwhile."""
+    undo_version_id: UUID | None
+    """For "Undo": revert to this one. `null` when nothing changed or there are newer changes."""
+
+
 class PlaygroundMessage(BaseModel):
     class FileCard(BaseModel):
         """Nothing was sent."""
@@ -51,17 +69,21 @@ class PlaygroundMessage(BaseModel):
         """For people: "ready to buy"."""
         message: str
 
-    class UsedVersion(BaseModel):
-        id: UUID
-        number: int
-
     id: UUID
-    role: Literal["customer", "agent"]
-    """`customer` = the person, who plays one."""
+    role: Literal["customer", "agent", "report", "builder"]
+    """`customer` = the person, who plays one. `report` = what they didn't like, `builder` = what
+    changed after it."""
     texts: list[str]
     """One bubble each. The agent writes one or two."""
     files: list[FileCard]
     handover: HandoverCard | None
     version: UsedVersion | None
     """The version that answered; `null` when it was deleted meanwhile."""
+    update: AgentUpdate | None
+    """Only for `builder`."""
     created_at: datetime
+
+
+class NewReport(BaseModel):
+    feedback: Text(2000)
+    """What was wrong, and how it should be."""

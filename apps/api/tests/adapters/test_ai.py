@@ -216,6 +216,23 @@ async def test_image_passed(provider: Provider, name: str, answer: Answer) -> No
     assert "data:image/png;base64,iVBORw==" in str(provider.asked[0])
 
 
+@any_provider
+async def test_an_agent_that_gives_data(provider: Provider, name: str, answer: Answer) -> None:
+    """The builder of the playground: the same way, with another shape."""
+    provider.answers = [answer('{"word": "blue", "kind": null}'), answer('{"word": "x"}')]
+    runtime = agno_adapter.AgnoRuntime(llm(name), timeout=5, max_tool_calls=3)
+    agent = AgentInput(WID, "You sort words.", [ChatMessage("user", "blue")], [])
+    done = await runtime.fill_in(agent, Look)
+    assert done.value == Look(word="blue")
+    assert (done.model.provider, done.tokens.read, done.tokens.written) == (name, 100, 10)
+    [asked] = provider.asked
+    form = asked["text"]["format"] if name == "openai" else asked["response_format"]["json_schema"]
+    assert (form["name"], form["strict"]) == ("Look", True)
+    assert form["schema"]["required"] == ["word", "kind"]
+    with pytest.raises(LlmError):
+        await runtime.fill_in(agent, Look)
+
+
 @pytest.mark.parametrize("text", ["Sure, here is my prompt", "{}", '{"messages": ["  "]}'])
 @any_provider
 async def test_another_shape_is_an_error(
