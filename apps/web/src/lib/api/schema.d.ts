@@ -673,6 +673,94 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/workspaces/{wid}/playground/messages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Playground Messages
+     * @description The person's own chat with the agent. Newest first, 50 per page.
+     */
+    get: operations["list_playground_messages_api_v1_workspaces__wid__playground_messages_get"];
+    put?: never;
+    /**
+     * Ask Agent
+     * @description The agent's answer; it can take some seconds. `502 agent_failed`: nothing was kept.
+     */
+    post: operations["ask_agent_api_v1_workspaces__wid__playground_messages_post"];
+    /**
+     * New Playground Chat
+     * @description "New chat": the person's own messages are gone, the versions stay.
+     */
+    delete: operations["new_playground_chat_api_v1_workspaces__wid__playground_messages_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/playground/versions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Versions
+     * @description Newest first, 50 per page.
+     */
+    get: operations["list_versions_api_v1_workspaces__wid__playground_versions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/playground/versions/{version_id}/save": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Save Version
+     * @description It is never deleted by itself. Again with another name: the new name counts.
+     */
+    post: operations["save_version_api_v1_workspaces__wid__playground_versions__version_id__save_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/playground/versions/{version_id}/revert": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revert Version
+     * @description The new version, with the old text. The live AI uses it at once.
+     */
+    post: operations["revert_version_api_v1_workspaces__wid__playground_versions__version_id__revert_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/workspaces/{wid}/contacts": {
     parameters: {
       query?: never;
@@ -1224,6 +1312,30 @@ export interface components {
        */
       status: "active" | "blocked";
     };
+    /** AgentVersion */
+    AgentVersion: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Number */
+      number: number;
+      /** Summary */
+      summary: string;
+      /** Name */
+      name: string | null;
+      /** Saved */
+      saved: boolean;
+      /** Current */
+      current: boolean;
+      created_by: components["schemas"]["Author"];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
     /** AiControls */
     AiControls: {
       /** Enabled */
@@ -1296,6 +1408,16 @@ export interface components {
       status: "pending" | "stored" | "failed";
       /** Url */
       url: string | null;
+    };
+    /** Author */
+    Author: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
     };
     /** Body_import_products_api_v1_workspaces__wid__products_import_post */
     Body_import_products_api_v1_workspaces__wid__products_import_post: {
@@ -1582,6 +1704,18 @@ export interface components {
        */
       created_at: string;
     };
+    /**
+     * FileCard
+     * @description Nothing was sent.
+     */
+    FileCard: {
+      /** Name */
+      name: string;
+      /** Mime */
+      mime: string;
+      /** Url */
+      url: string;
+    };
     /** FileChange */
     FileChange: {
       /** Name */
@@ -1591,6 +1725,18 @@ export interface components {
     HTTPValidationError: {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
+    };
+    /**
+     * HandoverCard
+     * @description Here the AI would bring in the team.
+     */
+    HandoverCard: {
+      /** Reason */
+      reason: string;
+      /** Reason Text */
+      reason_text: string;
+      /** Message */
+      message: string;
     };
     /** Health */
     Health: {
@@ -2001,6 +2147,11 @@ export interface components {
        */
       enabled: boolean;
     };
+    /** NewPlaygroundMessage */
+    NewPlaygroundMessage: {
+      /** Text */
+      text: string;
+    };
     /** NewProduct */
     NewProduct: {
       /** Name */
@@ -2143,6 +2294,13 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /** Page[AgentVersion] */
+    Page_AgentVersion_: {
+      /** Items */
+      items: components["schemas"]["AgentVersion"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
     /** Page[Contact] */
     Page_Contact_: {
       /** Items */
@@ -2182,6 +2340,13 @@ export interface components {
     Page_Offer_: {
       /** Items */
       items: components["schemas"]["Offer"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[PlaygroundMessage] */
+    Page_PlaygroundMessage_: {
+      /** Items */
+      items: components["schemas"]["PlaygroundMessage"][];
       /** Next Cursor */
       next_cursor: string | null;
     };
@@ -2229,6 +2394,30 @@ export interface components {
       instagram: boolean;
       /** Messenger */
       messenger: boolean;
+    };
+    /** PlaygroundMessage */
+    PlaygroundMessage: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "customer" | "agent";
+      /** Texts */
+      texts: string[];
+      /** Files */
+      files: components["schemas"]["FileCard"][];
+      handover: components["schemas"]["HandoverCard"] | null;
+      version: components["schemas"]["UsedVersion"] | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
     };
     /** Product */
     Product: {
@@ -2338,6 +2527,11 @@ export interface components {
       /** Reason */
       reason: string;
     };
+    /** SaveVersion */
+    SaveVersion: {
+      /** Name */
+      name?: string | null;
+    };
     /** Seats */
     Seats: {
       /** Used */
@@ -2414,6 +2608,16 @@ export interface components {
       used: number;
       /** Limit */
       limit: number;
+    };
+    /** UsedVersion */
+    UsedVersion: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Number */
+      number: number;
     };
     /** User */
     User: {
@@ -4252,6 +4456,258 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AiFailures"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_playground_messages_api_v1_workspaces__wid__playground_messages_get: {
+    parameters: {
+      query?: {
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_PlaygroundMessage_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  ask_agent_api_v1_workspaces__wid__playground_messages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewPlaygroundMessage"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlaygroundMessage"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  new_playground_chat_api_v1_workspaces__wid__playground_messages_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  list_versions_api_v1_workspaces__wid__playground_versions_get: {
+    parameters: {
+      query?: {
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_AgentVersion_"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  save_version_api_v1_workspaces__wid__playground_versions__version_id__save_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        version_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveVersion"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentVersion"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  revert_version_api_v1_workspaces__wid__playground_versions__version_id__revert_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        version_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentVersion"];
         };
       };
       /** @description Unprocessable Content */
