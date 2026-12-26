@@ -14,6 +14,7 @@ from app.core.errors import add_error_handlers
 from app.core.logging import setup_logging
 from app.jobs.app import run_workers, stop
 from app.modules.admin.router import router as admin_router
+from app.modules.ai.router import router as ai_router
 from app.modules.channels.router import callback_router as instagram_callback_router
 from app.modules.channels.router import router as channels_router
 from app.modules.contacts.router import router as contacts_router
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
         realtime_router,
         identity_router,
         inbox_router,
+        ai_router,
         contacts_router,
         knowledge_router,
         admin_router,

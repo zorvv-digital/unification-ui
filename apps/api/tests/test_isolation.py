@@ -180,7 +180,7 @@ async def test_rows_of_another_business_dont_exist(
     before = await _everything(session)
     checked = 0
     for method, path, call in CALLS:
-        if path.count("{") > 1:
+        if path.count("{") > 1 and "{platform}" not in path:
             answer = await omar.call(method, _fill_in(path, a, both), **_body(call))
             assert answer.status_code == 404, f"{method} {path}: {answer.text}"
             checked += 1
@@ -229,6 +229,7 @@ _TABLE_OF = {
 
 def _fill_in(path: str, wid: str, rows: dict[str, list[str]]) -> str:
     path = path.removeprefix("/api/v1").replace("{wid}", wid)
+    path = path.replace("{platform}", "whatsapp")
     return re.sub(r"\{(\w+)\}", lambda name: rows[_TABLE_OF[name[1]]][0], path)
 
 
@@ -252,6 +253,8 @@ _BODIES = {
     "FileChange": {"name": "Mine"},
     "NewInstruction": {"name": "Mine", "description": "Mine", "body": "Mine"},
     "InstructionChange": {"name": "Mine"},
+    "AiControlsChange": {"delay_max_s": 60},
+    "Switch": {"enabled": False},
     "NewOffer": {
         "title": "Mine",
         "discount_type": "aed",

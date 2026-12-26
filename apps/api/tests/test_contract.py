@@ -36,6 +36,9 @@ OFFER = """id title description discount_type discount_value valid_from valid_to
     product_ids enabled status"""
 CHANNEL = """id type display_name handle status lost_reason lost_at coexistence
     history_import_status quality_rating connected_by.id connected_by.name connected_at"""
+AI_CONTROLS = """enabled platforms.whatsapp platforms.instagram platforms.messenger delay_min_s
+    delay_max_s human_first_s hours_enabled hours.days hours.start hours.end away_text
+    away_says_ai"""
 ADMIN = """id name owner_email members.used members.limit ai_replies_this_month channels.connected
     channels.disconnected status"""
 
@@ -86,6 +89,14 @@ CALLS = [
     ("POST", f"{CHAT}/claim", 200, CONVERSATION),
     ("PUT", f"{CHAT}/assignee", 200, CONVERSATION),
     ("DELETE", f"{CHAT}/assignee", 200, CONVERSATION),
+    ("PUT", f"{CHAT}/ai", 200, CONVERSATION),
+    ("POST", f"{CHAT}/ai-draft", 200, "text"),
+    ("POST", f"{CHAT}/handover/resolve", 200, CONVERSATION),
+    ("GET", f"{W}/ai-controls", 200, AI_CONTROLS),
+    ("PATCH", f"{W}/ai-controls", 200, AI_CONTROLS),
+    ("PUT", f"{W}/ai-controls/platforms/{{platform}}", 200, AI_CONTROLS),
+    ("GET", f"{W}/ai-failures", 200, "count"),
+    ("POST", f"{W}/ai-failures/retry", 202, "count"),
     ("GET", f"{W}/channels", 200, items(CHANNEL)),
     (
         "GET",
@@ -189,7 +200,8 @@ def test_filters_of_the_chat_list() -> None:
     parameters = SPEC["paths"][f"{W}/conversations"]["get"]["parameters"]
     names = {p["name"] for p in parameters if p["in"] == "query"}
     assert names == {
-        *("channel", "assigned", "unread", "waiting", "wa_closed", "from", "to", "q", "cursor")
+        *("channel", "assigned", "unread", "waiting", "handed_over", "ai", "wa_closed"),
+        *("from", "to", "q", "cursor"),
     }
 
 

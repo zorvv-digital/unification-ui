@@ -52,7 +52,7 @@ async def upload(session: AsyncSession, access: Access, file: UploadFile) -> Upl
     )
 
 
-async def _check(
+async def check_may_send(
     session: AsyncSession, conversation: Conversation, sender_type: str, access: Access | None
 ) -> None:
     """Refuses at once what the job would refuse later."""
@@ -131,7 +131,7 @@ async def send(
     if first:
         await session.commit()  # only gives the lock back
         return first
-    await _check(session, conversation, sender_type, access)
+    await check_may_send(session, conversation, sender_type, access)
     message = await _save(session, conversation, new, sender_type, access)
     await session.commit()
     _announce_new(conversation, [message])
@@ -159,7 +159,7 @@ async def send_all(
     """For the AI: texts and then files, all of them or none, together with what else the caller
     changed. Commits."""
     await lock_chat(session, conversation)
-    await _check(session, conversation, sender_type, None)
+    await check_may_send(session, conversation, sender_type, None)
     saved = [await _save(session, conversation, new, sender_type, None) for new in messages]
     for number, file in enumerate(files):
         upload = Attachment(
@@ -272,7 +272,7 @@ async def retry(session: AsyncSession, access: Access, message_id: UUID) -> Mess
     message, conversation = row
     if message.status != "failed":
         raise ApiError(409, "not_failed", "This message is already on its way.")
-    await _check(session, conversation, message.sender_type, access)
+    await check_may_send(session, conversation, message.sender_type, access)
     message.status, message.error_code = "queued", None
     message.sent_at = datetime.now(UTC)
     show_as_newest(conversation, message)

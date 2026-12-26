@@ -2,6 +2,7 @@
 
 uv run python -m app.dev demo
 uv run python -m app.dev create-channels <business id>
+uv run python -m app.dev create-agent <business id>
 uv run python -m app.dev add-message <business id> whatsapp "Sara" --text "Hi" --days-ago 2
 """
 
@@ -24,6 +25,7 @@ from app.core.config import get_settings
 from app.core.db import get_engine, get_sessionmaker
 from app.demo import OMAR, SARA, make_demo
 from app.jobs.app import enqueue
+from app.modules.ai.service import add_test_agent
 from app.modules.channels.models import ChannelAccount, WebhookEvent
 from app.modules.channels.service import add_test_channels
 from app.ports.channel import InboundEvent, InboundMessage, Media, Recipient
@@ -36,6 +38,8 @@ def read_command(words: list[str] | None = None) -> argparse.Namespace:
     business = {"type": UUID, "help": "id of the business: in the web address after /w/"}
     channels = commands.add_parser("create-channels", help="connect one test channel of each kind")
     channels.add_argument("business", **business)
+    agent = commands.add_parser("create-agent", help="an AI agent, so the AI can be switched on")
+    agent.add_argument("business", **business)
     message = commands.add_parser("add-message", help="a customer writes")
     message.add_argument("business", **business)
     message.add_argument("channel", choices=["whatsapp", "instagram", "messenger"])
@@ -55,6 +59,9 @@ async def run(options: argparse.Namespace) -> None:
         elif options.command == "create-channels":
             await add_test_channels(session, options.business)
             print("WhatsApp, Instagram and Messenger are connected (test channels).")
+        elif options.command == "create-agent":
+            await add_test_agent(session, options.business)
+            print("The agent is ready. Now switch the AI on in the settings of the business.")
         else:
             await _add_message(session, options)
             print(f"{options.customer} wrote on {options.channel}.")
