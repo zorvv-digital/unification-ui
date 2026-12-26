@@ -87,13 +87,7 @@ Every day it checks each connection, renews Instagram keys that end within 7 day
 | `fail` | can't answer, so the chat is marked |
 | anything else | names the first product it finds, with its price and offer |
 
-The AI is off for a new business and needs an agent, which the playground will make later. Until then this command makes one (the demo shop has it already):
-
-```bash
-uv run python -m app.dev create-agent <business id>
-```
-
-Then switch the AI on: `PATCH /api/v1/workspaces/<business id>/ai-controls` with `{"enabled": true}`, or the hook `useChangeAiControls`. It gives the team 60 seconds first; add `"human_first_s": 0, "delay_min_s": 0, "delay_max_s": 0` to see answers at once.
+Every business has an agent from the start, but the AI is off. Try it in the playground, or switch the AI on: `PATCH /api/v1/workspaces/<business id>/ai-controls` with `{"enabled": true}`, or the hook `useChangeAiControls`. It gives the team 60 seconds first; add `"human_first_s": 0, "delay_min_s": 0, "delay_max_s": 0` to see answers at once.
 
 A real AI: set `AI_RUNTIME=agno` and `TOKEN_ENCRYPTION_KEY`, then choose the model. The command asks for the key and keeps it encrypted in the database:
 

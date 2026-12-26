@@ -7,8 +7,8 @@
 | [Unified inbox](unified-inbox.md) | WhatsApp, Instagram and Messenger chats in one place | confirmed | in-progress |
 | [Tagging](tagging.md) | Auto-tag contacts using tags the business describes | confirmed | not-started |
 | [AI sales agents](ai-agents.md) | Agents that reply like a salesperson, driven by instructions | confirmed | in-progress |
-| [Sales playbook](playbook.md) | The business's own sales process, which the AI follows | confirmed | not-started |
-| [Playground](playground.md) | Build and test agents by chatting with a builder agent | confirmed | not-started |
+| [Sales playbook](playbook.md) | The business's own sales process, which the AI follows | confirmed | in-progress |
+| [Playground](playground.md) | Build and test agents by chatting with a builder agent | confirmed | in-progress |
 | [Offers](offers.md) | Offers/discounts the AI may confirm; nothing outside this list | mixed | in-progress |
 | [Connectors](connectors.md) | What agents can use: products, files, instructions (FAQ); Shopify, Gmail and MCP later | confirmed | in-progress |
 | [AI on/off controls](ai-controls.md) | AI off for the account, a platform or one chat; AI active hours | confirmed | in-progress |

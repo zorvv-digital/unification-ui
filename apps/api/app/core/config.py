@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     meta_connect_minutes: int = 10
     instagram_refresh_days: int = 7  # a token is renewed when it ends within this time
     webhook_keep_days: int = 30
+    ai_agent_name: str = "Noor"  # of a new business
     ai_delay_min_seconds: int = 5  # for a business that changed nothing, like the next three
     ai_delay_max_seconds: int = 10
     ai_human_first_seconds: int = 60
@@ -73,6 +74,7 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = 60
     ai_retry_per_minute: int = 10
     ai_debug_keep_days: int = 14
+    agent_version_keep_days: int = 30  # when it isn't saved and isn't the live one
     search_similarity: float = 0.4  # 0 to 1: how alike a word must be to be found with a typo
     same_workspace_seconds: int = (
         60  # a second "create business" within this time is a double click

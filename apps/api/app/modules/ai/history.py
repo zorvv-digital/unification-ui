@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -127,6 +128,35 @@ async def read_history(session: AsyncSession, conversation: Conversation) -> lis
     return found
 
 
+async def agent_input(
+    session: AsyncSession,
+    workspace: Workspace,
+    controls: Controls,
+    history: list[ChatMessage],
+    *,
+    now: datetime,
+    draft: bool = False,
+    **chat: Any,
+) -> tuple[AgentInput, ToolContext]:
+    """Everything the AI gets for one reply. `chat`: what `PromptFacts` says about this chat."""
+    instructions, files = await known_to_the_ai(session, workspace.id)
+    prompt = build_prompt(
+        PromptFacts(
+            agent_name=controls.agent.name,
+            business_name=workspace.name,
+            sections=controls.agent.sections,
+            now=now.astimezone(controls.zone),
+            instructions=instructions,
+            files=files,
+            draft=draft,
+            **chat,
+        )
+    )
+    context = ToolContext(workspace.id, workspace.timezone)
+    tools = tools_for(context, only_reading=draft)
+    return AgentInput(workspace.id, prompt, history, tools), context
+
+
 async def prepare(
     session: AsyncSession,
     workspace: Workspace,
@@ -136,26 +166,18 @@ async def prepare(
     now: datetime,
     draft: bool = False,
 ) -> tuple[AgentInput, ToolContext]:
-    """Everything the AI gets for one reply."""
+    """For a real chat with a customer."""
     contact = await session.get_one(Contact, conversation.contact_id)
-    instructions, files = await known_to_the_ai(session, workspace.id)
     handover = await open_handover(session, conversation.id)
-    prompt = build_prompt(
-        PromptFacts(
-            agent_name=controls.agent.name,
-            business_name=workspace.name,
-            sections=controls.agent.sections,
-            channel=CHANNEL_NAMES[conversation.channel],
-            now=now.astimezone(controls.zone),
-            instructions=instructions,
-            files=files,
-            customer_name=contact.name or contact.profile_name or contact.username,
-            customer_fields=await labelled_fields(session, contact),
-            handover=OpenHandover(handover.reason, handover.message) if handover else None,
-            draft=draft,
-        )
+    return await agent_input(
+        session,
+        workspace,
+        controls,
+        await read_history(session, conversation),
+        now=now,
+        draft=draft,
+        channel=CHANNEL_NAMES[conversation.channel],
+        customer_name=contact.name or contact.profile_name or contact.username,
+        customer_fields=await labelled_fields(session, contact),
+        handover=OpenHandover(handover.reason, handover.message) if handover else None,
     )
-    context = ToolContext(workspace.id, workspace.timezone)
-    tools = tools_for(context, only_reading=draft)
-    history = await read_history(session, conversation)
-    return AgentInput(workspace.id, prompt, history, tools), context

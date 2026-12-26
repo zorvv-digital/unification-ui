@@ -14,7 +14,7 @@ from app.modules.ai.models import AiSettings
 from app.modules.channels.models import ChannelAccount
 from app.modules.plans.models import UsageEvent
 from app.ports.llm import LlmError
-from tests.ai import PlannedAi, make_agent, planned, said, think, turn_on
+from tests.ai import PlannedAi, make_agent, planned, remove_agent, said, think, turn_on
 from tests.chats import DAY, HOUR, ago, chats, customer, messages, only_chat, sent
 from tests.helpers import eventually
 from tests.people import Person, add_member
@@ -105,6 +105,7 @@ async def test_wrong_settings(
 
 
 async def test_turn_on_without_an_agent(omar: Person, a: str) -> None:
+    await remove_agent(a)
     answer = await change(omar, a, enabled=True)
     assert (answer.status_code, answer.json()["error"]) == (409, "agent_not_ready")
     assert answer.json()["message"] == "Set up your agent in the Playground first."
@@ -343,6 +344,7 @@ async def test_draft_not_possible(
 ) -> None:
     await (await customer(a, "instagram")).writes("Hi")
     chat = await only_chat(omar, a)
+    await remove_agent(a)
     assert (await draft(omar, a, chat["id"])).json()["error"] == "agent_not_ready"
     await make_agent(a)
 

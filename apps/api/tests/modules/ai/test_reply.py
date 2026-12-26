@@ -521,7 +521,7 @@ async def test_other_business(omar: Person, a: str, b: str, ai: PlannedAi) -> No
     await turn_on(b)
     await (await customer(a)).writes("Hi")
     assert await planned() == []
-    assert await reason(omar, a) == "The AI agent isn't set up yet. Open the Playground."
+    assert await reason(omar, a) == "AI is off for the whole business in Settings."
 
 
 # Usage and debug log

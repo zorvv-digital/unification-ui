@@ -15,7 +15,6 @@ from app.core import tables  # noqa: F401
 from app.core.db import Base
 from app.main import app
 from app.modules.ai.models import (
-    Agent,
     AiDebugLog,
     AiPlatformSwitch,
     AiRun,
@@ -95,6 +94,7 @@ async def fill(owner: Person, wid: str, people, session: AsyncSession) -> None:
             "product_ids": [product["id"]],
         },
     )
+    await post("/playground/messages", {"text": MARK})
     # No screen makes these yet.
     await set_limits(session, UUID(wid), {"products": 4000}, set_by=owner.id)
     await record_usage(session, UUID(wid), "ai_reply", MARK, 1, 1, None, str(uuid4()))
@@ -112,7 +112,6 @@ async def fill(owner: Person, wid: str, people, session: AsyncSession) -> None:
     business = {"workspace_id": UUID(wid)}
     session.add_all(
         [
-            Agent(**business, name=MARK, sections={"role": MARK}),
             LlmSettings(**business, provider="openai", model=MARK),
             AiPlatformSwitch(**business, platform="whatsapp", enabled=True),
             AiSettings(
@@ -224,6 +223,7 @@ _TABLE_OF = {
     "instruction_id": "instructions",
     "offer_id": "offers",
     "channel_id": "channel_accounts",
+    "version_id": "agent_versions",
 }
 
 
@@ -255,6 +255,8 @@ _BODIES = {
     "InstructionChange": {"name": "Mine"},
     "AiControlsChange": {"delay_max_s": 60},
     "Switch": {"enabled": False},
+    "NewPlaygroundMessage": {"text": "Hi"},
+    "SaveVersion": {},
     "NewOffer": {
         "title": "Mine",
         "discount_type": "aed",

@@ -19,6 +19,7 @@ from app.modules.identity.schemas import (
     WorkspaceSettings,
     WorkspaceSettingsChange,
 )
+from app.modules.playground.versions import start_agent
 
 
 def permissions_of(membership: Membership) -> list[Permission]:
@@ -95,6 +96,7 @@ async def create_workspace(session: AsyncSession, user: User, new: NewWorkspace)
         session.add(
             Membership(workspace_id=workspace.id, user_id=user.id, role="owner", last_used_at=now)
         )
+        await start_agent(session, workspace)
     await session.commit()
     return JoinedWorkspace(id=workspace.id, name=workspace.name, role="owner")
 

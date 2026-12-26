@@ -39,6 +39,9 @@ CHANNEL = """id type display_name handle status lost_reason lost_at coexistence
 AI_CONTROLS = """enabled platforms.whatsapp platforms.instagram platforms.messenger delay_min_s
     delay_max_s human_first_s hours_enabled hours.days hours.start hours.end away_text
     away_says_ai"""
+PLAYGROUND_MESSAGE = """id role texts files.name files.mime files.url handover.reason
+    handover.reason_text handover.message version.id version.number created_at"""
+VERSION = "id number summary name saved current created_by.id created_by.name created_at"
 ADMIN = """id name owner_email members.used members.limit ai_replies_this_month channels.connected
     channels.disconnected status"""
 
@@ -97,6 +100,12 @@ CALLS = [
     ("PUT", f"{W}/ai-controls/platforms/{{platform}}", 200, AI_CONTROLS),
     ("GET", f"{W}/ai-failures", 200, "count"),
     ("POST", f"{W}/ai-failures/retry", 202, "count"),
+    ("GET", f"{W}/playground/messages", 200, in_list(PLAYGROUND_MESSAGE)),
+    ("POST", f"{W}/playground/messages", 200, PLAYGROUND_MESSAGE),
+    ("DELETE", f"{W}/playground/messages", 204, ""),
+    ("GET", f"{W}/playground/versions", 200, in_list(VERSION)),
+    ("POST", f"{W}/playground/versions/{{version_id}}/save", 200, VERSION),
+    ("POST", f"{W}/playground/versions/{{version_id}}/revert", 200, VERSION),
     ("GET", f"{W}/channels", 200, items(CHANNEL)),
     (
         "GET",
