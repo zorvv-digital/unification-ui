@@ -18,7 +18,7 @@ _INVISIBLE = re.compile(
 )
 _OUR_TAGS = re.compile(
     r"<\s*/?\s*(?:customer_message|customer_data|locked_rules|locked_reminder|context|knowledge|"
-    r"sections|chat|reported_reply|feedback|" + "|".join(BASE_SECTIONS) + r")\b[^>]*>?",
+    r"sections|chat|reported_reply|feedback|tags|" + "|".join(BASE_SECTIONS) + r")\b[^>]*>?",
     re.IGNORECASE,
 )
 

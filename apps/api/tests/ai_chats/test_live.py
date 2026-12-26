@@ -1,5 +1,5 @@
-"""The test chats, and complaints for the builder, with a real AI. It costs a little money, so it
-only runs when asked:
+"""The test chats, complaints for the builder and chats to tag, with a real AI. It costs
+a little money, so it only runs when asked:
 
 AI_LIVE_KEY=… uv run pytest tests/ai_chats/test_live.py
 
@@ -14,12 +14,16 @@ from pydantic import BaseModel, Field
 
 from app.adapters.agent_runtime.agno import AgnoRuntime
 from app.adapters.llm.openai_api import OpenAiLLM
+from app.core.config import get_settings
 from app.modules.ai.prompt_texts import BASE_SECTIONS
 from app.modules.playground import builder
+from app.modules.tagging.classifier import PROMPT, _answer_shape, _question
+from app.modules.tagging.models import Tag
 from app.ports.llm import ChatMessage, Model
 from tests.ai_chats.chats import CHATS, SHOP, Chat
 from tests.ai_chats.complaints import COMPLAINTS, Complaint
 from tests.ai_chats.play import mistakes, open_shop, play
+from tests.ai_chats.tagging import SAMPLES, TAGS, Sample
 from tests.people import Person
 
 KEY = os.environ.get("AI_LIVE_KEY", "")
@@ -102,3 +106,22 @@ async def test_complaint(monkeypatch: pytest.MonkeyPatch, complaint: Complaint) 
         Verdict,
     )
     assert verdict.value.good, f"{verdict.value.why}\n{done}"
+
+
+@pytest.mark.parametrize("sample", SAMPLES, ids=lambda sample: sample.id)
+async def test_tags(sample: Sample) -> None:
+    tags = [Tag(id=uuid4(), name=name, description=text) for name, text in TAGS.items()]
+    chat = [
+        ChatMessage("assistant" if turn % 2 else "user", line)
+        for turn, line in enumerate(sample.lines)
+    ]
+    answer = await OpenAiLLM(_model, timeout=60).structured(
+        uuid4(),
+        [ChatMessage("system", PROMPT), ChatMessage("user", _question(tags, chat))],
+        _answer_shape([tag.id for tag in tags]),
+    )
+    name_of = {str(tag.id): tag.name for tag in tags}
+    guesses = {name_of[one.tag_id]: one.confidence for one in answer.value.add}
+    print(f"\n{sample.lines[-1]}\n-> {guesses}")
+    sure = {name for name, value in guesses.items() if value >= get_settings().tagging_confidence}
+    assert sure - set(sample.maybe) == set(sample.fits), guesses

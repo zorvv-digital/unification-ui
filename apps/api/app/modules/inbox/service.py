@@ -7,7 +7,7 @@ from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import ColumnElement, Row, Select, and_, exists, func, or_, select
+from sqlalchemy import ColumnElement, Row, Select, and_, exists, func, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -423,6 +423,24 @@ async def person_activity(
         select(User.name).join(Membership).where(Membership.id == conversation.last_typing_by)
     )
     return PersonActivity(typed_at, name or "someone", "typing")
+
+
+async def has_newer_message(session: AsyncSession, message: Message) -> bool:
+    """Whether the customer wrote again since; a reaction doesn't count. It goes by when a message
+    came to us: the platforms' own times are only exact to the second."""
+    return bool(
+        await session.scalar(
+            select(Message.id)
+            .where(
+                Message.conversation_id == message.conversation_id,
+                Message.direction == "in",
+                Message.type != "reaction",
+                ~Message.payload.has_key("history"),
+                tuple_(Message.created_at, Message.id) > (message.created_at, message.id),
+            )
+            .limit(1)
+        )
+    )
 
 
 async def last_person_activity(

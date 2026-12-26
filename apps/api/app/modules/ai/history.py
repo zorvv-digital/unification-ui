@@ -1,6 +1,7 @@
 """The chat as the AI reads it. T2: it comes from our messages, the AI keeps nothing itself."""
 
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -14,6 +15,7 @@ from app.core.schemas import CHANNEL_NAMES
 from app.modules.ai.controls import Controls
 from app.modules.ai.models import Handover
 from app.modules.ai.prompt import (
+    LONGEST_MESSAGE,
     OpenHandover,
     PromptFacts,
     build_prompt,
@@ -92,8 +94,11 @@ async def _images(
     }
 
 
-async def read_history(session: AsyncSession, conversation: Conversation) -> list[ChatMessage]:
-    """T1: the last messages, oldest first. Notes of the team stay out: the AI could repeat them."""
+async def read_chat(
+    session: AsyncSession, conversation: Conversation, limit: int, *, with_images: bool = False
+) -> list[ChatMessage]:
+    """The last messages, oldest first, as plain text. Notes of the team stay out: the AI could
+    repeat them."""
     newest = await session.scalars(
         select(Message)
         .where(
@@ -103,10 +108,10 @@ async def read_history(session: AsyncSession, conversation: Conversation) -> lis
             ~Message.payload.has_key("deleted"),
         )
         .order_by(Message.sent_at.desc(), Message.created_at.desc())
-        .limit(get_settings().ai_history_messages)
+        .limit(limit)
     )
     messages = list(reversed(newest.all()))
-    images = await _images(session, messages)
+    images = await _images(session, messages) if with_images else {}
     quotes = {
         quote.id: quote
         for quote in await session.scalars(
@@ -119,14 +124,23 @@ async def read_history(session: AsyncSession, conversation: Conversation) -> lis
     for message in messages:
         if message.direction == "out":
             text = message.text or f"[{preview(message) or 'Message'}]"
-            found.append(ChatMessage("assistant", clean(text, 4000)))
+            found.append(ChatMessage("assistant", clean(text, LONGEST_MESSAGE)))
             continue
         pictures = images.get(message.id, ())
         text = _said(message, has_image=bool(pictures))
         if quote := quotes.get(message.reply_to_id):
             text = f'[About the message "{clean(preview(quote) or "", 200)}"] {text}'
-        found.append(ChatMessage("user", customer_message(text), pictures))
+        found.append(ChatMessage("user", clean(text, LONGEST_MESSAGE), pictures))
     return found
+
+
+async def read_history(session: AsyncSession, conversation: Conversation) -> list[ChatMessage]:
+    """T1. What the customer wrote is marked as their words."""
+    limit = get_settings().ai_history_messages
+    return [
+        replace(one, text=customer_message(one.text)) if one.role == "user" else one
+        for one in await read_chat(session, conversation, limit, with_images=True)
+    ]
 
 
 async def agent_input(

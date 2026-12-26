@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from time import monotonic
 from uuid import UUID
 
-from sqlalchemy import Select, delete, func, select, tuple_
+from sqlalchemy import Select, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.registry import get_agent_runtime, get_speech_to_text, get_storage
@@ -34,7 +34,11 @@ from app.modules.inbox.models import Attachment, Conversation, Message
 from app.modules.inbox.reply_window import reply_state
 from app.modules.inbox.schemas import NewMessage
 from app.modules.inbox.sending import NewFile, lock_chat, send_all
-from app.modules.inbox.service import newest_reply_of_a_person, person_activity
+from app.modules.inbox.service import (
+    has_newer_message,
+    newest_reply_of_a_person,
+    person_activity,
+)
 from app.modules.plans.service import record_usage
 from app.ports.agent_runtime import AgentInput, AgentResult
 
@@ -75,23 +79,6 @@ async def _load(session: AsyncSession, message_id: str, *, lock: bool = False) -
     )
 
 
-async def _newer_message(session: AsyncSession, message: Message) -> bool:
-    """One that came to us later. The platforms' own times are only exact to the second."""
-    return bool(
-        await session.scalar(
-            select(Message.id)
-            .where(
-                Message.conversation_id == message.conversation_id,
-                Message.direction == "in",
-                Message.type != "reaction",
-                ~Message.payload.has_key("history"),
-                tuple_(Message.created_at, Message.id) > (message.created_at, message.id),
-            )
-            .limit(1)
-        )
-    )
-
-
 async def _decide(session: AsyncSession, case: Case, *, sending: bool = False) -> Decision:
     now = datetime.now(UTC)
     chat, controls = case.conversation, case.controls
@@ -103,7 +90,7 @@ async def _decide(session: AsyncSession, case: Case, *, sending: bool = False) -
         Moment(
             now=now,
             gates=controls.gates(chat.channel, connected=case.connected, chat_on=chat.ai_enabled),
-            newer_message=await _newer_message(session, case.message),
+            newer_message=await has_newer_message(session, case.message),
             person_replied=replied is not None and replied.at > case.message.sent_at,
             person_active_at=active.at if active else None,
             person_wait=person_wait(),

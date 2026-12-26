@@ -87,6 +87,8 @@ Every day it checks each connection, renews Instagram keys that end within 7 day
 | `fail` | can't answer, so the chat is marked |
 | anything else | names the first product it finds, with its price and offer |
 
+The pretend AI also adds tags, 20 seconds after the customer's last message: a customer who writes the name of a tag, for example `Electronics`, gets it.
+
 The pretend builder (Report in the playground) reads the feedback the same way: `person` = it refuses, as for a locked rule; `fail` = "Couldn't update the AI"; anything else is added to the style.
 
 Every business has an agent from the start, but the AI is off. Try it in the playground, or switch the AI on: `PATCH /api/v1/workspaces/<business id>/ai-controls` with `{"enabled": true}`, or the hook `useChangeAiControls`. It gives the team 60 seconds first; add `"human_first_s": 0, "delay_min_s": 0, "delay_max_s": 0` to see answers at once.
@@ -99,7 +101,7 @@ uv run python -m app.cli set-ai-model openai gpt-6.1-terra --reasoning-effort lo
 
 Add `--workspace <business id>` for one business only. Providers: `openai`, `gemini`, `deepinfra`. The model must be able to use tools and strict JSON, and to read images.
 
-**Trying the prompt.** The prompt is in `app/modules/ai/prompt_texts.py`, the builder's in `app/modules/playground/builder_prompt.py`. After a change, play the test chats (`tests/ai_chats/chats.py`) and the complaints (`complaints.py`) with a real AI; a second call judges each answer. It costs a little money, so it runs only when you give a key:
+**Trying the prompt.** The prompt is in `app/modules/ai/prompt_texts.py`, the builder's in `app/modules/playground/builder_prompt.py`. After a change, play the test chats (`tests/ai_chats/chats.py`) and the complaints (`complaints.py`) with a real AI; the prompt that adds tags is in `app/modules/tagging/classifier.py`, with its own chats (`tagging.py`); a second call judges each answer. It costs a little money, so it runs only when you give a key:
 
 ```bash
 AI_LIVE_KEY=... uv run pytest tests/ai_chats/test_live.py -s

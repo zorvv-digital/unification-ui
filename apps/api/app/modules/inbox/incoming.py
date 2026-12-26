@@ -17,6 +17,7 @@ from app.modules.contacts.service import on_customer_text, resolve_contact
 from app.modules.inbox.links import announce
 from app.modules.inbox.models import Attachment, Conversation, Message
 from app.modules.inbox.service import preview
+from app.modules.tagging.classifier import classify_later
 from app.ports.channel import InboundMessage, MessageDeleted, SendResult, StatusUpdate
 
 # Ticks only go forward: "read" may arrive before "delivered".
@@ -175,6 +176,7 @@ async def ingest(session: AsyncSession, account: ChannelAccount, inbound: Inboun
         if inbound.type == "text":
             await on_customer_text(session, contact, inbound.text or "")
         await on_customer_message(session, conversation, message)
+        await classify_later(session, conversation, message)
     else:  # a person answered on the phone
         conversation.ai_failed_at = None
         if conversation.waiting_since and at >= conversation.waiting_since:

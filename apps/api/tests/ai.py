@@ -13,6 +13,7 @@ from app.modules.ai.jobs import reply
 from app.modules.ai.models import Agent, AiSettings
 from app.modules.ai.tools import ToolContext, tools_for
 from app.modules.playground.models import AgentVersion
+from app.modules.tagging.classifier import classify
 from tests.chats import messages
 from tests.people import Person
 
@@ -100,6 +101,23 @@ async def think() -> None:
         await session.commit()
     for message_id in found:
         await reply(message_id)
+
+
+async def classify_now() -> int:
+    """The wait after the customer's messages is over. Gives how many jobs there were."""
+    async with get_sessionmaker()() as session:
+        rows = await session.scalars(
+            text(
+                "UPDATE procrastinate_jobs SET status = 'succeeded'"
+                " WHERE task_name = 'tagging.classify' AND status = 'todo'"
+                " RETURNING args->>'message_id'"
+            )
+        )
+        found = list(rows)
+        await session.commit()
+    for message_id in found:
+        await classify(message_id)
+    return len(found)
 
 
 async def said(who: Person, wid: str, chat_id: str, sender: str = "ai") -> list[str | None]:
