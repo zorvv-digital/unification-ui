@@ -39,12 +39,15 @@ class Settings(BaseSettings):
     s3_access_key_id: str = ""
     s3_secret_access_key: SecretStr = SecretStr("")
     s3_bucket: str = ""
+    ai_runtime: Literal["fake", "agno"] = "fake"
+    ai_debug_log: bool = False
 
     # Numbers the PM may change ([PROPOSED] in the specs) stay here, in one place.
     job_max_attempts: int = 3
     job_retry_wait_seconds: int = 5
     job_fast_concurrency: int = 10
     job_slow_concurrency: int = 2
+    job_ai_concurrency: int = 10  # how many customers the AI answers at once
     job_shutdown_timeout_seconds: int = 10
     job_poll_seconds: float = 5  # new jobs start at once; retries and scheduled jobs wait for this
     job_stalled_check_seconds: int = 60
@@ -58,6 +61,18 @@ class Settings(BaseSettings):
     meta_connect_minutes: int = 10
     instagram_refresh_days: int = 7  # a token is renewed when it ends within this time
     webhook_keep_days: int = 30
+    ai_delay_min_seconds: int = 5  # for a business that changed nothing, like the next three
+    ai_delay_max_seconds: int = 10
+    ai_human_first_seconds: int = 60
+    ai_away_text: str = "I can reply again at {time}."
+    ai_person_wait_minutes: int = 10  # after someone of the team typed or replied
+    ai_history_messages: int = 30
+    ai_history_images: int = 3
+    ai_max_files: int = 3  # in one reply
+    ai_max_tool_calls: int = 8  # in one reply
+    ai_timeout_seconds: float = 60
+    ai_retry_per_minute: int = 10
+    ai_debug_keep_days: int = 14
     search_similarity: float = 0.4  # 0 to 1: how alike a word must be to be found with a typo
     same_workspace_seconds: int = (
         60  # a second "create business" within this time is a double click
@@ -71,6 +86,7 @@ class Settings(BaseSettings):
             "EMAIL_SENDER": "log",
             "CHANNEL_PROVIDER": "fake",
             "STORAGE": "local",
+            "AI_RUNTIME": "fake",
         }
         needs = {
             "AUTH_PROVIDER": ["SUPABASE_URL"],
@@ -92,6 +108,7 @@ class Settings(BaseSettings):
                 "S3_SECRET_ACCESS_KEY",
                 "S3_BUCKET",
             ],
+            "AI_RUNTIME": ["TOKEN_ENCRYPTION_KEY"],
         }
         for name, stand_in in stand_ins.items():
             if getattr(self, name.lower()) == stand_in:

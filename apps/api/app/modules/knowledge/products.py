@@ -1,7 +1,8 @@
+from collections.abc import Sequence
 from uuid import UUID
 
 from fastapi import UploadFile
-from sqlalchemy import func, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.registry import get_storage
@@ -44,6 +45,16 @@ async def _find(session: AsyncSession, workspace_id: UUID, product_id: UUID) -> 
     return product
 
 
+def _looks_like(q: str) -> ColumnElement[bool]:
+    """T1: part of the name or category, or a word that looks like it."""
+    columns = (Product.name, func.coalesce(Product.category, ""))
+    likeness = get_settings().search_similarity
+    return or_(
+        *(column.icontains(q, autoescape=True) for column in columns),
+        *(func.word_similarity(q, column) >= likeness for column in columns),
+    )
+
+
 async def list_products(
     session: AsyncSession,
     workspace_id: UUID,
@@ -53,15 +64,7 @@ async def list_products(
 ) -> Page[ProductOut]:
     query = select(Product).where(Product.workspace_id == workspace_id)
     if q:
-        # T1: part of the name or category, or a word that looks like it.
-        columns = (Product.name, func.coalesce(Product.category, ""))
-        likeness = get_settings().search_similarity
-        query = query.where(
-            or_(
-                *(column.icontains(q, autoescape=True) for column in columns),
-                *(func.word_similarity(q, column) >= likeness for column in columns),
-            )
-        )
+        query = query.where(_looks_like(q))
     if category:
         query = query.where(Product.category == category)
     rows = (await session.scalars(page_query(query, Product.name, Product.id, cursor))).all()
@@ -109,3 +112,31 @@ async def set_image(
     if old_key:
         await get_storage().delete(old_key)
     return _out(product)
+
+
+# For the AI: a product that is off doesn't exist
+
+
+async def search_enabled_products(
+    session: AsyncSession, workspace_id: UUID, q: str, category: str | None, limit: int
+) -> Sequence[Product]:
+    """Best match first."""
+    query = select(Product).where(Product.workspace_id == workspace_id, Product.enabled)
+    if q := q.strip():
+        query = query.where(_looks_like(q)).order_by(
+            Product.name.icontains(q, autoescape=True).desc(),
+            func.word_similarity(q, Product.name).desc(),
+        )
+    if category:
+        query = query.where(func.lower(Product.category) == func.lower(category))
+    return (await session.scalars(query.order_by(Product.name, Product.id).limit(limit))).all()
+
+
+async def find_enabled_product(
+    session: AsyncSession, workspace_id: UUID, product_id: UUID
+) -> Product | None:
+    return await session.scalar(
+        select(Product).where(
+            Product.id == product_id, Product.workspace_id == workspace_id, Product.enabled
+        )
+    )

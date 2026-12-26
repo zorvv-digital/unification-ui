@@ -4,10 +4,10 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
 ## 1. Base
 
-- [ ] 1.1 Migration: agents, llm_settings, ai_settings, platform switches, handovers, ai_runs, ai_debug_log, conversation columns — TBD · 3h · unified-inbox 1.1 · defaults, one open handover
-- [ ] 1.2 LLM settings per business with default row and encrypted keys — TBD · 2h · 1.1 · override, default, key never returned
-- [ ] 1.3 LLM port with structured() and adapters for the providers in 0003, fake — TBD · 4h · 1.2 · schema enforced, provider error
-- [ ] 1.4 AgentRuntime port, Agno adapter, fake, tool registry with business from code — TBD · 4h · 1.3 · scripted run, tool call, other business
+- [x] 1.1 Migration: agents, llm_settings, ai_settings, platform switches, handovers, ai_runs, ai_debug_log, conversation columns — TBD · 3h · unified-inbox 1.1 · defaults, one open handover
+- [x] 1.2 LLM settings per business with default row and encrypted keys — TBD · 2h · 1.1 · override, default, key never returned
+- [x] 1.3 LLM port with structured() and adapters for the providers in 0003, fake — TBD · 4h · 1.2 · schema enforced, provider error
+- [x] 1.4 AgentRuntime port, Agno adapter, fake, tool registry with business from code — TBD · 4h · 1.3 · scripted run, tool call, other business
 - [ ] 1.5 SpeechToText port with empty adapter; images to vision model — TBD · 2h · 1.4 · voice gives no reply, image passed
 
 ## 2. Prompt and handover design

@@ -2,7 +2,11 @@
 
 from functools import lru_cache
 
+from app.adapters.agent_runtime.agno import AgnoRuntime
+from app.adapters.agent_runtime.fake import FakeAgentRuntime
 from app.adapters.brevo.email import BrevoEmail
+from app.adapters.llm.fake import FakeLLM
+from app.adapters.llm.openai_api import OpenAiLLM
 from app.adapters.local.auth import LocalAuth
 from app.adapters.local.email import LogEmail
 from app.adapters.local.storage import LocalStorage
@@ -12,12 +16,17 @@ from app.adapters.meta.connector import MetaConnector
 from app.adapters.meta.fake import FakeChannel
 from app.adapters.meta.fake_connector import FakeConnector
 from app.adapters.s3.storage import S3Storage
+from app.adapters.speech.none import NoSpeech
 from app.adapters.supabase.auth import SupabaseAuth
 from app.core.config import get_settings
+from app.modules.ai.llm_settings import find_model
+from app.ports.agent_runtime import AgentRuntime
 from app.ports.auth import AuthProvider
 from app.ports.channel import Channel
 from app.ports.connector import ChannelConnector
 from app.ports.email import EmailSender
+from app.ports.llm import LLM
+from app.ports.speech import SpeechToText
 from app.ports.storage import Storage
 
 
@@ -91,3 +100,28 @@ def get_connector() -> ChannelConnector:
             instagram_callback=instagram_callback,
         )
     return FakeConnector(instagram_callback)
+
+
+@lru_cache
+def get_llm() -> LLM:
+    settings = get_settings()
+    if settings.ai_runtime == "agno":
+        return OpenAiLLM(find_model, timeout=settings.ai_timeout_seconds)
+    return FakeLLM()
+
+
+@lru_cache
+def get_agent_runtime() -> AgentRuntime:
+    settings = get_settings()
+    if settings.ai_runtime == "agno":
+        return AgnoRuntime(
+            get_llm(),
+            timeout=settings.ai_timeout_seconds,
+            max_tool_calls=settings.ai_max_tool_calls,
+        )
+    return FakeAgentRuntime()
+
+
+@lru_cache
+def get_speech_to_text() -> SpeechToText:
+    return NoSpeech()

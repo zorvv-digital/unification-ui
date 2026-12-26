@@ -31,6 +31,14 @@ class Conversation(Base):
     waiting_since: Mapped[Time | None]
     last_typing_at: Mapped[Time | None]
     """When a person of the team last typed. The AI waits for them."""
+    last_typing_by: Mapped[UUID | None] = mapped_column(ForeignKey("memberships.id"))
+    ai_enabled: Mapped[bool] = mapped_column(server_default=text("true"), default=True)
+    """Only this chat's own switch. Whether the AI replies: `app.modules.ai.state`."""
+    ai_reason: Mapped[str | None]
+    """Why the AI didn't answer the newest customer message, or what it waits for."""
+    ai_reason_detail: Mapped[dict | None] = mapped_column(JSONB)
+    ai_failed_at: Mapped[Time | None]
+    away_sent_at: Mapped[Time | None]
     converted_at: Mapped[Time | None]
     converted_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[CreatedAt]
