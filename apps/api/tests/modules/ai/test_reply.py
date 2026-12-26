@@ -137,6 +137,20 @@ async def test_person_replies_first(omar: Person, sara: Person, a: str, ai: Plan
     assert await reason(omar, a) == "AI didn't reply: Sara replied."
 
 
+async def test_salesperson_was_replying(omar: Person, sara: Person, a: str, ai: PlannedAi) -> None:
+    """They answered while the AI was already waiting for them."""
+    await turn_on(a)
+    await (await customer(a)).writes("Hi")
+    chat = await only_chat(omar, a)
+    await sara.post(f"/workspaces/{a}/conversations/{chat['id']}/typing")
+    await think()
+    assert await reason(omar, a) == "AI is waiting: Sara was typing."
+    await reply(sara, a, chat["id"], "Hello!")
+    await think()
+    assert ai.inputs == []
+    assert await reason(omar, a) == "AI didn't reply: Sara replied."
+
+
 async def test_person_replies_on_the_phone(omar: Person, a: str, ai: PlannedAi) -> None:
     await turn_on(a)
     lina = await customer(a)
@@ -203,8 +217,7 @@ async def test_typing(omar: Person, a: str, ai: PlannedAi, session: AsyncSession
 # Checked again right before sending
 
 
-async def test_off_during_run(omar: Person, a: str, ai: PlannedAi) -> None:
-    """Switched off while writing."""
+async def test_switched_off_while_writing(omar: Person, a: str, ai: PlannedAi) -> None:
     await turn_on(a)
     await (await customer(a)).writes("Hi")
     ai.will("Too late", meanwhile=lambda: change_controls(a, enabled=False))
@@ -382,8 +395,6 @@ async def test_voice_note_with_a_speech_provider(
 async def test_what_the_ai_reads(omar: Person, a: str, ai: PlannedAi) -> None:
     await turn_on(a)
     base = f"/workspaces/{a}"
-    faq = {"name": "FAQ", "description": "Delivery", "body": "Delivery costs AED 20."}
-    await omar.post(f"{base}/instructions", faq)
     city = (await omar.post(f"{base}/contact-fields", {"label": "City"})).json()
     lina = await customer(a, name="Lina")
     quoted = await lina.writes("I like the red one", at=ago(HOUR))
@@ -396,13 +407,23 @@ async def test_what_the_ai_reads(omar: Person, a: str, ai: PlannedAi) -> None:
     await think()
     [asked] = ai.inputs
     assert str(asked.workspace_id) == a
-    assert '"FAQ": Delivery' in asked.prompt
-    assert "AED 20" not in asked.prompt  # only when it opens the instruction
     assert "Name: Lina\nCity: Dubai" in asked.prompt
     assert "97150" not in asked.prompt
     everything = str([one.text for one in asked.messages])
     assert "Difficult" not in everything
     assert '[About the message "I like the red one"] Is this in size L?' in everything
+
+
+async def test_not_opened(omar: Person, a: str, ai: PlannedAi) -> None:
+    """The AI knows that the FAQ is there. Its text only comes when the AI opens it."""
+    await turn_on(a)
+    faq = {"name": "FAQ", "description": "Delivery", "body": "Delivery costs AED 20."}
+    await omar.post(f"/workspaces/{a}/instructions", faq)
+    await (await customer(a)).writes("hi")
+    ai.will("Hello!")
+    await think()
+    assert '"FAQ": Delivery' in ai.inputs[0].prompt
+    assert "AED 20" not in ai.inputs[0].prompt
 
 
 async def test_only_the_last_30_messages(omar: Person, a: str, ai: PlannedAi) -> None:

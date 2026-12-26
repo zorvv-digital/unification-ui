@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from time import monotonic
 from uuid import UUID
 
-from sqlalchemy import delete, func, select, tuple_
+from sqlalchemy import Select, delete, func, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.registry import get_agent_runtime, get_speech_to_text, get_storage
@@ -27,6 +27,7 @@ from app.modules.ai.prompt import fit
 from app.modules.ai.rule import Decision, Moment, Stop, Wait, decide
 from app.modules.ai.tools import FileToSend, ToolContext
 from app.modules.channels.models import ChannelAccount
+from app.modules.contacts.models import Contact
 from app.modules.identity.models import Workspace
 from app.modules.inbox.links import announce
 from app.modules.inbox.models import Attachment, Conversation, Message
@@ -357,6 +358,19 @@ async def cleanup_debug_log() -> None:
 # Retry
 
 
+def _failed_chats(workspace_id: UUID) -> Select[tuple[Conversation]]:
+    """The ones that the team can see: not of a contact that they deleted."""
+    return (
+        select(Conversation)
+        .join(Contact)
+        .where(
+            Conversation.workspace_id == workspace_id,
+            Conversation.ai_failed_at.is_not(None),
+            Contact.hidden_at.is_(None),
+        )
+    )
+
+
 @job("ai.retry_failed", queue="slow")
 async def retry_failed(workspace_id: str) -> None:
     """The newest message of every chat that the AI couldn't answer, spread over time. Why: the AI
@@ -365,12 +379,7 @@ async def retry_failed(workspace_id: str) -> None:
         settings = await session.get(AiSettings, UUID(workspace_id))
         per_minute = (settings and settings.retry_per_minute) or get_settings().ai_retry_per_minute
         chats = await session.scalars(
-            select(Conversation)
-            .where(
-                Conversation.workspace_id == UUID(workspace_id),
-                Conversation.ai_failed_at.is_not(None),
-            )
-            .order_by(Conversation.ai_failed_at, Conversation.id)
+            _failed_chats(UUID(workspace_id)).order_by(Conversation.ai_failed_at, Conversation.id)
         )
         now, turn = datetime.now(UTC), 0
         for chat in chats:
@@ -396,8 +405,5 @@ async def retry_failed(workspace_id: str) -> None:
 
 
 async def count_failed(session: AsyncSession, workspace_id: UUID) -> int:
-    return await session.scalar(
-        select(func.count()).where(
-            Conversation.workspace_id == workspace_id, Conversation.ai_failed_at.is_not(None)
-        )
-    )
+    chats = _failed_chats(workspace_id).subquery()
+    return await session.scalar(select(func.count()).select_from(chats))

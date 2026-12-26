@@ -95,6 +95,24 @@ async def test_demo(
     assert "already there" in capsys.readouterr().out
 
 
+async def test_the_ai_answers_a_test_customer(omar: Person, a: str, workers: None) -> None:
+    await run("create-channels", a)
+    for _ in range(2):  # again: nothing changes
+        await run("create-agent", a)
+    now = {"delay_min_s": 0, "delay_max_s": 0, "human_first_s": 0}
+    answer = await omar.patch(f"/workspaces/{a}/ai-controls", {"enabled": True, **now})
+    assert answer.status_code == 200, answer.text
+    await run("add-message", a, "whatsapp", "Sara", "--text", "I want to buy it")
+
+    async def handed_over() -> bool:
+        return bool(await chats(omar, a, handed_over=True))
+
+    await eventually(handed_over)
+    chat = await only_chat(omar, a)
+    assert chat["ai"]["handover"]["reason_text"]
+    assert (await messages(omar, a, chat["id"]))[0]["sender"]["type"] == "ai"
+
+
 async def test_without_channels(a: str) -> None:
     with pytest.raises(SystemExit, match="create-channels"):
         await run("add-message", a, "whatsapp", "Sara", "--text", "Hi")

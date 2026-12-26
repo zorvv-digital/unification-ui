@@ -52,7 +52,7 @@ async def test_inside(omar: Person, a: str, ai: PlannedAi) -> None:
 
 
 async def test_outside(omar: Person, a: str, ai: PlannedAi, session: AsyncSession) -> None:
-    """One away message that names when it is back. Second message: nothing more."""
+    """One away message that names when it is back."""
     away = hours(2 * HOUR, 3 * HOUR)
     clock = datetime.strptime(away["hours"][0]["start"], "%H:%M")
     back = f"{clock.hour}:{clock:%M}"
@@ -71,12 +71,19 @@ async def test_outside(omar: Person, a: str, ai: PlannedAi, session: AsyncSessio
     [message, _] = await messages(omar, a, chat["id"])
     await send_message(message["id"])
     assert sent()[-1][2].text == expected
-
-    await lina.writes("Hello?")
-    await think()
-    assert await said(omar, a, chat["id"], "system") == [expected]
     assert ai.inputs == []
     assert await session.scalar(select(func.count(UsageEvent.id))) == 0
+
+
+async def test_second_message(omar: Person, a: str, ai: PlannedAi) -> None:
+    await turn_on(a, **hours(2 * HOUR, 3 * HOUR))
+    lina = await customer(a)
+    for words in ("Hi", "Hello?"):
+        await lina.writes(words)
+        await think()
+    chat = await only_chat(omar, a)
+    assert len(await said(omar, a, chat["id"], "system")) == 1
+    assert chat["ai"]["reason_text"].startswith("AI is outside its active hours.")
 
 
 async def test_every_customer_gets_an_away_message(omar: Person, a: str, ai: PlannedAi) -> None:

@@ -1,8 +1,8 @@
 ---
 title: AI on/off controls
 decision: confirmed
-dev: not-started
-updated: 2026-12-23
+dev: in-progress
+updated: 2026-12-26
 ---
 
 # AI on/off controls

@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, UploadFile
@@ -35,6 +35,10 @@ async def list_conversations(
     assigned: Annotated[UUID | None, Query(description="Member id")] = None,
     unread: bool | None = None,
     waiting: Annotated[bool | None, Query(description="Waiting for our reply")] = None,
+    handed_over: Annotated[bool | None, Query(description="The AI asked for a person")] = None,
+    ai: Annotated[
+        Literal["on", "off"] | None, Query(description="`ai.effective` of the chat")
+    ] = None,
     wa_closed: Annotated[bool | None, Query(description="WhatsApp, 24 hours passed")] = None,
     from_: Annotated[
         date | None, Query(alias="from", description="Day of the last message, business timezone")
@@ -51,6 +55,8 @@ async def list_conversations(
         assigned=assigned,
         unread=unread,
         waiting=waiting,
+        handed_over=handed_over,
+        ai=ai,
         wa_closed=wa_closed,
         from_=from_,
         to=to,

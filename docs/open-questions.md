@@ -34,7 +34,7 @@ Built like this. The PM can change any of them.
 | [identity-and-access](../openspec/changes/identity-and-access/design.md) | Answer of "accept invite" | `{id, name, role}` of the business, so the app can open it |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | The message had no field for a location or a reaction | new field `location`; a reaction is its own message with the emoji in `text` and its target in `reply_to` |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Answer of claim, assign, release, converted, mark done | the changed chat, so the screen is right at once |
-| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Filters `handed_over`, `ai`, `tag_id` | not there yet: they come with the AI and tags (milestone 3) |
+| [unified-inbox](../openspec/changes/unified-inbox/design.md) | Filter `tag_id` | not there yet: it comes with tags (milestone 3) |
 | [platform-admin](../openspec/changes/platform-admin/design.md) | Channel warning in the list | a lost connection always; a channel that was disconnected on purpose only if no other of its kind is connected |
 | [platform-admin](../openspec/changes/platform-admin/design.md) | A reply that a person queued just before the block | still leaves; replies of the AI and campaigns don't |
 | [unified-inbox](../openspec/changes/unified-inbox/design.md) | Deleted contact: hide the chat too | the chat has no `hidden_at` of its own; it is hidden while its contact is. Why: the two can never disagree |
@@ -100,6 +100,14 @@ Built like this. The PM can change any of them.
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | New fields that the design didn't name | `handover.reason_text` (for people), reason code `person_active` ("AI is waiting: Ahmed was typing."), column `conversations.last_typing_by` for that name |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Alert "handover" | only in the log until platform-ops builds alerts |
 | [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Replies written at the same time | 10, changeable in config |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Limits in AI controls | every delay at most 1 hour, 50 time ranges, away message 300 characters |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Filter `ai=on`, `ai=off` | whether the AI really replies there (`ai.effective`), not only the switch of the chat |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Draft on Instagram/Messenger after 24 hours | `409 window_closed`, until V6 is decided |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Pictures and files in a draft | text only; the person adds files |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | AI replies failed for a contact that the team deleted | not counted and not retried, because nobody can open the chat |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Who may press Resolve and "Reply with AI" | everyone who may reply, also in a chat of someone else |
+| [ai-agent-runtime](../openspec/changes/ai-agent-runtime/design.md) | Agent before the playground exists | a development command makes one: `app.dev create-agent` |
+| [unified-inbox](../openspec/changes/unified-inbox/specs/inbox/ai-in-chat/spec.md) | Its text "AI didn't reply: a salesperson was replying." differs from the one in ai-agent-runtime | the newer one, with the name: "AI didn't reply: Ahmed replied." |
 | [agent-connectors](../openspec/changes/agent-connectors/design.md) | Files in one AI reply | at most 3 |
 
 ## Small choices made while writing the specs `[PROPOSED]`

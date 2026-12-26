@@ -71,7 +71,7 @@ One feature needs something a later one builds. Build the first with the simple 
 | After signup → `/onboarding` | opens the empty inbox | milestone 2 |
 | New contact → "Send template" | button not shown | milestone 4 |
 | Tags on contacts and chats; tag filter | not shown | milestone 3 |
-| Inbox: AI switch, AI filter, handover, "Reply with AI" | not shown; API returns `ai: null` | milestone 3 |
+| Inbox: AI switch, AI filter, handover, "Reply with AI" | not shown; the API filled `ai` in milestone 3 | milestone 3 |
 | Menu: playground, campaigns, overview, channels | not shown | their milestone |
 
 Never show a button that does nothing.

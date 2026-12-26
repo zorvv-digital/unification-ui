@@ -7,7 +7,7 @@ from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Row, Select, and_, exists, func, or_, select
+from sqlalchemy import ColumnElement, Row, Select, and_, exists, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -138,6 +138,20 @@ def _chat_out(row: Row, access: Access, controls: Controls) -> ConversationOut:
     )
 
 
+def _ai_is_on(controls: Controls) -> ColumnElement[bool]:
+    """`ai.effective` as a filter. The gates of the whole business are the same for every chat."""
+    open_channels = [
+        channel
+        for channel in CHANNEL_NAMES
+        if controls.gates(channel, connected=True, chat_on=True).closed() is None
+    ]
+    return and_(
+        Conversation.channel.in_(open_channels),
+        Conversation.ai_enabled,
+        ChannelAccount.status == "connected",
+    )
+
+
 async def list_conversations(
     session: AsyncSession,
     access: Access,
@@ -146,6 +160,8 @@ async def list_conversations(
     assigned: UUID | None = None,
     unread: bool | None = None,
     waiting: bool | None = None,
+    handed_over: bool | None = None,
+    ai: Literal["on", "off"] | None = None,
     wa_closed: bool | None = None,
     from_: date | None = None,
     to: date | None = None,
@@ -161,6 +177,12 @@ async def list_conversations(
         query = query.where(query.selected_columns.unread > 0)
     if waiting:
         query = query.where(Conversation.waiting_since.is_not(None))
+    if handed_over:
+        query = query.where(Handover.id.is_not(None))
+    controls = await load_controls(session, access.workspace)
+    if ai:
+        is_on = _ai_is_on(controls)
+        query = query.where(is_on if ai == "on" else ~is_on)
     if wa_closed:
         query = query.where(
             Conversation.channel == "whatsapp",
@@ -183,7 +205,6 @@ async def list_conversations(
     rows, next_cursor = cut_page(
         (await session.execute(query)).all(), lambda row: (row[0].last_message_at, row[0].id)
     )
-    controls = await load_controls(session, access.workspace)
     return Page(items=[_chat_out(row, access, controls) for row in rows], next_cursor=next_cursor)
 
 
@@ -235,7 +256,7 @@ async def mark_read(session: AsyncSession, access: Access, conversation_id: UUID
     await session.commit()
 
 
-async def _changed(
+async def save_change(
     session: AsyncSession, access: Access, conversation: Conversation
 ) -> ConversationOut:
     await session.commit()
@@ -248,7 +269,7 @@ async def mark_done(
 ) -> ConversationOut:
     conversation = await find_conversation(session, access, conversation_id, lock=True)
     conversation.waiting_since = None
-    return await _changed(session, access, conversation)
+    return await save_change(session, access, conversation)
 
 
 async def set_converted(
@@ -258,7 +279,7 @@ async def set_converted(
     if converted != (conversation.converted_at is not None):
         conversation.converted_at = datetime.now(UTC) if converted else None
         conversation.converted_by = access.user.id if converted else None
-    return await _changed(session, access, conversation)
+    return await save_change(session, access, conversation)
 
 
 async def record_typing(session: AsyncSession, access: Access, conversation_id: UUID) -> None:

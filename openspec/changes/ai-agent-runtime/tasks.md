@@ -26,9 +26,9 @@ Format: `owner · hours · depends · tests first`. Owner TBD (PM assigns).
 
 ## 4. API
 
-- [ ] 4.1 AI controls endpoints and chat switch rules, computed ai object — TBD · 4h · 3.1 · Owner, Salesperson, Unassigned, Not assignee, Other business
-- [ ] 4.2 Handover tool, resolve, alert, live update — TBD · 3h · 2.2 · Created, Updated, Resolved, AI still replies
-- [ ] 4.3 AI draft endpoint and typing endpoint — TBD · 2h · 2.3 · Draft not sent, Typing delays AI
+- [x] 4.1 AI controls endpoints and chat switch rules, computed ai object — TBD · 4h · 3.1 · Owner, Salesperson, Unassigned, Not assignee, Other business
+- [x] 4.2 Handover tool, resolve, alert, live update — TBD · 3h · 2.2 · Created, Updated, Resolved, AI still replies
+- [x] 4.3 AI draft endpoint and typing endpoint — TBD · 2h · 2.3 · Draft not sent, Typing delays AI
 
 ## 5. Web
 

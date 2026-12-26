@@ -14,6 +14,10 @@ export type ConversationFilters = {
   assigned?: string;
   unread?: boolean;
   waiting?: boolean;
+  /** The AI asked for a person. */
+  handed_over?: boolean;
+  /** The AI replies there, or not (`ai.effective`). */
+  ai?: "on" | "off";
   wa_closed?: boolean;
   /** Days, for example "2026-12-24" */
   from?: string;

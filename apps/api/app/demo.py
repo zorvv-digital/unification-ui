@@ -12,6 +12,7 @@ from uuid import UUID
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.ai.service import add_test_agent
 from app.modules.identity.access import STANDARD_PERMISSIONS
 from app.modules.identity.models import Membership
 
@@ -108,6 +109,7 @@ async def make_demo(
         "body": "We offer 3, 6 and 12 months with most banks. Ask which bank they use.",
     }
     await omar("POST", f"{base}/instructions", instruction)
+    await add_test_agent(session, UUID(wid))
     for title, body in QUICK_REPLIES:
         await omar("POST", f"{base}/quick-replies", {"title": title, "body": body})
     for channel, customer, days_ago, text in CUSTOMERS:
