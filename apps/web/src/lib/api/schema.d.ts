@@ -541,6 +541,138 @@ export interface paths {
     patch: operations["change_quick_reply_api_v1_workspaces__wid__quick_replies__quick_reply_id__patch"];
     trace?: never;
   };
+  "/api/v1/workspaces/{wid}/ai-controls": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Ai Controls */
+    get: operations["get_ai_controls_api_v1_workspaces__wid__ai_controls_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change Ai Controls
+     * @description `409 agent_not_ready` when it is switched on without an agent.
+     */
+    patch: operations["change_ai_controls_api_v1_workspaces__wid__ai_controls_patch"];
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/ai-controls/platforms/{platform}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Switch Platform Ai */
+    put: operations["switch_platform_ai_api_v1_workspaces__wid__ai_controls_platforms__platform__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/ai": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Switch Chat Ai
+     * @description `409 claim_required` for a salesperson when the chat is nobody's.
+     */
+    put: operations["switch_chat_ai_api_v1_workspaces__wid__conversations__conversation_id__ai_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/ai-draft": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Draft Reply
+     * @description A text for the write box. We never send it: the person does. It can take some seconds.
+     */
+    post: operations["draft_reply_api_v1_workspaces__wid__conversations__conversation_id__ai_draft_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/conversations/{conversation_id}/handover/resolve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Resolve Handover */
+    post: operations["resolve_handover_api_v1_workspaces__wid__conversations__conversation_id__handover_resolve_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/ai-failures": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Ai Failures */
+    get: operations["get_ai_failures_api_v1_workspaces__wid__ai_failures_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspaces/{wid}/ai-failures/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retry Ai Failures
+     * @description The AI answers these chats one by one.
+     */
+    post: operations["retry_ai_failures_api_v1_workspaces__wid__ai_failures_retry_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/workspaces/{wid}/contacts": {
     parameters: {
       query?: never;
@@ -1091,6 +1223,53 @@ export interface components {
        * @enum {string}
        */
       status: "active" | "blocked";
+    };
+    /** AiControls */
+    AiControls: {
+      /** Enabled */
+      enabled: boolean;
+      platforms: components["schemas"]["PlatformSwitches"];
+      /** Delay Min S */
+      delay_min_s: number;
+      /** Delay Max S */
+      delay_max_s: number;
+      /** Human First S */
+      human_first_s: number;
+      /** Hours Enabled */
+      hours_enabled: boolean;
+      /** Hours */
+      hours: components["schemas"]["TimeRange"][];
+      /** Away Text */
+      away_text: string;
+      /** Away Says Ai */
+      away_says_ai: boolean;
+    };
+    /**
+     * AiControlsChange
+     * @description Only what changes.
+     */
+    AiControlsChange: {
+      /** Enabled */
+      enabled?: boolean | null;
+      /** Delay Min S */
+      delay_min_s?: number | null;
+      /** Delay Max S */
+      delay_max_s?: number | null;
+      /** Human First S */
+      human_first_s?: number | null;
+      /** Hours Enabled */
+      hours_enabled?: boolean | null;
+      /** Hours */
+      hours?: components["schemas"]["TimeRange"][] | null;
+      /** Away Text */
+      away_text?: string | null;
+      /** Away Says Ai */
+      away_says_ai?: boolean | null;
+    };
+    /** AiFailures */
+    AiFailures: {
+      /** Count */
+      count: number;
     };
     /** Assignee */
     Assignee: {
@@ -2042,6 +2221,15 @@ export interface components {
       /** Name */
       name: string;
     };
+    /** PlatformSwitches */
+    PlatformSwitches: {
+      /** Whatsapp */
+      whatsapp: boolean;
+      /** Instagram */
+      instagram: boolean;
+      /** Messenger */
+      messenger: boolean;
+    };
     /** Product */
     Product: {
       /**
@@ -2138,6 +2326,11 @@ export interface components {
       /** Until */
       until: string | null;
     };
+    /** ReplyDraft */
+    ReplyDraft: {
+      /** Text */
+      text: string;
+    };
     /** RowError */
     RowError: {
       /** Row */
@@ -2164,6 +2357,14 @@ export interface components {
       /** Name */
       name: string | null;
     };
+    /**
+     * Switch
+     * @description The wanted value, not "the other one". Why: two people who click at once do no harm.
+     */
+    Switch: {
+      /** Enabled */
+      enabled: boolean;
+    };
     /** Tag */
     Tag: {
       /**
@@ -2183,6 +2384,15 @@ export interface components {
       /** Invites */
       invites: components["schemas"]["Invite"][];
       seats: components["schemas"]["Seats"];
+    };
+    /** TimeRange */
+    TimeRange: {
+      /** Days */
+      days: ("mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun")[];
+      /** Start */
+      start: string;
+      /** End */
+      end: string;
     };
     /** Upload */
     Upload: {
@@ -2958,6 +3168,10 @@ export interface operations {
         unread?: boolean | null;
         /** @description Waiting for our reply */
         waiting?: boolean | null;
+        /** @description The AI asked for a person */
+        handed_over?: boolean | null;
+        /** @description `ai.effective` of the chat */
+        ai?: ("on" | "off") | null;
         /** @description WhatsApp, 24 hours passed */
         wa_closed?: boolean | null;
         /** @description Day of the last message, business timezone */
@@ -3702,6 +3916,342 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["QuickReply"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_ai_controls_api_v1_workspaces__wid__ai_controls_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AiControls"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  change_ai_controls_api_v1_workspaces__wid__ai_controls_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AiControlsChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AiControls"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  switch_platform_ai_api_v1_workspaces__wid__ai_controls_platforms__platform__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        platform: "whatsapp" | "instagram" | "messenger";
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Switch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AiControls"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  switch_chat_ai_api_v1_workspaces__wid__conversations__conversation_id__ai_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversation_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Switch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Conversation"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  draft_reply_api_v1_workspaces__wid__conversations__conversation_id__ai_draft_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversation_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReplyDraft"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  resolve_handover_api_v1_workspaces__wid__conversations__conversation_id__handover_resolve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversation_id: string;
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Conversation"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  get_ai_failures_api_v1_workspaces__wid__ai_failures_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AiFailures"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  retry_ai_failures_api_v1_workspaces__wid__ai_failures_retry_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        wid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AiFailures"];
         };
       };
       /** @description Unprocessable Content */

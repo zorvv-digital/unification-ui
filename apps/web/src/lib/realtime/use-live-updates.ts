@@ -17,9 +17,10 @@ export function useLiveUpdates(workspaceId: string): LiveStatus {
         onStatus: setStatus,
         onEvent: ({ type }) => {
           const base = `/api/v1/workspaces/${workspaceId}/`;
-          // Events hold ids only: load again what is on screen. A contact shows its last message.
+          // Events hold ids only: load again what is on screen. A contact shows its last message,
+          // and a reply can be the answer to a chat that the AI couldn't answer.
           const isChat = type.startsWith("message.") || type.startsWith("conversation.");
-          const parts = isChat ? ["conversations", "contacts"] : [""];
+          const parts = isChat ? ["conversations", "contacts", "ai-failures"] : [""];
           for (const part of parts) void refresh(base + part);
         },
         onReconnect: () => void refresh(),

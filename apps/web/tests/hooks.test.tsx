@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 
+import { useChangeAiControls, useDraftReply } from "@/lib/api/ai";
 import { can, useInvite, useMe, useWorkspace } from "@/lib/api/identity";
 import { useConversations, useDraft } from "@/lib/api/inbox";
 import { useProductImport, useUploadFile } from "@/lib/api/knowledge";
@@ -72,6 +73,32 @@ test("filters are sent; the ones left out are not", async () => {
   );
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(new URL(requests[0].url).search).toBe("?channel=instagram&unread=true&from=2026-12-24");
+});
+
+test("only the changed AI setting is sent, and open chats load again", async () => {
+  backend((request) =>
+    request.method === "GET" ? { items: [], next_cursor: null } : { enabled: true },
+  );
+  const { result } = renderHook(() => ({
+    chats: useConversations("w1", { ai: "off" }),
+    change: useChangeAiControls("w1"),
+  }));
+  await waitFor(() => expect(result.current.chats.loading).toBe(false));
+  await act(async () => void (await result.current.change.run({ enabled: true })));
+  expect(requests.map((request) => request.method)).toEqual(["GET", "PATCH", "GET"]);
+  expect(await requests[1].json()).toEqual({ enabled: true });
+});
+
+test("a draft gives a text and sends nothing", async () => {
+  backend(() => ({ text: "Yes, it is blue." }));
+  const { result } = renderHook(() => useDraftReply("w1"));
+  await act(async () => {
+    const draft = await result.current.run("c1");
+    expect(draft).toEqual({ ok: true, data: { text: "Yes, it is blue." } });
+  });
+  expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
+    "/api/v1/workspaces/w1/conversations/c1/ai-draft",
+  ]);
 });
 
 test("an invite sends the email", async () => {
